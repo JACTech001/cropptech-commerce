@@ -2,13 +2,16 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Send, ShieldCheck } from "lucide-react";\nimport PageSkeleton from "./PageSkeleton";
+import { ArrowLeft, Send, ShieldCheck } from "lucide-react";
+import LoadingButton from "./LoadingButton";
+import PageSkeleton from "./PageSkeleton";
 
 const statuses = [["OPEN","Open"],["IN_PROGRESS","In progress"],["WAITING_FOR_CUSTOMER","Waiting for customer"],["RESOLVED","Resolved"],["CLOSED","Closed"]];
 const priorities = [["LOW","Low"],["NORMAL","Normal"],["HIGH","High"],["URGENT","Urgent"]];
 
 export default function SupportConversation({ ticketId, isStaff = false }) {
-  const [ticket, setTicket] = useState(null);\n  const [loading, setLoading] = useState(true);
+  const [ticket, setTicket] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [messages, setMessages] = useState([]);
   const [message, setMessage] = useState("");
   const [internal, setInternal] = useState(false);
@@ -23,7 +26,13 @@ export default function SupportConversation({ ticketId, isStaff = false }) {
     setTicket(data.ticket); setMessages(data.ticket.messages || []);
   }
 
-  useEffect(() => {\n    let active = true;\n    setLoading(true);\n    setError("");\n    load().catch((err) => { if (active) setError(err.message); }).finally(() => { if (active) setLoading(false); });\n    return () => { active = false; };\n  }, [ticketId]);
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError("");
+    load().catch((err) => { if (active) setError(err.message); }).finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [ticketId]);
 
   async function send(event) {
     event.preventDefault(); setBusy(true); setError(""); setNotice("");
@@ -50,7 +59,8 @@ export default function SupportConversation({ ticketId, isStaff = false }) {
     } catch (err) { setError(err.message); }
   }
 
-  if (!ticket && loading) return <PageSkeleton variant="support-conversation"/>;\n  if (!ticket) return <div className="support-conversation-loading" role="alert">{error || "Conversation unavailable. Please try again."}</div>;
+  if (!ticket && loading) return <PageSkeleton variant="support-conversation"/>;
+  if (!ticket) return <div className="support-conversation-loading" role="alert">{error || "Conversation unavailable. Please try again."}</div>;
 
   return <section className="support-conversation">
     <div className="support-conversation-heading">
@@ -71,7 +81,7 @@ export default function SupportConversation({ ticketId, isStaff = false }) {
     {ticket.status !== "CLOSED" && (isStaff || !["RESOLVED","CLOSED"].includes(ticket.status)) ? <form className="support-reply-form" onSubmit={send}>
       {isStaff && <label className="support-internal-toggle"><input type="checkbox" checked={internal} onChange={(event) => setInternal(event.target.checked)}/><ShieldCheck size={15}/> Add internal note (only staff can see this)</label>}
       <textarea rows={4} required minLength={2} maxLength={5000} value={message} onChange={(event) => setMessage(event.target.value)} placeholder={internal ? "Write a private staff note..." : "Write your reply..."}/>
-      <button className="customer-support-primary" type="submit" disabled={busy}><Send size={15}/>{busy ? "SENDING..." : internal ? "SAVE INTERNAL NOTE" : "SEND REPLY"}</button>
+      <LoadingButton className="customer-support-primary" type="submit" loading={busy} loadingText={internal ? "SAVING NOTE" : "SENDING"}><Send size={15}/>{internal ? "SAVE INTERNAL NOTE" : "SEND REPLY"}</LoadingButton>
     </form> : <p className="support-closed-note">This support request is closed. Create a new request if you need further assistance.</p>}
   </section>;
 }
