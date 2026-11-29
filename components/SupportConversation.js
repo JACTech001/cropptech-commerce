@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Send, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Send, ShieldCheck } from "lucide-react";\nimport PageSkeleton from "./PageSkeleton";
 
 const statuses = [["OPEN","Open"],["IN_PROGRESS","In progress"],["WAITING_FOR_CUSTOMER","Waiting for customer"],["RESOLVED","Resolved"],["CLOSED","Closed"]];
 const priorities = [["LOW","Low"],["NORMAL","Normal"],["HIGH","High"],["URGENT","Urgent"]];
 
 export default function SupportConversation({ ticketId, isStaff = false }) {
-  const [ticket, setTicket] = useState(null);
+  const [ticket, setTicket] = useState(null);\n  const [loading, setLoading] = useState(true);
   const [messages, setMessages] = useState([]);
   const [message, setMessage] = useState("");
   const [internal, setInternal] = useState(false);
@@ -23,7 +23,7 @@ export default function SupportConversation({ ticketId, isStaff = false }) {
     setTicket(data.ticket); setMessages(data.ticket.messages || []);
   }
 
-  useEffect(() => { load().catch((err) => setError(err.message)); }, [ticketId]);
+  useEffect(() => {\n    let active = true;\n    setLoading(true);\n    setError("");\n    load().catch((err) => { if (active) setError(err.message); }).finally(() => { if (active) setLoading(false); });\n    return () => { active = false; };\n  }, [ticketId]);
 
   async function send(event) {
     event.preventDefault(); setBusy(true); setError(""); setNotice("");
@@ -50,7 +50,7 @@ export default function SupportConversation({ ticketId, isStaff = false }) {
     } catch (err) { setError(err.message); }
   }
 
-  if (!ticket) return <div className="support-conversation-loading">{error || "Loading conversation..."}</div>;
+  if (!ticket && loading) return <PageSkeleton variant="support-conversation"/>;\n  if (!ticket) return <div className="support-conversation-loading" role="alert">{error || "Conversation unavailable. Please try again."}</div>;
 
   return <section className="support-conversation">
     <div className="support-conversation-heading">
