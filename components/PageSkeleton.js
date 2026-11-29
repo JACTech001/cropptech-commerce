@@ -69,6 +69,25 @@ function AdminSkeleton() {
 }
 
 
+function SupportInboxSkeleton() {
+  return <main className={styles.account} aria-busy="true" aria-label="Loading support requests">
+    <Header/><div className={styles.accountContent}><Heading wide/>
+      <div className={styles.supportStats}>{Array.from({length:5},(_,i)=><div key={i}><Block className={styles.copyShort}/><Block className={styles.metricValue}/></div>)}</div>
+      <div className={styles.supportToolbar}><Block className={styles.filter}/><Block className={styles.filter}/><Block className={styles.supportSearch}/></div>
+      <section className={styles.orders}>{Array.from({length:6},(_,i)=><div className={styles.supportTicketRow} key={i}><Block className={styles.orderIcon}/><div><Block className={styles.copyLine}/><Block className={styles.copyShort}/><Block className={styles.supportPreview}/></div><Block className={styles.orderEnd}/></div>)}</section>
+    </div><span className={styles.srOnly} role="status">Loading support requests…</span>
+  </main>;
+}
+
+function SupportConversationSkeleton() {
+  return <main className={styles.account} aria-busy="true" aria-label="Loading support conversation">
+    <Header/><div className={styles.accountContent}><div className={styles.supportConversationHead}><Block className={styles.copyShort}/><Block className={styles.headingTitle}/><Block className={styles.headingText}/></div>
+      <section className={styles.supportMessages}>{Array.from({length:4},(_,i)=><div className={i%2===0?styles.supportBubble:styles.supportBubbleRight} key={i}><Block className={styles.copyLine}/><Block className={styles.supportPreview}/><Block className={styles.copyShort}/></div>)}</section>
+      <div className={styles.supportReply}><Block className={styles.supportReplyField}/><Block className={styles.profileButton}/></div>
+    </div><span className={styles.srOnly} role="status">Loading conversation…</span>
+  </main>;
+}
+
 function NotificationsSkeleton() {
   return <main className={styles.account} aria-busy="true" aria-label="Loading notifications">
     <Header/><div className={styles.accountContent}><Heading/><section className={styles.orders}>{Array.from({length:5},(_,i)=><div className={styles.orderRow} key={i}><Block className={styles.orderIcon}/><div><Block className={styles.copyLine}/><Block className={styles.copyShort}/></div><Block className={styles.orderEnd}/></div>)}</section></div>
@@ -87,7 +106,7 @@ export default function PageSkeleton({ variant = "home" }) {
   if (variant === "storefront" || variant === "shop") return <ShopSkeleton/>;
   if (variant === "admin") return <AdminSkeleton/>;
   if (variant === "account") return <AccountSkeleton/>;
-  if (variant === "notifications") return <NotificationsSkeleton/>;
+  if (variant === "notifications") return <NotificationsSkeleton/>;\n  if (variant === "support-inbox") return <SupportInboxSkeleton/>;\n  if (variant === "support-conversation") return <SupportConversationSkeleton/>;
   if (variant === "order-details") return <OrderDetailsSkeleton/>;
   if (variant === "cart") return <CartSkeleton/>;
   if (variant === "checkout") return <CheckoutSkeleton/>;
