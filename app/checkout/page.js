@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, ShoppingBag } from "lucide-react";
 import { useCart } from "../../components/CartProvider";
 import PageSkeleton from "../../components/PageSkeleton";
+import LoadingButton from "../../components/LoadingButton";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -134,9 +135,7 @@ export default function CheckoutPage() {
               </section>
 
               {error && <p className="checkout-error" role="alert">{error}</p>}
-              <button className="checkout-primary checkout-submit" type="submit" disabled={submitting}>
-                {submitting ? "PLACING YOUR ORDER…" : "PLACE ORDER"} <ArrowUpRight size={17}/>
-              </button>
+              <LoadingButton className="checkout-primary checkout-submit" type="submit" loading={submitting} loadingText="PLACING YOUR ORDER">PLACE ORDER <ArrowUpRight size={17}/></LoadingButton>
               <p className="checkout-disclaimer">No payment is taken here. After the server confirms your items and delivery fee, you will receive an order number and secure bank-transfer instructions. Your payment is only confirmed after an admin verifies the transfer.</p>
             </form>
 
