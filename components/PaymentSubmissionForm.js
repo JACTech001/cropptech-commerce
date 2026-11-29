@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, CheckCircle2 } from "lucide-react";
+import LoadingButton from "./LoadingButton";
 
 export default function PaymentSubmissionForm({ orderNumber, amountDue }) {
   const router = useRouter();
@@ -80,9 +81,7 @@ export default function PaymentSubmissionForm({ orderNumber, amountDue }) {
       </label>
       {error && <p className="checkout-error" role="alert">{error}</p>}
       {message && <p className="checkout-success" role="status"><CheckCircle2 size={16}/>{message}</p>}
-      <button className="checkout-primary checkout-submit" type="submit" disabled={busy}>
-        {busy ? "SUBMITTING PAYMENT…" : "SUBMIT PAYMENT DETAILS"} <ArrowUpRight size={17}/>
-      </button>
+      <LoadingButton className="checkout-primary checkout-submit" type="submit" loading={busy} loadingText="SUBMITTING PAYMENT">SUBMIT PAYMENT DETAILS <ArrowUpRight size={17}/></LoadingButton>
     </form>
   );
 }
