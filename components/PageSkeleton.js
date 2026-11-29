@@ -113,8 +113,11 @@ export default function PageSkeleton({ variant = "home" }) {
   if (variant === "storefront" || variant === "shop") return <ShopSkeleton/>;
   if (variant === "admin") return <AdminSkeleton/>;
   if (variant === "account") return <AccountSkeleton/>;
-  if (variant === "notifications") return <NotificationsSkeleton/>;\n  if (variant === "support-inbox") return <SupportInboxSkeleton/>;\n  if (variant === "support-conversation") return <SupportConversationSkeleton/>;
-  if (variant === "order-details") return <OrderDetailsSkeleton/>;\n  if (variant === "orders") return <OrdersSkeleton/>;
+  if (variant === "notifications") return <NotificationsSkeleton/>;
+  if (variant === "support-inbox") return <SupportInboxSkeleton/>;
+  if (variant === "support-conversation") return <SupportConversationSkeleton/>;
+  if (variant === "order-details") return <OrderDetailsSkeleton/>;
+  if (variant === "orders") return <OrdersSkeleton/>;
   if (variant === "cart") return <CartSkeleton/>;
   if (variant === "checkout") return <CheckoutSkeleton/>;
   return <HomeSkeleton/>;
