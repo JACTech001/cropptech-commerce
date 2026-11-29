@@ -70,22 +70,22 @@ function AdminSkeleton() {
 
 
 function SupportInboxSkeleton() {
-  return <main className={styles.account} aria-busy="true" aria-label="Loading support requests">
-    <Header/><div className={styles.accountContent}><Heading wide/>
-      <div className={styles.supportStats}>{Array.from({length:5},(_,i)=><div key={i}><Block className={styles.copyShort}/><Block className={styles.metricValue}/></div>)}</div>
-      <div className={styles.supportToolbar}><Block className={styles.filter}/><Block className={styles.filter}/><Block className={styles.supportSearch}/></div>
-      <section className={styles.orders}>{Array.from({length:6},(_,i)=><div className={styles.supportTicketRow} key={i}><Block className={styles.orderIcon}/><div><Block className={styles.copyLine}/><Block className={styles.copyShort}/><Block className={styles.supportPreview}/></div><Block className={styles.orderEnd}/></div>)}</section>
-    </div><span className={styles.srOnly} role="status">Loading support requests…</span>
-  </main>;
+  return <section className={styles.supportInbox} aria-busy="true" aria-label="Loading support requests">
+    <div className={styles.supportSkeletonHeading}><Block className={styles.headingWide}/></div>
+    <div className={styles.supportStats}>{Array.from({length:5},(_,i)=><div key={i}><Block className={styles.copyShort}/><Block className={styles.metricValue}/></div>)}</div>
+    <div className={styles.supportToolbar}><Block className={styles.filter}/><Block className={styles.filter}/><Block className={styles.supportSearch}/></div>
+    <div className={styles.orders}>{Array.from({length:6},(_,i)=><div className={styles.supportTicketRow} key={i}><Block className={styles.orderIcon}/><div><Block className={styles.copyLine}/><Block className={styles.copyShort}/><Block className={styles.supportPreview}/></div><Block className={styles.orderEnd}/></div>)}</div>
+    <span className={styles.srOnly} role="status">Loading support requests…</span>
+  </section>;
 }
 
 function SupportConversationSkeleton() {
-  return <main className={styles.account} aria-busy="true" aria-label="Loading support conversation">
-    <Header/><div className={styles.accountContent}><div className={styles.supportConversationHead}><Block className={styles.copyShort}/><Block className={styles.headingTitle}/><Block className={styles.headingText}/></div>
-      <section className={styles.supportMessages}>{Array.from({length:4},(_,i)=><div className={i%2===0?styles.supportBubble:styles.supportBubbleRight} key={i}><Block className={styles.copyLine}/><Block className={styles.supportPreview}/><Block className={styles.copyShort}/></div>)}</section>
-      <div className={styles.supportReply}><Block className={styles.supportReplyField}/><Block className={styles.profileButton}/></div>
-    </div><span className={styles.srOnly} role="status">Loading conversation…</span>
-  </main>;
+  return <section className={styles.supportInbox} aria-busy="true" aria-label="Loading support conversation">
+    <div className={styles.supportConversationHead}><Block className={styles.copyShort}/><Block className={styles.headingTitle}/><Block className={styles.headingText}/></div>
+    <div className={styles.supportMessages}>{Array.from({length:4},(_,i)=><div className={i%2===0?styles.supportBubble:styles.supportBubbleRight} key={i}><Block className={styles.copyLine}/><Block className={styles.supportPreview}/><Block className={styles.copyShort}/></div>)}</div>
+    <div className={styles.supportReply}><Block className={styles.supportReplyField}/><Block className={styles.profileButton}/></div>
+    <span className={styles.srOnly} role="status">Loading conversation…</span>
+  </section>;
 }
 
 function NotificationsSkeleton() {
