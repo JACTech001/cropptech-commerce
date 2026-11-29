@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, MessageCircle, Plus, Send, Ticket } from "lucide-react";
+import LoadingButton from "./LoadingButton";
 
 const statusLabel = (value) => ({ OPEN: "Open", IN_PROGRESS: "In progress", WAITING_FOR_CUSTOMER: "Awaiting your reply", RESOLVED: "Resolved", CLOSED: "Closed" }[value] || value);
 const issueTypes = [
@@ -58,7 +59,7 @@ export default function CustomerSupportWorkspace({ initialTickets, orders }) {
           <label>RELATED ORDER (OPTIONAL)<select value={orderId} onChange={(event) => setOrderId(event.target.value)}><option value="">Not order-related</option>{orders.map((order) => <option key={order.id} value={order.id}>{order.orderNumber}</option>)}</select></label>
         </div>
         <label>MESSAGE<textarea required minLength={10} maxLength={5000} rows={5} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Describe the issue or question in detail..."/></label>
-        <button className="customer-support-primary" type="submit" disabled={busy}><Send size={15}/>{busy ? "SENDING..." : "SUBMIT REQUEST"}</button>
+        <LoadingButton className="customer-support-primary" type="submit" loading={busy} loadingText="SENDING"><Send size={15}/>SUBMIT REQUEST</LoadingButton>
       </form>}
       {tickets.length ? <div className="customer-support-ticket-list">{tickets.map((ticket) => <Link className="customer-support-ticket-card" href={"/support/" + ticket.id} key={ticket.id}>
         <div className="customer-support-ticket-top"><span>{ticket.ticketNumber} · {(issueTypes.find(([value]) => value === ticket.issueType)?.[1] || ticket.issueType || "General enquiry")}</span><span className={"customer-support-status status-" + ticket.status.toLowerCase()}>{statusLabel(ticket.status)}</span></div>
