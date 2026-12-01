@@ -30,6 +30,22 @@ function normalizeVariants(value) {
   });
 }
 
+function normalizeCustomizationOptions(value) {
+  if (!Array.isArray(value) || value.length > 30) throw new Error("Provide no more than 30 customisation options.");
+  const seen = new Set();
+  return value.map((option, index) => {
+    const label = clean(option?.label, 80);
+    const key = clean(option?.key, 60).toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+    const type = clean(option?.type, 30).toUpperCase();
+    const allowed = ["SINGLE_SELECT", "MULTI_SELECT", "TEXT", "NUMBER"];
+    const choices = Array.isArray(option?.configuration?.choices) ? option.configuration.choices.map(value => clean(value, 100)).filter(Boolean).slice(0, 40) : [];
+    if (!label || !key || !allowed.includes(type) || seen.has(key)) throw new Error("Each customisation option needs a unique name and supported input type.");
+    if ((type === "SINGLE_SELECT" || type === "MULTI_SELECT") && !choices.length) throw new Error("Add at least one choice for every select-type customisation option.");
+    seen.add(key);
+    return { id: clean(option?.id, 80) || undefined, key, label, type, configuration: { choices }, isRequired: option?.isRequired === true, isActive: option?.isActive !== false, sortOrder: index };
+  });
+}
+
 function normalizeImages(value) {
   if (!Array.isArray(value) || value.length > 30) throw new Error("Provide a valid product image list.");
   return value.map((image, index) => {
@@ -112,9 +128,9 @@ export async function POST(request) {
           productionLeadTimeMaxDays: optionalDays(body.productionLeadTimeMaxDays),
           archivedAt: status === "ARCHIVED" ? new Date() : null,
           variants: { create: variants.map(({ id, ...variant }) => variant) },
-          images: { create: images },
+          images: { create: images },\n          customizationOptions: { create: customizationOptions.map(({ id, ...option }) => option) },
         },
-        include: { variants: true, images: true },
+        include: { variants: true, images: true, customizationOptions: { orderBy: { sortOrder: "asc" } } },
       });
       const stockedVariants = created.variants.filter((variant) => variant.stockQuantity > 0);
       if (stockedVariants.length) {
@@ -150,7 +166,7 @@ export async function PATCH(request) {
   const id = clean(body?.id, 80);
   if (!id) return error("Product ID is required.");
 
-  const current = await prisma.product.findUnique({ where: { id }, include: { variants: true, images: true } });
+  const current = await prisma.product.findUnique({ where: { id }, include: { variants: true, images: true, customizationOptions: true } });
   if (!current) return error("Product not found.", 404);
 
   const name = clean(body.name, 160);
@@ -230,6 +246,18 @@ export async function PATCH(request) {
         }
       }
 
+      const incomingOptionIds = customizationOptions.map(option => option.id).filter(Boolean);
+      await tx.productCustomizationOption.deleteMany({ where: { productId: id, ...(incomingOptionIds.length ? { id: { notIn: incomingOptionIds } } : {}) } });
+      for (const option of customizationOptions) {
+        const { id: optionId, ...values } = option;
+        if (optionId) {
+          if (!current.customizationOptions.some(item => item.id === optionId)) throw new Error("CUSTOMIZATION_OPTION_NOT_FOUND");
+          await tx.productCustomizationOption.update({ where: { id: optionId }, data: values });
+        } else {
+          await tx.productCustomizationOption.create({ data: { ...values, productId: id } });
+        }
+      }
+
       for (const image of images) {
         await tx.productImage.upsert({
           where: { productId_cloudinaryPublicId: { productId: id, cloudinaryPublicId: image.cloudinaryPublicId } },
@@ -243,13 +271,13 @@ export async function PATCH(request) {
       });
       return tx.product.findUnique({
         where: { id },
-        include: { variants: { orderBy: [{ colour: "asc" }, { size: "asc" }] }, images: { orderBy: { sortOrder: "asc" } } },
+        include: { variants: { orderBy: [{ colour: "asc" }, { size: "asc" }] }, images: { orderBy: { sortOrder: "asc" } }, customizationOptions: { orderBy: { sortOrder: "asc" } } },
       });
     });
     return Response.json({ product }, { headers: { "Cache-Control": "no-store" } });
   } catch (cause) {
     if (cause?.code === "P2002") return error("That product slug, SKU or size/colour combination is already in use.", 409);
-    if (cause?.message === "VARIANT_NOT_FOUND") return error("A selected variant does not belong to this product.", 400);
+    if (cause?.message === "VARIANT_NOT_FOUND") return error("A selected variant does not belong to this product.", 400);\n    if (cause?.message === "CUSTOMIZATION_OPTION_NOT_FOUND") return error("A selected customisation option does not belong to this product.", 400);
     console.error("Product update failed:", cause);
     return error("The product could not be updated. Check the details and try again.", 500);
   }
