@@ -66,12 +66,22 @@ export default async function AccountPage() {
 
   const firstName = user.firstName?.trim() || user.fullName?.trim().split(/\s+/)[0] || "there";
 
-  const customRecords = await prisma.customFashionRequest.findMany({
-    where: { customerId: user.id },
-    orderBy: { createdAt: "desc" },
-    take: 50,
-    include: { product: { select: { name: true, slug: true, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { secureUrl: true } } } } },
-  });
+  // Custom requests were introduced with the Tailor-on-Demand schema migration.
+  // Keep the rest of the account page available if that migration is not yet
+  // present in the connected database.
+  let customRecords = [];
+  if (prisma.customFashionRequest?.findMany) {
+    try {
+      customRecords = await prisma.customFashionRequest.findMany({
+        where: { customerId: user.id },
+        orderBy: { createdAt: "desc" },
+        take: 50,
+        include: { product: { select: { name: true, slug: true, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { secureUrl: true } } } } },
+      });
+    } catch (error) {
+      console.error("Unable to load customer Tailor-on-Demand requests:", error);
+    }
+  }
   const convertedOrders = await prisma.order.findMany({ where: { id: { in: customRecords.map(item => item.convertedOrderId).filter(Boolean) }, customerId: user.id }, select: { id: true, orderNumber: true } });
   const orderNumbers = new Map(convertedOrders.map(order => [order.id, order.orderNumber]));
   const customRequests = customRecords.map(item => ({
