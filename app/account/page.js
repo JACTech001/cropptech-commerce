@@ -139,6 +139,17 @@ export default async function AccountPage() {
 
           <details className="account-accordion" name="customer-account-sections">
             <summary>
+              <span className="account-accordion-icon"><Scissors size={19} /></span>
+              <span className="account-accordion-copy"><strong>Tailor-on-Demand requests</strong><small>{customRequests.length} {customRequests.length === 1 ? "request" : "requests"} · Follow custom designs and review quotations.</small></span>
+              <span className="account-accordion-hint">YOUR CUSTOM DESIGNS</span>
+            </summary>
+            <div className="account-accordion-content">
+              <CustomerCustomRequests initialRequests={customRequests}/>
+            </div>
+          </details>
+
+          <details className="account-accordion" name="customer-account-sections">
+            <summary>
               <span className="account-accordion-icon"><Truck size={19} /></span>
               <span className="account-accordion-copy"><strong>Order history</strong><small>{orders.length} {orders.length === 1 ? "order" : "orders"} · View purchases, payment and delivery status.</small></span>
               <span className="account-accordion-hint">YOUR PURCHASES</span>
