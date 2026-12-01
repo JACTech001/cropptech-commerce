@@ -21,7 +21,7 @@ export default function CustomerCustomRequests({ initialRequests = [] }) {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Your response could not be saved.");
-      setRequests(current => current.map(row => row.id === item.id ? { ...row, ...data.request } : row));
+      setRequests(current => current.map(row => row.id === item.id ? { ...row, ...data.request, orderNumber: data.order?.orderNumber || row.orderNumber } : row));
     } catch (err) { setError(err.message || "Your response could not be saved."); }
     finally { setBusy(""); }
   }
@@ -40,7 +40,7 @@ export default function CustomerCustomRequests({ initialRequests = [] }) {
           <div><button type="button" disabled={busy === item.id} onClick={() => respond(item, "ACCEPT_QUOTE")}><Check size={15}/> ACCEPT QUOTE</button><button type="button" disabled={busy === item.id} onClick={() => respond(item, "DECLINE_QUOTE")}>DECLINE</button></div>
           <small>Accepting confirms that you agree to the quotation. CroppTech will contact you to finalise order, payment and production details.</small>
         </div>}
-        {item.status === "ACCEPTED" && <p className="customer-custom-followup"><Clock3 size={15}/> Quote accepted. CroppTech will contact you to finalise your order and payment.</p>}
+        {item.status === "ACCEPTED" && <div className="customer-custom-followup"><Clock3 size={15}/> Quote accepted. {item.orderNumber ? <Link href={"/orders/" + encodeURIComponent(item.orderNumber)}>View order {item.orderNumber}</Link> : "Your order is in your order history."}</div>}
       </article>)
     }
   </div>;
