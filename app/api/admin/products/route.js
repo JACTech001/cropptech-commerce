@@ -7,6 +7,7 @@ const categories = ["MEN", "WOMEN", "UNISEX"];
 const statuses = ["DRAFT", "ACTIVE", "ARCHIVED"];
 const productTypes = ["SHIRTS", "TROUSERS", "SHORTS", "SETS", "DRESSES", "SKIRTS", "JACKETS", "BAGS", "SCARVES", "HATS", "BELTS", "JEWELLERY", "ACCESSORIES", "OTHER"];
 const clean = (value, max = 500) => typeof value === "string" ? value.trim().slice(0, max) : "";
+const optionalDays = (value) => { if (value === "" || value === null || value === undefined) return null; const parsed = Number(value); return Number.isInteger(parsed) && parsed >= 0 ? parsed : null; };
 const slugify = (value) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 function error(message, status = 400) {
@@ -16,8 +17,8 @@ function error(message, status = 400) {
 function normalizeVariants(value) {
   if (!Array.isArray(value) || value.length > 100) throw new Error("Provide a valid list of product variants.");
   return value.map((variant) => {
-    const size = clean(variant?.size, 30);
-    const colour = clean(variant?.colour, 60);
+    const size = clean(variant?.size, 30) || "Standard";
+    const colour = clean(variant?.colour, 60) || "Standard";
     const sku = clean(variant?.sku, 80).toUpperCase();
     const priceText = String(variant?.price ?? "").trim();
     const price = Number(priceText);
@@ -107,8 +108,8 @@ export async function POST(request) {
           supportsMadeToMeasure: body.supportsMadeToMeasure === true,
           supportsBespoke: body.supportsBespoke === true,
           quoteRequiredForCustomRequest: body.quoteRequiredForCustomRequest !== false,
-          productionLeadTimeMinDays: Number.isInteger(Number(body.productionLeadTimeMinDays)) && Number(body.productionLeadTimeMinDays) >= 0 ? Number(body.productionLeadTimeMinDays) : null,
-          productionLeadTimeMaxDays: Number.isInteger(Number(body.productionLeadTimeMaxDays)) && Number(body.productionLeadTimeMaxDays) >= 0 ? Number(body.productionLeadTimeMaxDays) : null,
+          productionLeadTimeMinDays: optionalDays(body.productionLeadTimeMinDays),
+          productionLeadTimeMaxDays: optionalDays(body.productionLeadTimeMaxDays),
           archivedAt: status === "ARCHIVED" ? new Date() : null,
           variants: { create: variants.map(({ id, ...variant }) => variant) },
           images: { create: images },
