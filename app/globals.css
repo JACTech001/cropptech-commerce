@@ -4902,3 +4902,160 @@ html[data-customer-theme="dark"] .account-support-entry-icon {
 }
 html[data-customer-theme="dark"] .customer-support-success { color: #8bd5a6; }
 html[data-customer-theme="dark"] .customer-support-error { color: #ff8791; }
+
+
+/* Final storefront dark-surface override.
+   These selectors intentionally win over legacy light-theme card backgrounds. */
+html[data-customer-theme="dark"] body,
+html[data-customer-theme="dark"] #__next {
+  background-color: #101216 !important;
+  color: #e8eaed;
+}
+html[data-customer-theme="dark"] .announcement,
+html[data-customer-theme="dark"] .intro-strip,
+html[data-customer-theme="dark"] .collection-section,
+html[data-customer-theme="dark"] .linen-section,
+html[data-customer-theme="dark"] .home-featured-section,
+html[data-customer-theme="dark"] .linen-moodboard,
+html[data-customer-theme="dark"] .category-section,
+html[data-customer-theme="dark"] .newsletter,
+html[data-customer-theme="dark"] .shop-page,
+html[data-customer-theme="dark"] .shop-hero,
+html[data-customer-theme="dark"] .shop-catalogue,
+html[data-customer-theme="dark"] .catalogue-heading,
+html[data-customer-theme="dark"] .shop-bottom-cta,
+html[data-customer-theme="dark"] .cart-page,
+html[data-customer-theme="dark"] .cart-content,
+html[data-customer-theme="dark"] .account-page,
+html[data-customer-theme="dark"] .account-wrap,
+html[data-customer-theme="dark"] .checkout-page,
+html[data-customer-theme="dark"] .checkout-wrap,
+html[data-customer-theme="dark"] .product-detail-page,
+html[data-customer-theme="dark"] .info-page,
+html[data-customer-theme="dark"] .info-content,
+html[data-customer-theme="dark"] .support-page {
+  background: #101216 !important;
+  color: #e8eaed !important;
+}
+html[data-customer-theme="dark"] .collection-card,
+html[data-customer-theme="dark"] .collection-card-copy,
+html[data-customer-theme="dark"] .category-card,
+html[data-customer-theme="dark"] .category-meta,
+html[data-customer-theme="dark"] .home-featured-card,
+html[data-customer-theme="dark"] .home-featured-meta,
+html[data-customer-theme="dark"] .shop-product-card,
+html[data-customer-theme="dark"] .shop-product-info,
+html[data-customer-theme="dark"] .cart-item,
+html[data-customer-theme="dark"] .cart-empty,
+html[data-customer-theme="dark"] .cart-summary,
+html[data-customer-theme="dark"] .account-accordion,
+html[data-customer-theme="dark"] .account-accordion-content,
+html[data-customer-theme="dark"] .account-profile-details,
+html[data-customer-theme="dark"] .account-order-card,
+html[data-customer-theme="dark"] .account-empty-orders,
+html[data-customer-theme="dark"] .account-support-entry,
+html[data-customer-theme="dark"] .customer-support-form,
+html[data-customer-theme="dark"] .customer-support-ticket-card,
+html[data-customer-theme="dark"] .customer-support-empty,
+html[data-customer-theme="dark"] .checkout-form-section,
+html[data-customer-theme="dark"] .checkout-summary,
+html[data-customer-theme="dark"] .checkout-empty,
+html[data-customer-theme="dark"] .order-confirmation-card,
+html[data-customer-theme="dark"] .order-payment-panel,
+html[data-customer-theme="dark"] .order-line,
+html[data-customer-theme="dark"] .order-bank-details,
+html[data-customer-theme="dark"] .contact-channel-card,
+html[data-customer-theme="dark"] .info-callout,
+html[data-customer-theme="dark"] .info-columns article,
+html[data-customer-theme="dark"] .faq-list article,
+html[data-customer-theme="dark"] .support-workspace-panel,
+html[data-customer-theme="dark"] .support-message,
+html[data-customer-theme="dark"] .support-compose {
+  background: #191e26 !important;
+  border-color: #303844 !important;
+  color: #e8eaed !important;
+  box-shadow: none;
+}
+html[data-customer-theme="dark"] .collection-card-copy *,
+html[data-customer-theme="dark"] .category-meta *,
+html[data-customer-theme="dark"] .home-featured-meta *,
+html[data-customer-theme="dark"] .shop-product-info *,
+html[data-customer-theme="dark"] .account-accordion *,
+html[data-customer-theme="dark"] .account-order-card *,
+html[data-customer-theme="dark"] .customer-support-ticket-card *,
+html[data-customer-theme="dark"] .cart-item-details * {
+  color: inherit;
+}
+html[data-customer-theme="dark"] .collection-card-copy h3,
+html[data-customer-theme="dark"] .category-meta h3,
+html[data-customer-theme="dark"] .home-featured-meta h3,
+html[data-customer-theme="dark"] .shop-product-info h3,
+html[data-customer-theme="dark"] .account-accordion strong,
+html[data-customer-theme="dark"] .account-order-card h3,
+html[data-customer-theme="dark"] .customer-support-ticket-card strong,
+html[data-customer-theme="dark"] .cart-item-details h2 {
+  color: #f2f4f7 !important;
+}
+html[data-customer-theme="dark"] .collection-card-copy p,
+html[data-customer-theme="dark"] .category-meta p,
+html[data-customer-theme="dark"] .home-featured-meta p,
+html[data-customer-theme="dark"] .shop-product-info p,
+html[data-customer-theme="dark"] .shop-product-info span,
+html[data-customer-theme="dark"] .account-accordion small,
+html[data-customer-theme="dark"] .account-order-card p,
+html[data-customer-theme="dark"] .customer-support-ticket-card p,
+html[data-customer-theme="dark"] .cart-item-details p,
+html[data-customer-theme="dark"] .cart-item-details span {
+  color: #aeb7c3 !important;
+}
+html[data-customer-theme="dark"] .collection-image,
+html[data-customer-theme="dark"] .category-image,
+html[data-customer-theme="dark"] .home-featured-image,
+html[data-customer-theme="dark"] .shop-product-image,
+html[data-customer-theme="dark"] .linen-photo,
+html[data-customer-theme="dark"] .moodboard-tile,
+html[data-customer-theme="dark"] .cart-item-image {
+  background-color: #242a33 !important;
+}
+html[data-customer-theme="dark"] .shop-controls,
+html[data-customer-theme="dark"] .shop-search,
+html[data-customer-theme="dark"] .audience-tabs,
+html[data-customer-theme="dark"] .catalogue-selects,
+html[data-customer-theme="dark"] .email-field,
+html[data-customer-theme="dark"] .customer-support-toolbar,
+html[data-customer-theme="dark"] .customer-support-form-heading,
+html[data-customer-theme="dark"] .cart-subtotal {
+  background: transparent !important;
+  border-color: #303844 !important;
+  color: #e8eaed !important;
+}
+html[data-customer-theme="dark"] .shop-search input,
+html[data-customer-theme="dark"] .catalogue-selects select,
+html[data-customer-theme="dark"] .email-field input,
+html[data-customer-theme="dark"] .customer-support-form input,
+html[data-customer-theme="dark"] .customer-support-form select,
+html[data-customer-theme="dark"] .customer-support-form textarea,
+html[data-customer-theme="dark"] .account-page input,
+html[data-customer-theme="dark"] .account-page select,
+html[data-customer-theme="dark"] .account-page textarea,
+html[data-customer-theme="dark"] .checkout-page input,
+html[data-customer-theme="dark"] .checkout-page select,
+html[data-customer-theme="dark"] .checkout-page textarea {
+  background: #11161d !important;
+  color: #edf0f4 !important;
+  border-color: #3a4350 !important;
+}
+html[data-customer-theme="dark"] .site-header,
+html[data-customer-theme="dark"] .shop-topbar,
+html[data-customer-theme="dark"] .info-topbar,
+html[data-customer-theme="dark"] .mobile-bottom-nav {
+  background: #171a20 !important;
+  border-color: #303844 !important;
+  color: #e8eaed !important;
+}
+html[data-customer-theme="dark"] .site-footer,
+html[data-customer-theme="dark"] .info-footer,
+html[data-customer-theme="dark"] .shop-footer {
+  background: #090b0e !important;
+  color: #cbd2dc !important;
+}
