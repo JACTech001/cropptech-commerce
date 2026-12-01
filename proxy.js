@@ -17,6 +17,7 @@ export default auth.middleware({
     "/auth/forgot-password",
     "/auth/reset-password",
     "/api/account/me",
+    "/api/products",
   ],
 });
 
