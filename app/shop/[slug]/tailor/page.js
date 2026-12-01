@@ -13,7 +13,7 @@ export default async function TailorProductPage({ params }) {
   const [product, user] = await Promise.all([
     prisma.product.findFirst({
       where: { slug, status: "ACTIVE" },
-      include: { images: { orderBy: { sortOrder: "asc" }, take: 1 } },
+      include: { images: { orderBy: { sortOrder: "asc" }, take: 1 }, customizationOptions: { where: { isActive: true }, orderBy: { sortOrder: "asc" } } },
     }),
     getCurrentAppUser(),
   ]);
@@ -44,7 +44,7 @@ export default async function TailorProductPage({ params }) {
           category: product.productType === "SETS" ? "Co-ord sets" : product.productType.charAt(0) + product.productType.slice(1).toLowerCase(),
           audience: product.category === "MEN" ? "Men" : product.category === "WOMEN" ? "Women" : "Unisex",
           supportsMadeToMeasure: product.supportsMadeToMeasure,
-          supportsBespoke: product.supportsBespoke,
+          supportsBespoke: product.supportsBespoke,\n          customizationOptions: product.customizationOptions.map(option => ({ id: option.id, key: option.key, label: option.label, type: option.type, configuration: option.configuration, isRequired: option.isRequired })),
         }} customerSignedIn={customerSignedIn}/>
       </div>
       <footer className="shop-footer"><span>© {new Date().getFullYear()} CROPPTECH COMMERCE STORE</span><span>FASHION, MADE MORE PERSONAL.</span><Link href="/contact">CONTACT</Link></footer>
