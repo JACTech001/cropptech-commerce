@@ -13,7 +13,6 @@ export default function ProductAddButton({ product, compact = false }) {
     ? [...new Set(matchingVariants.map((variant) => variant.size))]
     : (product.availableSizes?.length ? product.availableSizes : ["S", "M", "L", "XL"]);
   const standardOnly = sizes.length === 1 && sizes[0] === "Standard";
-  const standardColourOnly = (product.colours || []).length === 1 && product.colours[0] === "Standard";
   const selectedVariant = matchingVariants.find((variant) => variant.size === size);
   const { addItem } = useCart();
 
