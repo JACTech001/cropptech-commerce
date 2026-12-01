@@ -45,10 +45,10 @@ export default function HeroCarousel({ homepageMedia = {} }) {
       {hasImage && <div key={activeIndex} className="hero-image hero-image-carousel" style={imageStyle} />}
       {hasImage && <div className="hero-shade" />}
       <div className="hero-content">
-        <p className="eyebrow hero-eyebrow">CROPPTECH COMMERCE — THE LINEN SHIRT EDIT</p>
-        <h1>The linen fashion<br /><em>starts here.</em></h1>
-        <p className="hero-copy">Discover breathable linen wear for men and women. Explore relaxed shirts, considered sets and effortless pieces made for everyday living.</p>
-        <Link className="light-button" href="/shop?collection=linen">SHOP LINEN WEAR <ArrowUpRight size={16} /></Link>
+        <p className="eyebrow hero-eyebrow">CROPPTECH FASHION</p>
+        <h1>Find your style.<br /><em>Make it yours.</em></h1>
+        <p className="hero-copy">Discover clothing and accessories, with selected designs available to personalise.</p>
+        <Link className="light-button" href="/shop">SHOP THE COLLECTION <ArrowUpRight size={16} /></Link>
       </div>
       <p className="hero-side-note">A NEW PERSPECTIVE ON EVERYDAY STYLE</p>
       {slides.length > 1 && <>
@@ -57,7 +57,6 @@ export default function HeroCarousel({ homepageMedia = {} }) {
           <div className="hero-carousel-dots">{slides.map((slide, index) => <button key={slide.id || index} type="button" className={index === activeIndex ? "active" : ""} onClick={() => goTo(index)} aria-label={`Show hero image ${index + 1}`} aria-current={index === activeIndex ? "true" : undefined} />)}</div>
           <button type="button" onClick={() => goTo(activeIndex + 1)} aria-label="Next hero image"><ChevronRight size={19} /></button>
         </div>
-        <span className="hero-carousel-count">{String(activeIndex + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}</span>
       </>}
     </section>
   );
