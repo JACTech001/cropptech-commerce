@@ -44,7 +44,8 @@ export default async function TailorProductPage({ params }) {
           category: product.productType === "SETS" ? "Co-ord sets" : product.productType.charAt(0) + product.productType.slice(1).toLowerCase(),
           audience: product.category === "MEN" ? "Men" : product.category === "WOMEN" ? "Women" : "Unisex",
           supportsMadeToMeasure: product.supportsMadeToMeasure,
-          supportsBespoke: product.supportsBespoke,\n          customizationOptions: product.customizationOptions.map(option => ({ id: option.id, key: option.key, label: option.label, type: option.type, configuration: option.configuration, isRequired: option.isRequired })),
+          supportsBespoke: product.supportsBespoke,
+          customizationOptions: product.customizationOptions.map(option => ({ id: option.id, key: option.key, label: option.label, type: option.type, configuration: option.configuration, isRequired: option.isRequired })),
         }} customerSignedIn={customerSignedIn}/>
       </div>
       <footer className="shop-footer"><span>© {new Date().getFullYear()} CROPPTECH COMMERCE STORE</span><span>FASHION, MADE MORE PERSONAL.</span><Link href="/contact">CONTACT</Link></footer>
