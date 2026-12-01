@@ -123,9 +123,6 @@ export default function AdminProductsManager() {
   const updateCustomizationOption = (index, key, value) => update("customizationOptions", draft.customizationOptions.map((option, i) => i === index ? { ...option, [key]: value } : option));
   const addCustomizationOption = () => update("customizationOptions", [...draft.customizationOptions, blankCustomizationOption()]);
   const removeCustomizationOption = index => update("customizationOptions", draft.customizationOptions.filter((_, i) => i !== index));
-  const updateCustomizationOption = (index, key, value) => update("customizationOptions", draft.customizationOptions.map((option, i) => i === index ? { ...option, [key]: value } : option));
-  const addCustomizationOption = () => update("customizationOptions", [...draft.customizationOptions, blankCustomizationOption()]);
-  const removeCustomizationOption = index => update("customizationOptions", draft.customizationOptions.filter((_, i) => i !== index));
   const removeVariant = (index) => {
     const variant = draft.variants[index];
     if (variant?.id) setRemovedVariantIds((current) => [...current, variant.id]);
