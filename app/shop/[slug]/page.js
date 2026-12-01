@@ -22,7 +22,7 @@ export default async function ProductDetailPage({ params }) {
     },
   });
 
-  if (!record || !record.variants.length || !record.images.length) {
+  if (!record || !record.images.length || (record.supportsReadyMade && !record.variants.some(variant => variant.isActive))) {
     return (
       <StorePageShell eyebrow="CROPPTECH COMMERCE STORE / PRODUCT" title={<>Piece not <em>found.</em></>} intro="This product may have moved or is no longer in this collection.">
         <Link href="/shop" className="text-link">RETURN TO SHOP <ArrowUpRight size={16} /></Link>
@@ -46,7 +46,7 @@ export default async function ProductDetailPage({ params }) {
     image: record.images[0].secureUrl,
     images: record.images,
     tag: record.isFeatured ? "FEATURED" : "FASHION COLLECTION",
-    price: Math.min(...record.variants.map((variant) => Number(variant.price))),
+    price: record.variants.length ? Math.min(...record.variants.map((variant) => Number(variant.price))) : null,
     colours,
     availableSizes: [...new Set(record.variants.map((variant) => variant.size))],
     variants: record.variants.map((variant) => ({
@@ -75,7 +75,7 @@ export default async function ProductDetailPage({ params }) {
           <p className="eyebrow">CROPPTECH FASHION / {product.audience.toUpperCase()} / {product.category.toUpperCase()}</p>
           <h1>{product.name}</h1>
           {product.colours.length > 0 && <p className="product-detail-tone">{product.colours.join(" · ")} colour options</p>}
-          <ProductPrice amount={product.price} className="product-detail-price" />
+          {product.price !== null ? <ProductPrice amount={product.price} className="product-detail-price" /> : <p className="product-detail-price">PRICE CONFIRMED AFTER CUSTOM REQUEST</p>}
           <div className="product-detail-rule" />
 
           <div className="product-detail-description-block">
@@ -89,7 +89,7 @@ export default async function ProductDetailPage({ params }) {
             <div><span>AVAILABLE SIZES</span><strong>{product.availableSizes.filter((value) => value !== "Standard").join(" · ") || "Not size-specific"}</strong></div>
           </div>
 
-          <ProductAddButton compact product={product} />
+          {product.supportsReadyMade && product.variants.length > 0 && <ProductAddButton compact product={product} />}
           {(product.supportsMadeToMeasure || product.supportsBespoke) && <Link href={"/shop/" + product.slug + "/tailor"} className="product-tailor-link">TAILOR THIS DESIGN <ArrowUpRight size={16}/></Link>}
 
           <p className="product-detail-note"><Check size={15} /> Choose the available product options to add this item to your shopping bag.</p>
