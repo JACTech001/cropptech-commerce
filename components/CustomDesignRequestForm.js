@@ -106,7 +106,7 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
         <label className="custom-field-wide">Additional details<textarea value={note} onChange={e => setNote(e.target.value)} rows={4} placeholder="Tell us about the occasion, preferred details, or anything else we should consider."/></label>
       </section>
 
-      {!customerSignedIn && <p className="custom-signin-note">Please sign in to submit your request. Your selected design will remain linked to this form.</p>}
+      {!customerSignedIn && <p className="custom-signin-note">Please <Link href={"/auth/sign-in?redirectTo=" + encodeURIComponent("/shop/" + product.slug + "/tailor")}>sign in</Link> to submit your request. Your selected design will remain linked to this form.</p>}
       {error && <p className="checkout-error" role="alert">{error}</p>}
       <button className="checkout-primary custom-submit" type="submit" disabled={submitting || !customerSignedIn}>{submitting ? "SENDING REQUEST…" : "SUBMIT CUSTOM REQUEST"} <ArrowUpRight size={17}/></button>
       <p className="custom-request-disclaimer">Submitting a request does not place an order or take payment. CroppTech will review your requirements and confirm availability, pricing and production timing before you decide whether to proceed.</p>
