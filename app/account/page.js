@@ -72,10 +72,13 @@ export default async function AccountPage() {
     take: 50,
     include: { product: { select: { name: true, slug: true, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { secureUrl: true } } } } },
   });
+  const convertedOrders = await prisma.order.findMany({ where: { id: { in: customRecords.map(item => item.convertedOrderId).filter(Boolean) }, customerId: user.id }, select: { id: true, orderNumber: true } });
+  const orderNumbers = new Map(convertedOrders.map(order => [order.id, order.orderNumber]));
   const customRequests = customRecords.map(item => ({
     ...item,
     quoteAmount: item.quoteAmount?.toString() || null,
     createdAt: item.createdAt.toISOString(),
+    orderNumber: item.convertedOrderId ? orderNumbers.get(item.convertedOrderId) || null : null,
   }));
 
   const orders = await prisma.order.findMany({
