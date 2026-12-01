@@ -8,6 +8,7 @@ CREATE TYPE "CustomizationOptionType" AS ENUM ('SINGLE_SELECT', 'MULTI_SELECT', 
 
 ALTER TABLE "Product"
   ADD COLUMN "supportsReadyMade" BOOLEAN NOT NULL DEFAULT true,
+  ADD COLUMN "supportsMadeToOrder" BOOLEAN NOT NULL DEFAULT false,
   ADD COLUMN "supportsMadeToMeasure" BOOLEAN NOT NULL DEFAULT false,
   ADD COLUMN "supportsBespoke" BOOLEAN NOT NULL DEFAULT false,
   ADD COLUMN "quoteRequiredForCustomRequest" BOOLEAN NOT NULL DEFAULT true,
