@@ -5170,3 +5170,150 @@ html[data-customer-theme="dark"] .shop-topbar .currency-selector select {
 }
 html[data-customer-theme="dark"] .currency-selector select option { background:#171c24 !important; color:#f2f4f7 !important; }
 html[data-customer-theme="dark"] .customer-header-cart { color:#f2f4f7 !important; }
+
+
+/* HARD DARK-SURFACE GUARANTEE.
+   In dark mode, no element may retain a legacy white background. Start by
+   neutralising every descendant background colour, then explicitly restore
+   dark surfaces for structural containers and controls. Background images
+   (including product photography) are deliberately left untouched. */
+html[data-customer-theme="dark"] body *,
+html[data-customer-theme="dark"] body *::before,
+html[data-customer-theme="dark"] body *::after,
+.admin-shell[data-theme="dark"] *,
+.admin-shell[data-theme="dark"] *::before,
+.admin-shell[data-theme="dark"] *::after {
+  background-color: transparent !important;
+}
+
+/* Main application canvases. */
+html[data-customer-theme="dark"] body,
+html[data-customer-theme="dark"] #__next,
+html[data-customer-theme="dark"] main,
+html[data-customer-theme="dark"] .home-page,
+html[data-customer-theme="dark"] .shop-page,
+html[data-customer-theme="dark"] .cart-page,
+html[data-customer-theme="dark"] .account-page,
+html[data-customer-theme="dark"] .checkout-page,
+html[data-customer-theme="dark"] .product-detail-page,
+html[data-customer-theme="dark"] .info-page,
+html[data-customer-theme="dark"] .support-page,
+html[data-customer-theme="dark"] .customer-support-page,
+.admin-shell[data-theme="dark"],
+.admin-shell[data-theme="dark"] .admin-main-frame,
+.admin-shell[data-theme="dark"] .admin-main-content,
+.admin-shell[data-theme="dark"] .admin-page {
+  background:#101216 !important;
+  color:#e8eaed !important;
+}
+
+/* All card/container-like surfaces across every Admin route. */
+.admin-shell[data-theme="dark"] .admin-page :is(
+  article, aside, dialog, fieldset, details, .card, .panel, .container,
+  [class*="card"], [class*="panel"], [class*="container"], [class*="surface"],
+  [class*="workspace"], [class*="drawer"], [class*="modal"], [class*="popover"],
+  [class*="dropdown"], [class*="menu"], [class*="toolbar"], [class*="editor"],
+  [class*="preview"], [class*="form-section"], [class*="empty"], [class*="summary"],
+  [class*="table-wrap"], [class*="widget"], [class*="metric"], [class*="stat"]
+) {
+  background-color:#191e26 !important;
+  color:#e8eaed !important;
+  border-color:#343e4b !important;
+}
+.admin-shell[data-theme="dark"] .admin-sidebar,
+.admin-shell[data-theme="dark"] .admin-utility-bar {
+  background-color:#171a20 !important;
+  color:#e8eaed !important;
+}
+.admin-shell[data-theme="dark"] .admin-nav-link.active,
+.admin-shell[data-theme="dark"] .admin-page :is(button,[role="tab"])[aria-selected="true"],
+.admin-shell[data-theme="dark"] .admin-page .selected {
+  background-color:#3b2026 !important;
+  color:#ff9aa3 !important;
+}
+.admin-shell[data-theme="dark"] .admin-page :is(input,textarea,select),
+.admin-shell[data-theme="dark"] .admin-command-dialog :is(input,textarea,select) {
+  background-color:#11161d !important;
+  color:#f0f2f5 !important;
+  border-color:#414b59 !important;
+  color-scheme:dark;
+}
+.admin-shell[data-theme="dark"] .admin-page button,
+.admin-shell[data-theme="dark"] .admin-page [role="button"],
+.admin-shell[data-theme="dark"] .admin-page [role="tab"] {
+  background-color:#252c36 !important;
+  color:#e3e8ef !important;
+  border-color:#414b59 !important;
+}
+.admin-shell[data-theme="dark"] .admin-page button[class*="primary"],
+.admin-shell[data-theme="dark"] .admin-page button[class*="publish"],
+.admin-shell[data-theme="dark"] .admin-page button[class*="confirm"],
+.admin-shell[data-theme="dark"] .admin-page button[class*="danger"],
+.admin-shell[data-theme="dark"] .admin-page button[class*="delete"] {
+  background-color:#a40000 !important;
+  color:#ffffff !important;
+  border-color:#c51b2a !important;
+}
+.admin-shell[data-theme="dark"] .admin-page :is(h1,h2,h3,h4,strong,b,th) { color:#f2f4f7 !important; }
+.admin-shell[data-theme="dark"] .admin-page :is(p,small,label,td,span,li,dd,dt) { color:#d4dae3; }
+
+/* All customer cards, containers, popovers, form groups and drawers. */
+html[data-customer-theme="dark"] body :is(
+  article, aside, dialog, fieldset, details,
+  [class*="card"], [class*="panel"], [class*="container"], [class*="surface"],
+  [class*="workspace"], [class*="drawer"], [class*="modal"], [class*="popover"],
+  [class*="dropdown"], [class*="menu"], [class*="toolbar"], [class*="form-section"],
+  [class*="empty"], [class*="summary"], [class*="ticket"], [class*="accordion"],
+  [class*="notification"], [class*="search-results"], [class*="callout"]
+) {
+  background-color:#191e26 !important;
+  color:#e8eaed !important;
+  border-color:#343e4b !important;
+}
+html[data-customer-theme="dark"] .site-header,
+html[data-customer-theme="dark"] .shop-topbar,
+html[data-customer-theme="dark"] .info-topbar,
+html[data-customer-theme="dark"] .mobile-bottom-nav {
+  background-color:#171a20 !important;
+  color:#e8eaed !important;
+  border-color:#303844 !important;
+}
+html[data-customer-theme="dark"] .site-footer,
+html[data-customer-theme="dark"] .info-footer,
+html[data-customer-theme="dark"] .shop-footer {
+  background-color:#090b0e !important;
+  color:#cbd2dc !important;
+}
+html[data-customer-theme="dark"] body :is(input,textarea,select),
+html[data-customer-theme="dark"] body [role="combobox"] {
+  background-color:#11161d !important;
+  color:#f0f2f5 !important;
+  border-color:#414b59 !important;
+  color-scheme:dark;
+}
+html[data-customer-theme="dark"] body button,
+html[data-customer-theme="dark"] body [role="button"],
+html[data-customer-theme="dark"] body [role="tab"] {
+  background-color:#252c36 !important;
+  color:#e3e8ef !important;
+  border-color:#414b59 !important;
+}
+html[data-customer-theme="dark"] body :is(button,a).primary,
+html[data-customer-theme="dark"] body button[class*="primary"],
+html[data-customer-theme="dark"] body button[class*="checkout"],
+html[data-customer-theme="dark"] body button[class*="submit"] {
+  background-color:#a40000 !important;
+  color:#ffffff !important;
+  border-color:#c51b2a !important;
+}
+html[data-customer-theme="dark"] body :is(h1,h2,h3,h4,strong,b) { color:#f2f4f7; }
+html[data-customer-theme="dark"] body :is(p,small,label,li,td,th,span) { color:inherit; }
+html[data-customer-theme="dark"] body input::placeholder,
+html[data-customer-theme="dark"] body textarea::placeholder { color:#8793a2 !important; opacity:1; }
+
+/* Keep product and campaign photographs as uploaded; only their empty backing area is dark. */
+html[data-customer-theme="dark"] body :is(img,video,canvas,svg) { background-color:transparent !important; }
+html[data-customer-theme="dark"] body :is(.collection-image,.category-image,.home-featured-image,.shop-product-image,.linen-photo,.moodboard-tile,.product-detail-image,.cart-item-image,.checkout-summary-image),
+.admin-shell[data-theme="dark"] .admin-page :is(img,.admin-home-media-preview,.admin-product-image,.admin-catalogue-image) {
+  background-color:#242a33 !important;
+}
