@@ -5059,3 +5059,114 @@ html[data-customer-theme="dark"] .shop-footer {
   background: #090b0e !important;
   color: #cbd2dc !important;
 }
+
+
+/* FINAL DARK MODE PRECEDENCE LAYER — keep this block at the end of the file. */
+html[data-customer-theme="dark"] .currency-selector,
+.admin-shell[data-theme="dark"] .currency-selector { color:#cbd2dc !important; }
+html[data-customer-theme="dark"] .currency-selector select,
+.admin-shell[data-theme="dark"] .currency-selector select {
+  color:#f2f4f7 !important; background:#171c24 !important;
+  border-color:#414b59 !important; color-scheme:dark;
+}
+html[data-customer-theme="dark"] .currency-selector option,
+.admin-shell[data-theme="dark"] .currency-selector option {
+  background:#171c24 !important; color:#f2f4f7 !important;
+}
+html[data-customer-theme="dark"] .currency-unavailable,
+.admin-shell[data-theme="dark"] .currency-unavailable { color:#ff8791 !important; }
+
+/* Admin shell, navigation and utility header. */
+.admin-shell[data-theme="dark"],
+.admin-shell[data-theme="dark"] .admin-main-frame,
+.admin-shell[data-theme="dark"] .admin-main-content,
+.admin-shell[data-theme="dark"] .admin-page,
+.admin-shell[data-theme="dark"] .admin-wrap { background:#101216 !important; color:#e8eaed !important; }
+.admin-shell[data-theme="dark"] .admin-sidebar,
+.admin-shell[data-theme="dark"] .admin-utility-bar { background:#171a20 !important; color:#e8eaed !important; border-color:#303844 !important; }
+.admin-shell[data-theme="dark"] .admin-sidebar *,
+.admin-shell[data-theme="dark"] .admin-utility-bar * { border-color:#303844; }
+.admin-shell[data-theme="dark"] .admin-shell-brand,
+.admin-shell[data-theme="dark"] .admin-nav-link,
+.admin-shell[data-theme="dark"] .admin-utility-user,
+.admin-shell[data-theme="dark"] .admin-environment,
+.admin-shell[data-theme="dark"] .admin-sidebar-email,
+.admin-shell[data-theme="dark"] .admin-collapse-button,
+.admin-shell[data-theme="dark"] .admin-sidebar-bottom { color:#d6dce5 !important; }
+.admin-shell[data-theme="dark"] .admin-nav-link.active { background:#a40000 !important; color:#fff !important; }
+.admin-shell[data-theme="dark"] .admin-nav-link:hover:not(.active),
+.admin-shell[data-theme="dark"] .admin-collapse-button:hover { background:#252c36 !important; color:#fff !important; }
+.admin-shell[data-theme="dark"] .admin-command-trigger,
+.admin-shell[data-theme="dark"] .admin-command-dialog,
+.admin-shell[data-theme="dark"] .admin-command-input { background:#1c222b !important; border-color:#3a4350 !important; color:#edf0f4 !important; }
+.admin-shell[data-theme="dark"] .admin-command-result { color:#e8eaed !important; border-color:#303844 !important; }
+.admin-shell[data-theme="dark"] .admin-command-result:hover { background:#29313c !important; }
+.admin-shell[data-theme="dark"] .admin-command-result small,
+.admin-shell[data-theme="dark"] .admin-command-caption,
+.admin-shell[data-theme="dark"] .admin-command-empty { color:#aeb7c3 !important; }
+
+/* All Admin content surfaces: cards, panels, workspaces, editors, drawers, toolbars and tables. */
+.admin-shell[data-theme="dark"] .admin-page :is(article,[class*="-card"],[class*="-panel"],[class*="-workspace"],[class*="-drawer"],[class*="-editor"],[class*="-toolbar"],[class*="-preview"],[class*="-form-section"],[class*="-table-wrap"]) {
+  background-color:#191e26 !important; border-color:#343e4b !important;
+  color:#e8eaed !important; box-shadow:none;
+}
+.admin-shell[data-theme="dark"] .admin-page :is(h1,h2,h3,h4,legend) { color:#f2f4f7 !important; }
+.admin-shell[data-theme="dark"] .admin-page :is(p,small,.eyebrow,[class*="description"],[class*="caption"],[class*="hint"],[class*="subtitle"]) { color:#aeb7c3 !important; }
+.admin-shell[data-theme="dark"] .admin-page :is(div,section,article,label,li,dt,dd,th,td,span,strong,b,summary) { color:#d4dae3; }
+.admin-shell[data-theme="dark"] .admin-page a:not([class*="primary"]):not([class*="danger"]) { color:#dce4ef; }
+.admin-shell[data-theme="dark"] .admin-page a:hover { color:#ff8791; }
+
+/* Forms, dropdowns, native options and editable fields. */
+.admin-shell[data-theme="dark"] .admin-page :is(input,textarea,select),
+.admin-shell[data-theme="dark"] .admin-command-dialog :is(input,textarea,select) {
+  background:#11161d !important; color:#f0f2f5 !important;
+  border-color:#414b59 !important; color-scheme:dark;
+}
+.admin-shell[data-theme="dark"] .admin-page :is(input,textarea)::placeholder { color:#8793a2 !important; opacity:1; }
+.admin-shell[data-theme="dark"] .admin-page option { background:#171c24 !important; color:#f0f2f5 !important; }
+.admin-shell[data-theme="dark"] .admin-page input:is([type="checkbox"],[type="radio"]) { accent-color:#d51b2a; }
+
+/* Neutral buttons and tabs; primary actions retain CROPPTECH red. */
+.admin-shell[data-theme="dark"] .admin-page button:not([class*="primary"]):not([class*="danger"]):not([class*="delete"]):not([class*="success"]):not([class*="confirm"]):not([class*="publish"]),
+.admin-shell[data-theme="dark"] .admin-page [role="tab"] {
+  background:#252c36; border-color:#414b59; color:#e3e8ef;
+}
+.admin-shell[data-theme="dark"] .admin-page button:not([class*="primary"]):not([class*="danger"]):not([class*="delete"]):not([class*="success"]):not([class*="confirm"]):not([class*="publish"]):hover {
+  background:#303946; color:#fff;
+}
+.admin-shell[data-theme="dark"] .admin-page button[class*="primary"],
+.admin-shell[data-theme="dark"] .admin-page button[class*="publish"],
+.admin-shell[data-theme="dark"] .admin-page button[class*="confirm"] {
+  background:#a40000 !important; border-color:#c51b2a !important; color:#fff !important;
+}
+
+/* Tables, charts, empty states, settings controls and floating overlays. */
+.admin-shell[data-theme="dark"] .admin-page table,
+.admin-shell[data-theme="dark"] .admin-page thead,
+.admin-shell[data-theme="dark"] .admin-page tbody { background:transparent !important; color:#d4dae3 !important; }
+.admin-shell[data-theme="dark"] .admin-page :is(th,td,tr) { border-color:#343e4b !important; }
+.admin-shell[data-theme="dark"] .admin-page th { color:#aeb7c3 !important; }
+.admin-shell[data-theme="dark"] .admin-page td { color:#dce2ea !important; }
+.admin-shell[data-theme="dark"] .admin-page hr,
+.admin-shell[data-theme="dark"] .admin-page [class*="divider"],
+.admin-shell[data-theme="dark"] .admin-page [class*="separator"] { border-color:#343e4b !important; }
+.admin-shell[data-theme="dark"] .admin-report-chart i,
+.admin-shell[data-theme="dark"] .admin-shipment-summary,
+.admin-shell[data-theme="dark"] .admin-delivery-zone-icon { background:#252c36 !important; }
+.admin-shell[data-theme="dark"] .admin-page [class*="empty"] { background:#191e26 !important; border-color:#343e4b !important; color:#d4dae3 !important; }
+.admin-shell[data-theme="dark"] .admin-theme-options button,
+.admin-shell[data-theme="dark"] .admin-team-section-heading > button { background:#252c36 !important; border-color:#414b59 !important; color:#e3e8ef !important; }
+.admin-shell[data-theme="dark"] .admin-theme-options button.selected { background:#3b2026 !important; border-color:#d51b2a !important; color:#ff9aa3 !important; }
+.admin-shell[data-theme="dark"] :is([role="menu"],[role="listbox"],[role="dialog"],[data-radix-popper-content-wrapper]) { background:#191e26 !important; border-color:#3a4350 !important; color:#edf0f4 !important; }
+.admin-shell[data-theme="dark"] .admin-notification-panel,
+.admin-shell[data-theme="dark"] .admin-notification-popover,
+.admin-shell[data-theme="dark"] .admin-notification-dropdown { background:#191e26 !important; border-color:#3a4350 !important; color:#edf0f4 !important; }
+.admin-shell[data-theme="dark"] .admin-mobile-backdrop { background:rgba(0,0,0,.68) !important; }
+
+/* Customer storefront header dropdowns. */
+html[data-customer-theme="dark"] .site-header .currency-selector select,
+html[data-customer-theme="dark"] .shop-topbar .currency-selector select {
+  background:#171c24 !important; color:#f2f4f7 !important; border-color:#414b59 !important;
+}
+html[data-customer-theme="dark"] .currency-selector select option { background:#171c24 !important; color:#f2f4f7 !important; }
+html[data-customer-theme="dark"] .customer-header-cart { color:#f2f4f7 !important; }
