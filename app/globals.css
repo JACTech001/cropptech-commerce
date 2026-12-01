@@ -4561,3 +4561,10 @@ html[data-customer-theme="dark"] .mobile-bottom-nav-link.is-active{color:#ff6573
 .hero.has-no-image .hero-copy { color: #333; }
 .hero.has-no-image .hero-side-note { color: #555; }
 .hero.has-no-image .light-button { background: #000; color: #fff; border-color: #000; }
+
+
+/* Keep all three Linen Wardrobe category cards consistent on mobile. */
+@media (max-width: 640px) {
+  .category-card:last-child { grid-column: auto; }
+  .category-card:last-child .category-image { height: 63vw; }
+}
