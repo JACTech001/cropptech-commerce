@@ -15,7 +15,7 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
   const [method, setMethod] = useState(product.supportsMadeToMeasure ? "MADE_TO_MEASURE" : "BESPOKE_REQUEST");
   const [unit, setUnit] = useState("CM");
   const [measurements, setMeasurements] = useState({});
-  const [preferences, setPreferences] = useState({ colour: "", fabric: "", fit: "", changes: "" });
+  const [preferences, setPreferences] = useState({ colour: "", fabric: "", fit: "", changes: "" });\n  const [customValues, setCustomValues] = useState({});
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
