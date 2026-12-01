@@ -39,6 +39,9 @@ export default async function ProductDetailPage({ params }) {
     description: record.description,
     audience: record.category === "MEN" ? "Men" : record.category === "WOMEN" ? "Women" : "Unisex",
     category: titleCase(record.productType),
+    supportsMadeToMeasure: record.supportsMadeToMeasure,
+    supportsBespoke: record.supportsBespoke,
+    supportsMadeToOrder: record.supportsMadeToOrder,
     tone: colours[0] || "Natural",
     image: record.images[0].secureUrl,
     images: record.images,
@@ -87,6 +90,7 @@ export default async function ProductDetailPage({ params }) {
           </div>
 
           <ProductAddButton compact product={product} />
+          {(product.supportsMadeToMeasure || product.supportsBespoke) && <Link href={"/shop/" + product.slug + "/tailor"} className="product-tailor-link">TAILOR THIS DESIGN <ArrowUpRight size={16}/></Link>}
 
           <p className="product-detail-note"><Check size={15} /> Choose the available product options to add this item to your shopping bag.</p>
           <div className="product-detail-availability"><Info size={15} /><span>Availability and pricing are checked again against the store database when you place your order.</span></div>
