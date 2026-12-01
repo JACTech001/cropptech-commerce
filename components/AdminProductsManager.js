@@ -24,6 +24,7 @@ const blankProduct = () => ({
   productionLeadTimeMinDays: "",
   productionLeadTimeMaxDays: "",
   variants: [],
+  customizationOptions: [],
   images: [],
 });
 
@@ -107,6 +108,7 @@ export default function AdminProductsManager() {
       productionLeadTimeMinDays: product.productionLeadTimeMinDays ?? "",
       productionLeadTimeMaxDays: product.productionLeadTimeMaxDays ?? "",
       variants: product.variants.map((variant) => ({ ...variant, price: String(variant.price), stockQuantity: String(variant.stockQuantity) })),
+      customizationOptions: (product.customizationOptions || []).map(option => ({ ...option, choices: (option.configuration?.choices || []).join(", ") })),
       images: product.images.map((image) => ({ ...image })),
     });
     setMessage(""); setError(""); setActiveView("editor");
@@ -118,6 +120,9 @@ export default function AdminProductsManager() {
     variants: current.variants.map((variant, i) => i === index ? { ...variant, [key]: value } : variant),
   }));
   const addVariant = () => update("variants", [...draft.variants, blankVariant()]);
+  const updateCustomizationOption = (index, key, value) => update("customizationOptions", draft.customizationOptions.map((option, i) => i === index ? { ...option, [key]: value } : option));
+  const addCustomizationOption = () => update("customizationOptions", [...draft.customizationOptions, blankCustomizationOption()]);
+  const removeCustomizationOption = index => update("customizationOptions", draft.customizationOptions.filter((_, i) => i !== index));
   const updateCustomizationOption = (index, key, value) => update("customizationOptions", draft.customizationOptions.map((option, i) => i === index ? { ...option, [key]: value } : option));
   const addCustomizationOption = () => update("customizationOptions", [...draft.customizationOptions, blankCustomizationOption()]);
   const removeCustomizationOption = index => update("customizationOptions", draft.customizationOptions.filter((_, i) => i !== index));
@@ -192,11 +197,8 @@ export default function AdminProductsManager() {
         ...draft,
         removeVariantIds: removedVariantIds,
         removeImageIds: removedImageIds,
-        variants: draft.variants.map((variant) => ({
-          ...variant,
-          price: variant.price,
-          stockQuantity: Number(variant.stockQuantity),
-        })),
+        variants: draft.variants.map((variant) => ({ ...variant, price: variant.price, stockQuantity: Number(variant.stockQuantity) })),
+        customizationOptions: draft.customizationOptions.map(option => ({ ...option, key: option.key || option.label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""), configuration: { choices: option.choices.split(",").map(value => value.trim()).filter(Boolean) } })),
       };
       const response = await fetch("/api/admin/products", {
         method: draft.id ? "PATCH" : "POST",
@@ -225,6 +227,7 @@ export default function AdminProductsManager() {
       productionLeadTimeMinDays: product.productionLeadTimeMinDays,
       productionLeadTimeMaxDays: product.productionLeadTimeMaxDays,
       variants: product.variants.map((variant) => ({ ...variant, price: String(variant.price), stockQuantity: variant.stockQuantity })),
+      customizationOptions: product.customizationOptions || [],
       images: product.images,
     };
     setError(""); setMessage("");
@@ -299,6 +302,19 @@ export default function AdminProductsManager() {
                 <label>Maximum production lead time (days)<input type="number" min="0" step="1" value={draft.productionLeadTimeMaxDays} onChange={(event) => update("productionLeadTimeMaxDays", event.target.value)}/></label>
               </div>
               <p className="admin-muted">Measurements are only requested for products configured for made-to-measure. Accessories can use product-specific options without body measurements.</p>
+            </div>
+
+            <div className="admin-editor-section">
+              <div className="admin-editor-section-head"><div><p className="eyebrow">TAILOR-ON-DEMAND OPTIONS</p><h3>Customise this specific design</h3></div><button type="button" className="admin-outline-button" onClick={addCustomizationOption}><Plus size={14}/> ADD CUSTOM OPTION</button></div>
+              <p className="admin-muted">Add the choices customers should see when they select “Tailor This Design”. Examples include fabric, colour, fit, length, sleeve style, finish or accessory details. Options are saved against this product only.</p>
+              {!draft.customizationOptions.length && <p className="admin-muted">No additional custom options configured. Customers can still describe their preferences in the request form.</p>}
+              {draft.customizationOptions.map((option, index) => <div className="admin-custom-option-row" key={option.id || "custom-" + index}>
+                <label>Option name<input value={option.label} onChange={event => updateCustomizationOption(index, "label", event.target.value)} placeholder="e.g. Fabric choice"/></label>
+                <label>Input type<select value={option.type} onChange={event => updateCustomizationOption(index, "type", event.target.value)}><option value="SINGLE_SELECT">Choose one</option><option value="MULTI_SELECT">Choose multiple</option><option value="TEXT">Short answer</option><option value="NUMBER">Number</option></select></label>
+                {(option.type === "SINGLE_SELECT" || option.type === "MULTI_SELECT") && <label className="admin-custom-option-choices">Choices (comma separated)<input value={option.choices || ""} onChange={event => updateCustomizationOption(index, "choices", event.target.value)} placeholder="Natural, Black, Olive"/></label>}
+                <label className="admin-feature-toggle"><input type="checkbox" checked={option.isRequired} onChange={event => updateCustomizationOption(index, "isRequired", event.target.checked)}/> Required</label>
+                <button type="button" className="admin-remove-variant" aria-label="Remove custom option" onClick={() => removeCustomizationOption(index)}><Trash2 size={15}/></button>
+              </div>)}
             </div>
 
             <div className="admin-editor-section">
