@@ -75,11 +75,11 @@ export default async function ProductDetailPage({ params }) {
           <p className="eyebrow">CROPPTECH FASHION / {product.audience.toUpperCase()} / {product.category.toUpperCase()}</p>
           <h1>{product.name}</h1>
           {product.colours.length > 0 && <p className="product-detail-tone">{product.colours.join(" · ")} colour options</p>}
-          {product.price !== null ? <ProductPrice amount={product.price} className="product-detail-price" /> : <p className="product-detail-price">PRICE CONFIRMED AFTER CUSTOM REQUEST</p>}
+          {product.price !== null ? <ProductPrice amount={product.price} className="product-detail-price" /> : <p className="product-detail-price">PRICE ON REQUEST</p>}
           <div className="product-detail-rule" />
 
           <div className="product-detail-description-block">
-            <p className="eyebrow">ABOUT THIS PIECE</p>
+            <p className="eyebrow">THE DETAILS</p>
             <p className="product-detail-description">{product.description}</p>
           </div>
 
@@ -90,10 +90,10 @@ export default async function ProductDetailPage({ params }) {
           </div>
 
           {product.supportsReadyMade && product.variants.length > 0 && <ProductAddButton compact product={product} />}
-          {(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) && <div className="product-tailor-panel"><p className="eyebrow">TAILOR-ON-DEMAND / MAKE IT YOURS</p><p>Like this design? Keep the style you have selected and personalise the available details. Options vary by product; measurements are requested only for made-to-measure designs.</p><Link href={"/shop/" + product.slug + "/tailor"} className="product-tailor-link">TAILOR THIS DESIGN <ArrowUpRight size={16}/></Link><small>If your request needs a quotation, our team will review it and send the price for your approval before you proceed.</small></div>}
+          {(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) && <div className="product-tailor-panel"><p className="eyebrow">MAKE THIS DESIGN YOURS</p><p>{product.supportsMadeToMeasure ? "Choose your preferred details and add your measurements for a made-to-measure fit." : product.supportsMadeToOrder ? "Choose the available details and have this design made for you." : "Have a variation in mind? Send us your bespoke request."}</p><Link href={"/shop/" + product.slug + "/tailor"} className="product-tailor-link">PERSONALISE THIS DESIGN <ArrowUpRight size={16}/></Link><small>Any required quotation is shared for your approval before production.</small></div>}
 
-          <p className="product-detail-note"><Check size={15} /> Choose the ready-to-wear option where available, or explore personalisation for this design.</p>
-          <div className="product-detail-availability"><Info size={15} /><span>Availability and pricing are checked again against the store database when you place your order.</span></div>
+          <p className="product-detail-note"><Check size={15} /> {product.supportsReadyMade && product.variants.length ? "Available to shop now" : "Made for your request"}{(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) ? " · Personalisation available" : ""}</p>
+          
           <Link href="/shop" className="product-back-link"><ArrowLeft size={14} /> CONTINUE SHOPPING</Link>
         </section>
       </div>
