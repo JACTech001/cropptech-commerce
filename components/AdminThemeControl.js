@@ -1,31 +1,30 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Laptop, Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 
 const KEY = "cropptech-admin-theme";
 const choices = [
   { value: "light", label: "Light", icon: Sun },
   { value: "dark", label: "Dark", icon: Moon },
-  { value: "system", label: "System", icon: Laptop },
 ];
 
 export default function AdminThemeControl() {
-  const [theme, setTheme] = useState("system");
+  const [theme, setTheme] = useState("light");
 
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(KEY);
-      if (["light", "dark", "system"].includes(saved)) {
+      if (saved === "dark" || saved === "light") {
         window.queueMicrotask(() => setTheme(saved));
+      } else if (saved === "system") {
+        window.localStorage.setItem(KEY, "light");
       }
     } catch {}
 
-    const onThemeChange = (event) => setTheme(event.detail || "system");
+    const onThemeChange = (event) => setTheme(event.detail === "dark" ? "dark" : "light");
     const onStorage = (event) => {
-      if (event.key === KEY) {
-        setTheme(["light", "dark", "system"].includes(event.newValue) ? event.newValue : "system");
-      }
+      if (event.key === KEY) setTheme(event.newValue === "dark" ? "dark" : "light");
     };
     window.addEventListener("cropptech-admin-theme-change", onThemeChange);
     window.addEventListener("storage", onStorage);
@@ -43,7 +42,7 @@ export default function AdminThemeControl() {
 
   return (
     <section className="admin-theme-control">
-      <div><h3>Admin appearance</h3><p>Choose how the Admin workspace looks on this device.</p></div>
+      <div><h3>Admin appearance</h3><p>Choose how the Admin workspace looks.</p></div>
       <div className="admin-theme-options" role="group" aria-label="Admin colour theme">
         {choices.map(({ value, label, icon: Icon }) => (
           <button type="button" key={value} className={theme === value ? "selected" : ""} aria-pressed={theme === value} onClick={() => choose(value)}>
