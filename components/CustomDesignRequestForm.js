@@ -15,7 +15,8 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
   const [method, setMethod] = useState(product.supportsMadeToMeasure ? "MADE_TO_MEASURE" : "BESPOKE_REQUEST");
   const [unit, setUnit] = useState("CM");
   const [measurements, setMeasurements] = useState({});
-  const [preferences, setPreferences] = useState({ colour: "", fabric: "", fit: "", changes: "" });\n  const [customValues, setCustomValues] = useState({});
+  const [preferences, setPreferences] = useState({ colour: "", fabric: "", fit: "", changes: "" });
+  const [customValues, setCustomValues] = useState({});
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -30,7 +31,7 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
     if (!customerSignedIn) return;
     setSubmitting(true);
     setError("");
-    const selectedOptions = Object.fromEntries(Object.entries(preferences).filter(([, value]) => value.trim()));
+    const selectedOptions = { ...Object.fromEntries(Object.entries(preferences).filter(([, value]) => value.trim())), ...Object.fromEntries(Object.entries(customValues).filter(([, value]) => Array.isArray(value) ? value.length : String(value ?? "").trim())) };
     const cleanMeasurements = Object.fromEntries(Object.entries(measurements).filter(([, value]) => value !== ""));
     try {
       const response = await fetch("/api/custom-fashion-requests", {
@@ -81,6 +82,17 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
         </div>
       </section>
 
+      {product.customizationOptions?.length > 0 && <section className="custom-form-section">
+        <p className="eyebrow">OPTIONS FOR THIS DESIGN</p>
+        <div className="custom-form-fields">
+          {product.customizationOptions.map(option => <label key={option.id} className="custom-product-option">
+            {option.label}{option.isRequired && <span> · REQUIRED</span>}
+            {option.type === "SINGLE_SELECT" ? <select required={option.isRequired} value={customValues[option.key] || ""} onChange={event => setCustomValues(current => ({ ...current, [option.key]: event.target.value }))}><option value="">Choose an option</option>{(option.configuration?.choices || []).map(choice => <option key={choice} value={choice}>{choice}</option>)}</select> :
+             option.type === "MULTI_SELECT" ? <div className="custom-multi-choice">{(option.configuration?.choices || []).map(choice => <label key={choice}><input type="checkbox" checked={(customValues[option.key] || []).includes(choice)} onChange={event => setCustomValues(current => ({ ...current, [option.key]: event.target.checked ? [...(current[option.key] || []), choice] : (current[option.key] || []).filter(value => value !== choice) }))}/>{choice}</label>)}</div> :
+             <input required={option.isRequired} type={option.type === "NUMBER" ? "number" : "text"} value={customValues[option.key] ?? ""} onChange={event => setCustomValues(current => ({ ...current, [option.key]: event.target.value }))} placeholder={option.type === "NUMBER" ? "Enter a number" : "Enter your preference"}/>}
+          </label>)}
+        </div>
+      </section>
       <section className="custom-form-section">
         <p className="eyebrow">MAKE THIS DESIGN YOURS</p>
         <div className="custom-form-fields">
