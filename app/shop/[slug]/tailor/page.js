@@ -18,7 +18,7 @@ export default async function TailorProductPage({ params }) {
     getCurrentAppUser(),
   ]);
 
-  if (!product || !product.images.length || (!product.supportsMadeToMeasure && !product.supportsBespoke)) {
+  if (!product || !product.images.length || (!product.supportsMadeToOrder && !product.supportsMadeToMeasure && !product.supportsBespoke)) {
     return <StorePageShell eyebrow="CROPPTECH FASHION / CUSTOM DESIGN" title={<>This design is not available for <em>customisation.</em></>} intro="You can continue browsing the collection and explore other designs."><Link href="/shop" className="text-link">EXPLORE THE COLLECTION <ArrowUpRight size={16}/></Link></StorePageShell>;
   }
 
@@ -44,6 +44,7 @@ export default async function TailorProductPage({ params }) {
           category: product.productType === "SETS" ? "Co-ord sets" : product.productType.charAt(0) + product.productType.slice(1).toLowerCase(),
           audience: product.category === "MEN" ? "Men" : product.category === "WOMEN" ? "Women" : "Unisex",
           supportsMadeToMeasure: product.supportsMadeToMeasure,
+          supportsMadeToOrder: product.supportsMadeToOrder,
           supportsBespoke: product.supportsBespoke,
           customizationOptions: product.customizationOptions.map(option => ({ id: option.id, key: option.key, label: option.label, type: option.type, configuration: option.configuration, isRequired: option.isRequired })),
         }} customerSignedIn={customerSignedIn}/>
