@@ -24,7 +24,7 @@ function normalizeVariants(value) {
     const price = Number(priceText);
     const stockQuantity = Number(variant?.stockQuantity);
     if (!size || !colour || !sku || !Number.isFinite(price) || price <= 0 || !Number.isInteger(stockQuantity) || stockQuantity < 0 || stockQuantity > 100000) {
-      throw new Error("Each variant needs a SKU, size, colour, positive price and whole-number stock quantity.");
+      throw new Error("Each variant needs a SKU, positive price and whole-number stock quantity. Use Standard for unspecified size or colour.");
     }
     return { id: clean(variant?.id, 80) || undefined, size, colour, sku, price: new Prisma.Decimal(price.toFixed(2)), stockQuantity, isActive: variant?.isActive !== false };
   });
