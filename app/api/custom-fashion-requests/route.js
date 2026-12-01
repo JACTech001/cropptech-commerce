@@ -104,7 +104,19 @@ export async function POST(request) {
     if (!product) return reply({ error: "This design is no longer available." }, 404);
     if (method === "MADE_TO_MEASURE" && !product.supportsMadeToMeasure) return reply({ error: "Made-to-measure is not available for this design." }, 400);
     if (method === "BESPOKE_REQUEST" && !product.supportsBespoke) return reply({ error: "Custom requests are not available for this design." }, 400);
-    if (measurements && method !== "MADE_TO_MEASURE") return reply({ error: "Measurements can only be submitted for a made-to-measure request." }, 400);\n    const configured = new Map(product.customizationOptions.map(option => [option.key, option]));\n    for (const option of product.customizationOptions) {\n      const value = safeOptions[option.key];\n      if (option.isRequired && (value === undefined || value === "" || (Array.isArray(value) && !value.length))) return reply({ error: "Please complete the required option: " + option.label + "." }, 400);\n      if (value === undefined) continue;\n      const choices = Array.isArray(option.configuration?.choices) ? option.configuration.choices : [];\n      if (option.type === "SINGLE_SELECT" && (typeof value !== "string" || !choices.includes(value))) return reply({ error: "Choose a valid option for " + option.label + "." }, 400);\n      if (option.type === "MULTI_SELECT" && (!Array.isArray(value) || value.some(item => !choices.includes(item)))) return reply({ error: "Choose valid options for " + option.label + "." }, 400);\n      if (option.type === "NUMBER" && (typeof value !== "number" && (typeof value !== "string" || !Number.isFinite(Number(value))))) return reply({ error: "Enter a valid number for " + option.label + "." }, 400);\n      if (option.type === "TEXT" && typeof value !== "string") return reply({ error: "Enter text for " + option.label + "." }, 400);\n    }\n    for (const key of Object.keys(safeOptions)) if (!["colour", "fabric", "fit", "changes"].includes(key) && !configured.has(key)) return reply({ error: "One of your customisation options is no longer available. Refresh the page and try again." }, 400);
+    if (measurements && method !== "MADE_TO_MEASURE") return reply({ error: "Measurements can only be submitted for a made-to-measure request." }, 400);
+    const configured = new Map(product.customizationOptions.map(option => [option.key, option]));
+    for (const option of product.customizationOptions) {
+      const value = safeOptions[option.key];
+      if (option.isRequired && (value === undefined || value === "" || (Array.isArray(value) && !value.length))) return reply({ error: "Please complete the required option: " + option.label + "." }, 400);
+      if (value === undefined) continue;
+      const choices = Array.isArray(option.configuration?.choices) ? option.configuration.choices : [];
+      if (option.type === "SINGLE_SELECT" && (typeof value !== "string" || !choices.includes(value))) return reply({ error: "Choose a valid option for " + option.label + "." }, 400);
+      if (option.type === "MULTI_SELECT" && (!Array.isArray(value) || value.some(item => !choices.includes(item)))) return reply({ error: "Choose valid options for " + option.label + "." }, 400);
+      if (option.type === "NUMBER" && (typeof value !== "number" && (typeof value !== "string" || !Number.isFinite(Number(value))))) return reply({ error: "Enter a valid number for " + option.label + "." }, 400);
+      if (option.type === "TEXT" && typeof value !== "string") return reply({ error: "Enter text for " + option.label + "." }, 400);
+    }
+    for (const key of Object.keys(safeOptions)) if (!["colour", "fabric", "fit", "changes"].includes(key) && !configured.has(key)) return reply({ error: "One of your customisation options is no longer available. Refresh the page and try again." }, 400);
 
     const requestNumber = "CF-" + new Date().toISOString().slice(0, 10).replaceAll("-", "") + "-" + randomBytes(3).toString("hex").toUpperCase();
     const created = await prisma.$transaction(async (tx) => {
