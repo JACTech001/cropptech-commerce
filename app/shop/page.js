@@ -78,9 +78,9 @@ export default function ShopPage() {
         <div>
           <p className="eyebrow">CROPPTECH COMMERCE STORE / COLLECTIONS</p>
           <h1>{audience === "All" ? <>Discover<br /><em>your style.</em></> : <>{audience === "Unisex" ? "Unisex" : "The " + audience.toLowerCase() + "'s"}<br /><em>fashion edit.</em></>}</h1>
-          <p>Explore clothing and accessories across our collections. Some designs are also available through Tailor-on-Demand, giving you a chance to personalise selected details or request made-to-measure options.</p>
+          <p>Clothing and accessories for your style. Personalise selected designs with Tailor-on-Demand.</p>
         </div>
-        <span className="shop-hero-index">CLOTHING / ACCESSORIES / PERSONALISATION</span>
+        <span className="shop-hero-index">CLOTHING / ACCESSORIES / YOUR STYLE</span>
       </section>
       <section className="shop-catalogue">
         <div className="catalogue-heading">
@@ -102,25 +102,23 @@ export default function ShopPage() {
               <div className="shop-product-image">
                 <Image src={product.image} alt={product.name} fill sizes="(max-width: 640px) 50vw, (max-width: 900px) 33vw, 25vw" style={{ objectFit: "cover" }} />
                 <span className="shop-product-tag">{product.tag}</span>
-                {(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) && <span className="shop-customisable-tag">CUSTOMISATION AVAILABLE</span>}
+                {(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) && <span className="shop-customisable-tag">MAKE IT YOURS</span>}
                 <span className="shop-product-view">{product.audience.toUpperCase()} / {product.category.toUpperCase()} <ArrowUpRight size={14} /></span>
               </div>
               <div className="shop-product-info">
                 <p className="shop-product-category">{product.audience} / {product.category}</p>
                 <h3><Link href={`/shop/${product.slug || productSlug(product.name)}`}>{product.name}</Link></h3>
-                <span className="shop-product-tone">{product.tone} colour direction</span>
+                <span className="shop-product-tone">{product.tone} · {product.supportsMadeToMeasure ? "Made-to-measure" : product.supportsMadeToOrder ? "Made to order" : product.supportsBespoke ? "Bespoke available" : "Ready to wear"}</span>
                 <div className="shop-product-price-row"><span className="shop-product-price-label">PRICE</span><ProductPrice amount={product.price} className="product-price-note" /></div>
               </div>
               {product.supportsReadyMade !== false && product.variants?.length > 0 && <ProductAddButton product={{ ...product, slug: product.slug || productSlug(product.name) }} />}
-              {(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) && <Link className="shop-tailor-link" href={`/shop/${product.slug || productSlug(product.name)}`}>EXPLORE PERSONALISATION <ArrowUpRight size={14}/></Link>}
+              {(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) && <Link className="shop-tailor-link" href={`/shop/${product.slug || productSlug(product.name)}`}>PERSONALISE THIS DESIGN <ArrowUpRight size={14}/></Link>}
 
             </article>
           ))}
           {!catalogueLoading && visibleProducts.length === 0 && <div className="shop-empty"><h3>No styles found.</h3><p>Try another search or clear your filters.</p><button onClick={() => { setAudience("All"); setCategory("All categories"); setSearch(""); }}>CLEAR FILTERS</button></div>}
         </div>
-        <p className="catalogue-disclaimer">Product options vary by design. Ready-to-wear availability is shown where offered; selected designs also support Tailor-on-Demand personalisation or made-to-measure requests.</p>
       </section>
-      <section className="shop-bottom-cta"><p className="eyebrow">TAILOR-ON-DEMAND / MAKE IT YOURS</p><h2>Found a design?<br /><em>Make it your own.</em></h2><p>Open an eligible product to see its personalisation options. You can request specific changes and provide measurements where the design requires them.</p><Link href="/#tailor-on-demand" className="text-link">HOW IT WORKS <ArrowUpRight size={16} /></Link></section>
       <footer className="shop-footer"><span>© {new Date().getFullYear()} CROPPTECH COMMERCE STORE</span><Link href="/contact">CONTACT</Link></footer>
     </main>
   );
