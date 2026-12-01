@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
-import { requireAppRole } from "../../../../lib/auth/user";
-import { prisma } from "../../../../lib/db";
+import { requireAppRole } from "../../../lib/auth/user";
+import { prisma } from "../../../lib/db";
 
 const reply = (body, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 const clean = (value, max = 500) => typeof value === "string" ? value.trim().slice(0, max) : "";
