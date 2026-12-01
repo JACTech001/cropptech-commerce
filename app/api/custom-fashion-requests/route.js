@@ -1,4 +1,6 @@
 import { randomBytes } from "node:crypto";
+import { Prisma } from "@prisma/client";
+import { decryptBankAccountNumber } from "../../../lib/security/bank-account-encryption";
 import { requireAppRole } from "../../../lib/auth/user";
 import { prisma } from "../../../lib/db";
 
@@ -44,27 +46,174 @@ export async function PATCH(request) {
   const id = typeof body?.id === "string" ? body.id.trim() : "";
   const action = body?.action;
   if (!id || !["ACCEPT_QUOTE", "DECLINE_QUOTE"].includes(action)) return reply({ error: "Choose a valid quotation response." }, 400);
+
   try {
-    const existing = await prisma.customFashionRequest.findFirst({ where: { id, customerId: access.user.id }, include: { product: { select: { name: true } } } });
-    if (!existing || existing.status !== "QUOTED" || !existing.quoteAmount) return reply({ error: "This quotation is no longer available to respond to." }, 409);
-    const status = action === "ACCEPT_QUOTE" ? "ACCEPTED" : "DECLINED";
-    const updated = await prisma.customFashionRequest.update({ where: { id }, data: { status, respondedAt: new Date() }, select: { id: true, requestNumber: true, status: true } });
-    const admins = await prisma.user.findMany({ where: { role: { in: ["ADMIN", "SUPER_ADMIN"] }, isActive: true }, select: { id: true } });
-    if (admins.length) {
-      await prisma.adminNotification.createMany({
-        data: admins.map(admin => ({
-          userId: admin.id,
-          eventKey: "CUSTOM_FASHION_RESPONSE:" + updated.id,
-          category: "orders",
-          title: action === "ACCEPT_QUOTE" ? "Customer accepted a custom quotation" : "Customer declined a custom quotation",
-          message: updated.requestNumber + " · " + existing.product.name,
-          href: "/admin/custom-requests",
-        })),
-        skipDuplicates: true,
+    const result = await prisma.$transaction(async tx => {
+      const existing = await tx.customFashionRequest.findFirst({
+        where: { id, customerId: access.user.id },
+        include: { product: { select: { id: true, name: true, slug: true } } },
       });
-    }
-    return reply({ request: updated });
+      if (!existing) throw new Error("CUSTOM_REQUEST_NOT_FOUND");
+
+      if (action === "DECLINE_QUOTE") {
+        if (existing.status !== "QUOTED") throw new Error("QUOTE_NOT_AVAILABLE");
+        const changed = await tx.customFashionRequest.updateMany({
+          where: { id, customerId: access.user.id, status: "QUOTED", convertedOrderId: null },
+          data: { status: "DECLINED", respondedAt: new Date() },
+        });
+        if (changed.count !== 1) throw new Error("QUOTE_ALREADY_PROCESSED");
+        const admins = await tx.user.findMany({ where: { role: { in: ["ADMIN", "SUPER_ADMIN"] }, isActive: true }, select: { id: true } });
+        if (admins.length) await tx.adminNotification.createMany({
+          data: admins.map(admin => ({
+            userId: admin.id, eventKey: "CUSTOM_FASHION_RESPONSE:" + id, category: "orders",
+            title: "Customer declined a custom quotation",
+            message: existing.requestNumber + " · " + existing.product.name, href: "/admin/custom-requests",
+          })), skipDuplicates: true,
+        });
+        return { request: { id, requestNumber: existing.requestNumber, status: "DECLINED" } };
+      }
+
+      if (existing.status === "ACCEPTED" && existing.convertedOrderId) {
+        const order = await tx.order.findUnique({ where: { id: existing.convertedOrderId }, select: { id: true, orderNumber: true, status: true, paymentStatus: true, total: true } });
+        return { request: { id, requestNumber: existing.requestNumber, status: "ACCEPTED", convertedOrderId: existing.convertedOrderId }, order: order ? { ...order, total: order.total.toString() } : null, replayed: true };
+      }
+      if (existing.status !== "QUOTED" || !existing.quoteAmount) throw new Error("QUOTE_NOT_AVAILABLE");
+      if (!process.env.BANK_ACCOUNT_ENCRYPTION_KEY) throw new Error("PAYMENT_ACCOUNT_NOT_CONFIGURED");
+
+      const address = await tx.customerAddress.findFirst({
+        where: { userId: access.user.id },
+        orderBy: [{ isDefault: "desc" }, { updatedAt: "desc" }],
+      });
+      if (!address) throw new Error("DELIVERY_ADDRESS_REQUIRED");
+
+      const matchingLocations = await tx.shippingZoneLocation.findMany({
+        where: {
+          state: { equals: address.state, mode: "insensitive" },
+          OR: [{ city: { equals: address.city, mode: "insensitive" } }, { city: null }],
+        },
+        include: { zone: { include: { rates: { where: { isActive: true } } } } },
+      });
+      const rates = matchingLocations.filter(location => location.zone.isActive).flatMap(location => location.zone.rates);
+      const uniqueRates = [...new Map(rates.map(rate => [rate.id, rate])).values()];
+      if (uniqueRates.length !== 1) throw new Error(uniqueRates.length ? "DELIVERY_RATE_AMBIGUOUS" : "DELIVERY_NOT_CONFIGURED");
+      const shippingRate = uniqueRates[0];
+
+      const bankAccounts = await tx.bankAccount.findMany({ where: { isActive: true }, orderBy: { createdAt: "desc" } });
+      if (bankAccounts.length !== 1) throw new Error(bankAccounts.length ? "PAYMENT_ACCOUNT_AMBIGUOUS" : "PAYMENT_ACCOUNT_NOT_CONFIGURED");
+      const bankAccount = bankAccounts[0];
+      try { decryptBankAccountNumber(bankAccount.accountNumberEncrypted); }
+      catch { throw new Error("BANK_ACCOUNT_ENCRYPTION_INVALID"); }
+
+      const subtotal = new Prisma.Decimal(existing.quoteAmount);
+      const total = subtotal.add(shippingRate.fee);
+      const orderNumber = "CTS-" + new Date().toISOString().slice(0, 10).replaceAll("-", "") + "-" + randomBytes(4).toString("hex").toUpperCase();
+      const order = await tx.order.create({
+        data: {
+          orderNumber,
+          customerId: access.user.id,
+          customerAddressId: address.id,
+          shippingRateId: shippingRate.id,
+          status: "AWAITING_PAYMENT",
+          paymentStatus: "UNPAID",
+          currency: "NGN",
+          subtotal,
+          shippingFee: shippingRate.fee,
+          discountTotal: 0,
+          total,
+          recipientName: address.recipientName,
+          recipientPhone: address.phone,
+          deliveryState: address.state,
+          deliveryCity: address.city,
+          deliveryLocality: address.locality,
+          deliveryAddress: address.streetAddress,
+          deliveryLandmark: address.landmark,
+          customerNote: "Custom fashion request " + existing.requestNumber + ". " + (existing.customerNote || ""),
+          items: {
+            create: {
+              productId: existing.productId,
+              variantId: null,
+              productName: existing.product.name,
+              productSlug: existing.product.slug,
+              sku: "CUSTOM-" + existing.requestNumber,
+              size: "Custom",
+              colour: "As requested",
+              quantity: 1,
+              unitPrice: subtotal,
+              lineTotal: subtotal,
+              productionJob: {
+                create: {
+                  method: existing.method,
+                  quoteStatus: "ACCEPTED",
+                  productionStatus: "AWAITING_REVIEW",
+                  customizationSnapshot: existing.selectedOptions,
+                  measurementSnapshot: existing.measurementData || Prisma.JsonNull,
+                  customerRequest: existing.customerNote,
+                  quoteAmount: subtotal,
+                  quoteNote: existing.quoteNote,
+                  quotedAt: existing.quotedAt,
+                  acceptedAt: new Date(),
+                },
+              },
+            },
+          },
+          statusHistory: { create: { fromStatus: null, toStatus: "AWAITING_PAYMENT", note: "Custom design quotation accepted. Awaiting bank transfer." } },
+          payment: {
+            create: {
+              customerId: access.user.id,
+              status: "UNPAID",
+              amountDue: total,
+              amountPaid: 0,
+              currency: "NGN",
+              bankNameSnapshot: bankAccount.bankName,
+              accountNameSnapshot: bankAccount.accountName,
+              accountNumberSnapshotEncrypted: bankAccount.accountNumberEncrypted,
+              paymentInstructionsSnapshot: bankAccount.instructions,
+              bankAccountId: bankAccount.id,
+            },
+          },
+        },
+        select: { id: true, orderNumber: true, status: true, paymentStatus: true, total: true },
+      });
+
+      const changed = await tx.customFashionRequest.updateMany({
+        where: { id, customerId: access.user.id, status: "QUOTED", convertedOrderId: null },
+        data: { status: "ACCEPTED", respondedAt: new Date(), convertedOrderId: order.id },
+      });
+      if (changed.count !== 1) throw new Error("QUOTE_ALREADY_PROCESSED");
+
+      await tx.customerNotification.create({
+        data: {
+          userId: access.user.id, channel: "IN_APP", subject: "Your custom order is ready for payment",
+          message: "Your quotation for " + existing.product.name + " has been accepted and order " + orderNumber + " is ready. Review the order to complete payment.",
+          status: "QUEUED",
+        },
+      });
+      const admins = await tx.user.findMany({ where: { role: { in: ["ADMIN", "SUPER_ADMIN"] }, isActive: true }, select: { id: true } });
+      if (admins.length) await tx.adminNotification.createMany({
+        data: admins.map(admin => ({
+          userId: admin.id, eventKey: "CUSTOM_FASHION_CONVERTED:" + id, category: "orders",
+          title: "Custom quotation accepted and order created",
+          message: orderNumber + " · " + existing.product.name, href: "/admin/orders",
+        })), skipDuplicates: true,
+      });
+
+      return { request: { id, requestNumber: existing.requestNumber, status: "ACCEPTED", convertedOrderId: order.id }, order: { ...order, total: order.total.toString() } };
+    });
+
+    return reply(result);
   } catch (error) {
+    const known = {
+      CUSTOM_REQUEST_NOT_FOUND: [404, "This custom request could not be found."],
+      QUOTE_NOT_AVAILABLE: [409, "This quotation is no longer available to respond to."],
+      QUOTE_ALREADY_PROCESSED: [409, "This quotation has already been processed. Refresh your account to see the latest status."],
+      DELIVERY_ADDRESS_REQUIRED: [409, "Add a delivery address to your account before accepting this quotation."],
+      DELIVERY_NOT_CONFIGURED: [409, "Delivery is not configured for your saved address. Contact CroppTech before accepting this quotation."],
+      DELIVERY_RATE_AMBIGUOUS: [409, "The delivery fee for your saved address needs store review. Please contact CroppTech."],
+      PAYMENT_ACCOUNT_NOT_CONFIGURED: [503, "The store payment account is not configured yet. Please try again later."],
+      PAYMENT_ACCOUNT_AMBIGUOUS: [503, "The store payment settings need review. Please contact CroppTech."],
+      BANK_ACCOUNT_ENCRYPTION_INVALID: [503, "The store payment account is not configured correctly. Please contact CroppTech."],
+    };
+    if (known[error?.message]) return reply({ error: known[error.message][1] }, known[error.message][0]);
     console.error("Customer quotation response failed:", error);
     return reply({ error: "Your response could not be saved. Please try again." }, 500);
   }
