@@ -95,6 +95,7 @@ CREATE TABLE "CustomFashionRequest" (
   "customerId" TEXT NOT NULL,
   "productId" TEXT NOT NULL,
   "status" "CustomRequestStatus" NOT NULL DEFAULT 'PENDING_REVIEW',
+  "method" "CustomOrderMethod" NOT NULL DEFAULT 'BESPOKE_REQUEST',
   "selectedOptions" JSONB NOT NULL,
   "measurementData" JSONB,
   "measurementUnit" TEXT,
