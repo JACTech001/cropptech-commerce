@@ -6,17 +6,17 @@ import { Check, ChevronDown, ChevronUp, ImagePlus, LoaderCircle, Plus, RotateCcw
 import CloudinaryMediaLibraryPicker from "./CloudinaryMediaLibraryPicker";
 
 const SLOTS = [
-  { key: "hero_main", title: "Main homepage hero", location: "The large first image at the very top of the homepage. Adjust its focal point separately for desktop and mobile.", ratio: "Responsive framing", fallback: "Current linen campaign hero" },
-  { key: "collection_men", title: "Men's collection card", location: "First image under “Two ways to wear your day”.", ratio: "Portrait / tall", fallback: "Men's Edit card" },
-  { key: "collection_women", title: "Women's collection card", location: "Second image under “Two ways to wear your day”.", ratio: "Portrait / tall", fallback: "Women's Edit card" },
-  { key: "linen_feature", title: "Linen feature image", location: "Large image beside “Made for the everyday”.", ratio: "Landscape", fallback: "Linen feature panel" },
-  { key: "moodboard_men", title: "Moodboard – men's look", location: "First tall image in the “Natural texture” visual grid.", ratio: "Portrait / tall", fallback: "Men's linen inspiration" },
-  { key: "moodboard_women", title: "Moodboard – women's look", location: "Second image in the “Natural texture” visual grid.", ratio: "Square / landscape", fallback: "Women's linen inspiration" },
-  { key: "moodboard_details", title: "Moodboard – garment details", location: "Third image in the “Natural texture” visual grid.", ratio: "Square / landscape", fallback: "Linen garment details" },
-  { key: "moodboard_everyday", title: "Moodboard – everyday style", location: "Fourth image in the “Natural texture” visual grid.", ratio: "Square / landscape", fallback: "Everyday linen style" },
-  { key: "category_linen_wear", title: "Category – Linen Wear", location: "First card under “More ways to wear linen”.", ratio: "Portrait", fallback: "Linen Wear category card" },
-  { key: "category_linen_sets", title: "Category – Linen Sets", location: "Second card under “More ways to wear linen”.", ratio: "Portrait", fallback: "Linen Sets category card" },
-  { key: "category_linen_dresses", title: "Category – Linen Dresses", location: "Third card under “More ways to wear linen”.", ratio: "Portrait", fallback: "Linen Dresses category card" },
+  { key: "hero_main", title: "Main homepage hero", location: "The large first image at the very top of the homepage. Adjust its focal point separately for desktop and mobile.", ratio: "Responsive framing", fallback: "No image assigned" },
+  { key: "collection_men", title: "Men's collection card", location: "First image under “Two ways to wear your day”.", ratio: "Portrait / tall", fallback: "No image assigned" },
+  { key: "collection_women", title: "Women's collection card", location: "Second image under “Two ways to wear your day”.", ratio: "Portrait / tall", fallback: "No image assigned" },
+  { key: "linen_feature", title: "Linen feature image", location: "Large image beside “Made for the everyday”.", ratio: "Landscape", fallback: "No image assigned" },
+  { key: "moodboard_men", title: "Moodboard – men's look", location: "First tall image in the “Natural texture” visual grid.", ratio: "Portrait / tall", fallback: "No image assigned" },
+  { key: "moodboard_women", title: "Moodboard – women's look", location: "Second image in the “Natural texture” visual grid.", ratio: "Square / landscape", fallback: "No image assigned" },
+  { key: "moodboard_details", title: "Moodboard – garment details", location: "Third image in the “Natural texture” visual grid.", ratio: "Square / landscape", fallback: "No image assigned" },
+  { key: "moodboard_everyday", title: "Moodboard – everyday style", location: "Fourth image in the “Natural texture” visual grid.", ratio: "Square / landscape", fallback: "No image assigned" },
+  { key: "category_linen_wear", title: "Category – Linen Wear", location: "First card under “More ways to wear linen”.", ratio: "Portrait", fallback: "No image assigned" },
+  { key: "category_linen_sets", title: "Category – Linen Sets", location: "Second card under “More ways to wear linen”.", ratio: "Portrait", fallback: "No image assigned" },
+  { key: "category_linen_dresses", title: "Category – Linen Dresses", location: "Third card under “More ways to wear linen”.", ratio: "Portrait", fallback: "No image assigned" },
 ];
 
 export default function AdminHomepageMediaManager() {
@@ -240,7 +240,7 @@ export default function AdminHomepageMediaManager() {
   return (
     <section className="admin-home-media">
       <div className="admin-home-media-toolbar">
-        <div><strong>{assignedSlotCount} of {SLOTS.length} image positions assigned</strong><span>Unassigned positions continue using the current website image.</span></div>
+        <div><strong>{assignedSlotCount} of {SLOTS.length} image positions assigned</strong><span>Unassigned positions remain blank until you assign an image.</span></div>
         <div className="admin-home-media-actions">
           <button type="button" className="admin-outline-button" onClick={resetChanges} disabled={!hasChanges || saving}><RotateCcw size={14}/> DISCARD</button>
           <button type="button" className="admin-primary-button" onClick={saveChanges} disabled={!hasChanges || saving || hasIncompleteHeroSlides}>{saving ? <LoaderCircle size={15} className="admin-spin"/> : <Save size={15}/>} SAVE CHANGES</button>
@@ -330,7 +330,7 @@ export default function AdminHomepageMediaManager() {
               <div className="admin-home-media-card-heading"><span>{slot.title}</span><small>{slot.ratio}</small></div>
               <div className="admin-home-media-location">{slot.location}</div>
               <div className="admin-home-media-preview" style={slot.key === "hero_main" ? { aspectRatio: "16 / 9" } : item?.width > 0 && item?.height > 0 ? { aspectRatio: `${item.width} / ${item.height}` } : undefined}>
-                {item?.url ? <Image src={item.url} alt={item.altText || slot.title} fill sizes="(max-width: 700px) 100vw, 33vw" style={{ objectFit: "cover", objectPosition: slot.key === "hero_main" ? (item.positionDesktop || "center center") : "center" }} unoptimized /> : <div className="admin-home-media-empty"><ImagePlus size={25}/><span>Using current storefront image</span><small>{slot.fallback}</small></div>}
+                {item?.url ? <Image src={item.url} alt={item.altText || slot.title} fill sizes="(max-width: 700px) 100vw, 33vw" style={{ objectFit: "cover", objectPosition: slot.key === "hero_main" ? (item.positionDesktop || "center center") : "center" }} unoptimized /> : <div className="admin-home-media-empty"><ImagePlus size={25}/><span>Not assigned to the homepage yet</span><small>Choose an image above to display this position.</small></div>}
               </div>
               {slot.key === "hero_main" && item?.url && <div className="admin-home-media-position-controls">
                 <label>Desktop image position<select value={item.positionDesktop || "center center"} onChange={(event) => setMedia((current) => ({ ...current, hero_main: { ...current.hero_main, positionDesktop: event.target.value } }))}><option value="left top">Top left</option><option value="center top">Top centre</option><option value="right top">Top right</option><option value="left center">Middle left</option><option value="center center">Centre</option><option value="right center">Middle right</option><option value="left bottom">Bottom left</option><option value="center bottom">Bottom centre</option><option value="right bottom">Bottom right</option></select></label>
