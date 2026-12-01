@@ -92,7 +92,7 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
              <input required={option.isRequired} type={option.type === "NUMBER" ? "number" : "text"} value={customValues[option.key] ?? ""} onChange={event => setCustomValues(current => ({ ...current, [option.key]: event.target.value }))} placeholder={option.type === "NUMBER" ? "Enter a number" : "Enter your preference"}/>}
           </label>)}
         </div>
-      </section>
+      </section>}
       <section className="custom-form-section">
         <p className="eyebrow">MAKE THIS DESIGN YOURS</p>
         <div className="custom-form-fields">
