@@ -30,13 +30,14 @@ enum ProductStatus {
   ARCHIVED
 }
 
-enum GarmentOrderMethod {
-  STANDARD_SIZE
+enum CustomOrderMethod {
+  READY_MADE
+  MADE_TO_ORDER
   MADE_TO_MEASURE
   BESPOKE_REQUEST
 }
 
-enum TailoringQuoteStatus {
+enum CustomQuoteStatus {
   NOT_REQUIRED
   PENDING_REVIEW
   ISSUED
@@ -44,14 +45,13 @@ enum TailoringQuoteStatus {
   DECLINED
 }
 
-enum TailoringProductionStatus {
+enum ProductionStatus {
   AWAITING_REVIEW
   AWAITING_QUOTE
   AWAITING_CUSTOMER_APPROVAL
   CONFIRMED
-  CUTTING
-  SEWING
-  FITTING_QUALITY_CHECK
+  IN_PROGRESS
+  QUALITY_CHECK
   READY_FOR_DISPATCH
   DISPATCHED
   DELIVERED
@@ -242,7 +242,7 @@ model User {
   assignedSupportTickets CustomerSupportTicket[] @relation("SupportTicketAssignee")
   supportMessages       SupportTicketMessage[]
   measurementProfiles   MeasurementProfile[]
-  assignedTailoringJobs TailoringJob[]       @relation("TailoringJobAssignee")
+  assignedProductionJobs ProductionJob[]       @relation("ProductionJobAssignee")
   idempotencyRecords    IdempotencyRecord[]
 
   @@unique([authProvider, authSubject])
@@ -285,10 +285,10 @@ model Product {
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
   archivedAt  DateTime?
-  supportsStandardSizing Boolean @default(true)
+  supportsReadyMade Boolean @default(true)
   supportsMadeToMeasure Boolean @default(false)
   supportsBespoke Boolean @default(false)
-  quoteRequiredForBespoke Boolean @default(true)
+  quoteRequiredForCustomRequest Boolean @default(true)
   productionLeadTimeMinDays Int?
   productionLeadTimeMaxDays Int?
 
@@ -434,7 +434,7 @@ model OrderItem {
   product     Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
   variant     ProductVariant? @relation(fields: [variantId, productId], references: [id, productId], onDelete: Restrict)
   returnItems ReturnItem[]
-  tailoringJob TailoringJob?
+  productionJob ProductionJob?
   reservations StockReservation[]
 
   @@unique([id, orderId])
@@ -893,13 +893,13 @@ model ProductCustomizationOption {
   @@index([productId, isActive, sortOrder])
 }
 
-model TailoringJob {
+model ProductionJob {
   id                       String                   @id @default(cuid())
   orderItemId              String                   @unique
   assignedToId             String?
-  method                   GarmentOrderMethod
-  quoteStatus              TailoringQuoteStatus     @default(NOT_REQUIRED)
-  productionStatus         TailoringProductionStatus @default(CONFIRMED)
+  method                   CustomOrderMethod
+  quoteStatus              CustomQuoteStatus     @default(NOT_REQUIRED)
+  productionStatus         ProductionStatus @default(CONFIRMED)
   customizationSnapshot    Json
   measurementSnapshot      Json?
   customerRequest          String?                  @db.Text
@@ -914,7 +914,7 @@ model TailoringJob {
   updatedAt                DateTime                 @updatedAt
 
   orderItem OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
-  assignedTo User?    @relation("TailoringJobAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  assignedTo User?    @relation("ProductionJobAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
 
   @@index([productionStatus, updatedAt])
   @@index([quoteStatus, createdAt])
