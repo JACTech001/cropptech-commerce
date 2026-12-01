@@ -51,7 +51,7 @@ export default function AdminCustomFashionRequests({ initialRequests }) {
         return <article className="admin-custom-request-card" key={item.id}>
           <div className="admin-custom-request-product">
             {image ? <img src={image} alt={item.product.name}/> : <span><ImageIcon/></span>}
-            <div><p className="eyebrow">{item.requestNumber} · {item.method === "MADE_TO_MEASURE" ? "MADE TO MEASURE" : "BESPOKE REQUEST"}</p><h2>{item.product.name}</h2><p>{item.customer.fullName || "Customer"} · {item.customer.email}</p><small>{new Date(item.createdAt).toLocaleString()}</small></div>
+            <div><p className="eyebrow">{item.requestNumber} · {item.method === "MADE_TO_MEASURE" ? "MADE TO MEASURE" : item.method === "MADE_TO_ORDER" ? "MADE TO ORDER" : "BESPOKE REQUEST"}</p><h2>{item.product.name}</h2><p>{item.customer.fullName || "Customer"} · {item.customer.email}</p><small>{new Date(item.createdAt).toLocaleString()}</small></div>
             <span className={"admin-custom-status status-" + item.status.toLowerCase()}>{item.status.replaceAll("_", " ")}</span>
           </div>
           <div className="admin-custom-request-details">
