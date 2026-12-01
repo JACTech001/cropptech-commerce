@@ -6,37 +6,29 @@ const KEY = "cropptech-customer-theme";
 
 export default function CustomerThemeProvider({ children }) {
   useEffect(() => {
-    let preference = "system";
+    let preference = "light";
     try {
       const saved = localStorage.getItem(KEY);
-      if (["light", "dark", "system"].includes(saved)) preference = saved;
+      if (saved === "light" || saved === "dark") preference = saved;
+      else if (saved === "system") localStorage.setItem(KEY, "light");
     } catch {}
 
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
     const apply = (value) => {
-      const dark = value === "dark" || (value === "system" && media.matches);
-      document.documentElement.dataset.customerTheme = dark ? "dark" : "light";
-      document.documentElement.dataset.customerThemePreference = value;
+      const theme = value === "dark" ? "dark" : "light";
+      document.documentElement.dataset.customerTheme = theme;
+      document.documentElement.dataset.customerThemePreference = theme;
     };
     apply(preference);
 
-    const onPreference = (event) => {
-      const value = ["light", "dark", "system"].includes(event.detail) ? event.detail : "system";
-      apply(value);
-    };
+    const onPreference = (event) => apply(event.detail);
     const onStorage = (event) => {
-      if (event.key === KEY) apply(["light", "dark", "system"].includes(event.newValue) ? event.newValue : "system");
-    };
-    const onSystem = () => {
-      if (document.documentElement.dataset.customerThemePreference === "system") apply("system");
+      if (event.key === KEY) apply(event.newValue);
     };
     window.addEventListener("cropptech-customer-theme-change", onPreference);
     window.addEventListener("storage", onStorage);
-    media.addEventListener?.("change", onSystem);
     return () => {
       window.removeEventListener("cropptech-customer-theme-change", onPreference);
       window.removeEventListener("storage", onStorage);
-      media.removeEventListener?.("change", onSystem);
     };
   }, []);
 
