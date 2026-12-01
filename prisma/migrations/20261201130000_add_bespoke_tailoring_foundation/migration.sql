@@ -86,3 +86,36 @@ ALTER TABLE "ProductionJob"
   FOREIGN KEY ("orderItemId") REFERENCES "OrderItem"("id") ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT "ProductionJob_assignedToId_fkey"
   FOREIGN KEY ("assignedToId") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+CREATE TYPE "CustomRequestStatus" AS ENUM ('PENDING_REVIEW', 'QUOTED', 'ACCEPTED', 'DECLINED', 'CONVERTED_TO_ORDER');
+
+CREATE TABLE "CustomFashionRequest" (
+  "id" TEXT NOT NULL,
+  "requestNumber" TEXT NOT NULL,
+  "customerId" TEXT NOT NULL,
+  "productId" TEXT NOT NULL,
+  "status" "CustomRequestStatus" NOT NULL DEFAULT 'PENDING_REVIEW',
+  "selectedOptions" JSONB NOT NULL,
+  "measurementData" JSONB,
+  "measurementUnit" TEXT,
+  "customerNote" TEXT,
+  "quoteAmount" DECIMAL(12,2),
+  "quoteNote" TEXT,
+  "quotedAt" TIMESTAMP(3),
+  "respondedAt" TIMESTAMP(3),
+  "convertedOrderId" TEXT,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updatedAt" TIMESTAMP(3) NOT NULL,
+  CONSTRAINT "CustomFashionRequest_pkey" PRIMARY KEY ("id")
+);
+
+CREATE UNIQUE INDEX "CustomFashionRequest_requestNumber_key" ON "CustomFashionRequest"("requestNumber");
+CREATE INDEX "CustomFashionRequest_customerId_createdAt_idx" ON "CustomFashionRequest"("customerId", "createdAt");
+CREATE INDEX "CustomFashionRequest_productId_createdAt_idx" ON "CustomFashionRequest"("productId", "createdAt");
+CREATE INDEX "CustomFashionRequest_status_createdAt_idx" ON "CustomFashionRequest"("status", "createdAt");
+
+ALTER TABLE "CustomFashionRequest"
+  ADD CONSTRAINT "CustomFashionRequest_customerId_fkey"
+  FOREIGN KEY ("customerId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT "CustomFashionRequest_productId_fkey"
+  FOREIGN KEY ("productId") REFERENCES "Product"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
