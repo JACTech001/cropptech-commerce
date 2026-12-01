@@ -4837,3 +4837,68 @@ html[data-customer-theme="dark"] .home-search-result-price {
     aspect-ratio: 4 / 4.8;
   }
 }
+
+
+/* Dark-mode details for account accordions, cart rows and support tickets */
+html[data-customer-theme="dark"] .account-accordion,
+html[data-customer-theme="dark"] .account-accordion-content,
+html[data-customer-theme="dark"] .account-support-entry,
+html[data-customer-theme="dark"] .cart-item,
+html[data-customer-theme="dark"] .customer-support-form,
+html[data-customer-theme="dark"] .customer-support-ticket-card,
+html[data-customer-theme="dark"] .customer-support-empty {
+  background: var(--ct-dark-surface);
+  border-color: var(--ct-dark-border);
+  color: var(--ct-dark-text);
+}
+html[data-customer-theme="dark"] .account-accordion summary,
+html[data-customer-theme="dark"] .account-accordion-copy strong,
+html[data-customer-theme="dark"] .account-section-heading h2,
+html[data-customer-theme="dark"] .cart-item-details h2,
+html[data-customer-theme="dark"] .cart-summary strong,
+html[data-customer-theme="dark"] .customer-support-toolbar h2,
+html[data-customer-theme="dark"] .customer-support-form h3,
+html[data-customer-theme="dark"] .customer-support-ticket-card strong {
+  color: var(--ct-dark-text);
+}
+html[data-customer-theme="dark"] .account-accordion-copy small,
+html[data-customer-theme="dark"] .account-accordion-hint,
+html[data-customer-theme="dark"] .account-email,
+html[data-customer-theme="dark"] .account-muted,
+html[data-customer-theme="dark"] .account-support-content p,
+html[data-customer-theme="dark"] .cart-item-details p,
+html[data-customer-theme="dark"] .cart-item-details > span,
+html[data-customer-theme="dark"] .cart-summary p,
+html[data-customer-theme="dark"] .customer-support-ticket-card p,
+html[data-customer-theme="dark"] .customer-support-ticket-top,
+html[data-customer-theme="dark"] .customer-support-ticket-bottom,
+html[data-customer-theme="dark"] .customer-support-form small,
+html[data-customer-theme="dark"] .customer-support-form label {
+  color: var(--ct-dark-muted);
+}
+html[data-customer-theme="dark"] .customer-support-form input,
+html[data-customer-theme="dark"] .customer-support-form textarea,
+html[data-customer-theme="dark"] .customer-support-form select {
+  background: var(--ct-dark-raised);
+  border-color: var(--ct-dark-border);
+  color: var(--ct-dark-text);
+}
+html[data-customer-theme="dark"] .customer-support-primary {
+  background: #f2f3f5;
+  color: #101216;
+  border-color: #f2f3f5;
+}
+html[data-customer-theme="dark"] .cart-quantity button,
+html[data-customer-theme="dark"] .cart-remove,
+html[data-customer-theme="dark"] .cart-size-change select {
+  background: var(--ct-dark-raised);
+  border-color: var(--ct-dark-border);
+  color: var(--ct-dark-text);
+}
+html[data-customer-theme="dark"] .account-accordion-icon,
+html[data-customer-theme="dark"] .account-support-entry-icon {
+  background: #282f39;
+  color: var(--ct-dark-accent);
+}
+html[data-customer-theme="dark"] .customer-support-success { color: #8bd5a6; }
+html[data-customer-theme="dark"] .customer-support-error { color: #ff8791; }
