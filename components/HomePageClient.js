@@ -222,9 +222,9 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
           <p className="eyebrow">LINEN, YOUR WAY</p>
           <h2>Made for<br /><em>the everyday.</em></h2>
           <p>
-            Discover linen favourites, with selected styles available to personalise in your preferred fit and finish.
+            Discover linen favourites. Shop ready-to-wear or personalise selected styles for your fit and finish.
           </p>
-          <Link href="/shop?collection=linen" className="text-link">EXPLORE THE COLLECTION <ArrowUpRight size={16} /></Link>
+          <Link href="/shop?collection=linen" className="text-link">SHOP LINEN WEAR <ArrowUpRight size={16} /></Link>
           <span className="linen-caption">TEXTURE · MOVEMENT · SIMPLICITY</span>
         </div>
       </section>
