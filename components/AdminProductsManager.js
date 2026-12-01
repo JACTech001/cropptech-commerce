@@ -244,7 +244,7 @@ export default function AdminProductsManager() {
         <div className="admin-heading">
           <p className="eyebrow">STORE MANAGEMENT / CATALOGUE</p>
           <h1>Product <em>catalogue.</em></h1>
-          <p>Manage the fashion catalogue and decide how each design can be ordered: ready-made, made-to-order, made-to-measure or bespoke by request. Tailor-on-Demand options are configured per product, not applied to every item.</p>
+          <p>Manage products, pricing and how each design is offered: ready to wear, made to order, made to measure or bespoke.</p>
           <p>Create products, organise variants and stock, and manage the Cloudinary image gallery. Products stay unpublished until you choose to activate them.</p>
         </div>
 
@@ -290,7 +290,7 @@ export default function AdminProductsManager() {
 
             <div className="admin-editor-section">
               <div className="admin-editor-section-head"><div><p className="eyebrow">ORDERING & FULFILMENT</p><h3>How customers can order this product</h3></div></div>
-              <p className="admin-muted">Choose the order routes that apply to this design. Customers will only see the ready-made or personalisation paths you enable here.</p>
+              <p className="admin-muted">Choose how customers can buy or personalise this design.</p>
               <div className="admin-product-fields">
                 <label className="admin-feature-toggle"><input type="checkbox" checked={draft.supportsReadyMade} onChange={(event) => update("supportsReadyMade", event.target.checked)}/> Ready-made / stocked</label>
                 <label className="admin-feature-toggle"><input type="checkbox" checked={draft.supportsMadeToOrder} onChange={(event) => update("supportsMadeToOrder", event.target.checked)}/> Made-to-order</label>
@@ -300,7 +300,7 @@ export default function AdminProductsManager() {
                 <label>Minimum production lead time (days)<input type="number" min="0" step="1" value={draft.productionLeadTimeMinDays} onChange={(event) => update("productionLeadTimeMinDays", event.target.value)}/></label>
                 <label>Maximum production lead time (days)<input type="number" min="0" step="1" value={draft.productionLeadTimeMaxDays} onChange={(event) => update("productionLeadTimeMaxDays", event.target.value)}/></label>
               </div>
-              <p className="admin-muted">Measurements are only requested for products configured for made-to-measure. Accessories can use product-specific options without body measurements.</p>
+              <p className="admin-muted">Measurements are requested only when this product is set to made-to-measure.</p>
             </div>
 
             <div className="admin-editor-section">
