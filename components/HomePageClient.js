@@ -21,7 +21,6 @@ import HeroCarousel from "./HeroCarousel";
 const collections = [
   { title: "The Men's Edit", description: "Explore clothing and accessories selected for men.", href: "/shop?collection=men" },
   { title: "The Women's Edit", description: "Discover expressive styles, everyday pieces and accessories.", href: "/shop?collection=women" },
-  { title: "The Unisex Edit", description: "Versatile designs made to be worn your way.", href: "/shop?collection=unisex" }
 ];
 
 const categories = [
@@ -127,6 +126,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
           <div className="mobile-menu-heading"><span>EXPLORE CROPPTECH</span><button type="button" className="mobile-menu-close" onClick={closeMenu} aria-label="Close menu"><X size={21} /></button></div>
           <Link href="/shop?collection=men" onClick={closeMenu}>MEN<span className="mobile-nav-arrow"><ArrowUpRight size={15} strokeWidth={1.8} /></span></Link>
           <Link href="/shop?collection=women" onClick={closeMenu}>WOMEN<span className="mobile-nav-arrow"><ArrowUpRight size={15} strokeWidth={1.8} /></span></Link>
+          <Link href="/shop?collection=unisex" onClick={closeMenu}>UNISEX<span className="mobile-nav-arrow"><ArrowUpRight size={15} strokeWidth={1.8} /></span></Link>
           <Link href="/shop?collection=linen" onClick={closeMenu}>LINEN WEAR<span className="mobile-nav-arrow"><ArrowUpRight size={15} strokeWidth={1.8} /></span></Link>
           <div className="mobile-menu-divider" />
           <Link href="/about" onClick={closeMenu}>OUR STORY<span className="mobile-nav-arrow"><ArrowUpRight size={15} strokeWidth={1.8} /></span></Link>
@@ -199,6 +199,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         <Link href="/shop">Shop all</Link>
         <Link href="/shop?collection=men">Men</Link>
         <Link href="/shop?collection=women">Women</Link>
+        <Link href="/shop?collection=unisex">Unisex</Link>
         <Link href="/shop?collection=linen&category=Sets">Linen sets</Link>
       </nav>
 
