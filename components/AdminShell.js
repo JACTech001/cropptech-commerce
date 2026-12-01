@@ -33,19 +33,21 @@ export default function AdminShell({ children, email, adminName, isSuperAdmin = 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [theme, setTheme] = useState("system");
+  const [theme, setTheme] = useState("light");
 
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem("cropptech-admin-theme");
-      if (["light", "dark", "system"].includes(saved)) {
+      if (saved === "light" || saved === "dark") {
         window.queueMicrotask(() => setTheme(saved));
+      } else if (saved === "system") {
+        window.localStorage.setItem("cropptech-admin-theme", "light");
       }
     } catch {}
-    const onThemeChange = (event) => setTheme(event.detail || "system");
+    const onThemeChange = (event) => setTheme(event.detail === "dark" ? "dark" : "light");
     const onStorage = (event) => {
       if (event.key === "cropptech-admin-theme") {
-        setTheme(["light", "dark", "system"].includes(event.newValue) ? event.newValue : "system");
+        setTheme(event.newValue === "dark" ? "dark" : "light");
       }
     };
     window.addEventListener("cropptech-admin-theme-change", onThemeChange);
@@ -56,14 +58,7 @@ export default function AdminShell({ children, email, adminName, isSuperAdmin = 
     };
   }, []);
 
-  const [systemDark, setSystemDark] = useState(false);
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const update = () => setSystemDark(media.matches);
-    update(); media.addEventListener?.("change", update);
-    return () => media.removeEventListener?.("change", update);
-  }, []);
-  const darkMode = theme === "dark" || (theme === "system" && systemDark);
+  const darkMode = theme === "dark";
 
   useEffect(() => {
     const onKey = (event) => {
