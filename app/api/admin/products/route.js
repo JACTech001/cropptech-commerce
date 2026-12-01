@@ -5,7 +5,7 @@ import { prisma } from "../../../../lib/db";
 const roles = ["ADMIN", "SUPER_ADMIN"];
 const categories = ["MEN", "WOMEN", "UNISEX"];
 const statuses = ["DRAFT", "ACTIVE", "ARCHIVED"];
-const productTypes = ["SHIRTS", "TROUSERS", "SHORTS", "SETS", "DRESSES", "SKIRTS", "OTHER"];
+const productTypes = ["SHIRTS", "TROUSERS", "SHORTS", "SETS", "DRESSES", "SKIRTS", "JACKETS", "BAGS", "SCARVES", "HATS", "BELTS", "JEWELLERY", "ACCESSORIES", "OTHER"];
 const clean = (value, max = 500) => typeof value === "string" ? value.trim().slice(0, max) : "";
 const slugify = (value) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -102,6 +102,13 @@ export async function POST(request) {
         data: {
           name, slug, description, category, productType, status,
           isFeatured: body.isFeatured === true,
+          supportsReadyMade: body.supportsReadyMade !== false,
+          supportsMadeToOrder: body.supportsMadeToOrder === true,
+          supportsMadeToMeasure: body.supportsMadeToMeasure === true,
+          supportsBespoke: body.supportsBespoke === true,
+          quoteRequiredForCustomRequest: body.quoteRequiredForCustomRequest !== false,
+          productionLeadTimeMinDays: Number.isInteger(Number(body.productionLeadTimeMinDays)) && Number(body.productionLeadTimeMinDays) >= 0 ? Number(body.productionLeadTimeMinDays) : null,
+          productionLeadTimeMaxDays: Number.isInteger(Number(body.productionLeadTimeMaxDays)) && Number(body.productionLeadTimeMaxDays) >= 0 ? Number(body.productionLeadTimeMaxDays) : null,
           archivedAt: status === "ARCHIVED" ? new Date() : null,
           variants: { create: variants.map(({ id, ...variant }) => variant) },
           images: { create: images },
@@ -179,6 +186,13 @@ export async function PATCH(request) {
         data: {
           name, slug, description, category, productType, status,
           isFeatured: body.isFeatured === true,
+          supportsReadyMade: body.supportsReadyMade !== false,
+          supportsMadeToOrder: body.supportsMadeToOrder === true,
+          supportsMadeToMeasure: body.supportsMadeToMeasure === true,
+          supportsBespoke: body.supportsBespoke === true,
+          quoteRequiredForCustomRequest: body.quoteRequiredForCustomRequest !== false,
+          productionLeadTimeMinDays: Number.isInteger(Number(body.productionLeadTimeMinDays)) && Number(body.productionLeadTimeMinDays) >= 0 ? Number(body.productionLeadTimeMinDays) : null,
+          productionLeadTimeMaxDays: Number.isInteger(Number(body.productionLeadTimeMaxDays)) && Number(body.productionLeadTimeMaxDays) >= 0 ? Number(body.productionLeadTimeMaxDays) : null,
           archivedAt: status === "ARCHIVED" ? current.archivedAt || new Date() : null,
         },
       });
