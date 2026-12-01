@@ -19,8 +19,9 @@ import AuthAccountControl from "../components/AuthAccountControl";
 import HeroCarousel from "./HeroCarousel";
 
 const collections = [
-  { title: "The Men's Edit", description: "Relaxed essentials. Thoughtful details. Everyday ease.", href: "/shop?collection=men" },
-  { title: "The Women's Edit", description: "Effortless silhouettes, made to move with you.", href: "/shop?collection=women" }
+  { title: "The Men's Edit", description: "Explore clothing and accessories selected for men.", href: "/shop?collection=men" },
+  { title: "The Women's Edit", description: "Discover expressive styles, everyday pieces and accessories.", href: "/shop?collection=women" },
+  { title: "The Unisex Edit", description: "Versatile designs made to be worn your way.", href: "/shop?collection=unisex" }
 ];
 
 const categories = [
@@ -98,9 +99,9 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
   return (
     <main>
       <div className="announcement">
-        <span>THE LINEN SHIRT EDIT IS HERE</span>
+        <span>DISCOVER THE LATEST FASHION</span>
         <span className="announcement-divider">/</span>
-        <span>SHOP LINEN WEAR</span>
+        <span>EXPLORE THE COLLECTION</span>
         <ArrowUpRight size={13} strokeWidth={1.8} />
       </div>
 
@@ -138,7 +139,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
           <Link href="/support" className="icon-button support-header-link" aria-label="Customer support" title="Customer support">
             <Headset size={19} strokeWidth={1.7} />
           </Link>
-          <button type="button" className="icon-button search-trigger" aria-label="Search linen products" aria-expanded={searchOpen} onClick={() => { setSearchOpen((open) => !open); setMenuOpen(false); }}>
+          <button type="button" className="icon-button search-trigger" aria-label="Search fashion products" aria-expanded={searchOpen} onClick={() => { setSearchOpen((open) => !open); setMenuOpen(false); }}>
             <Search size={19} strokeWidth={1.6} />
           </button>
           <CurrencySelector />
@@ -152,7 +153,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
           <div className="home-search-inner">
             <div className="home-search-input-wrap">
               <Search size={19} strokeWidth={1.7} />
-              <input autoFocus type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search linen styles, categories or colours..." aria-label="Search products" />
+              <input autoFocus type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search fashion, categories or colours..." aria-label="Search products" />
               {searchQuery && <button type="button" className="home-search-clear" onClick={() => setSearchQuery("")}>CLEAR</button>}
               <button type="button" className="home-search-close" onClick={() => setSearchOpen(false)} aria-label="Close search"><X size={20} /></button>
             </div>
@@ -173,9 +174,25 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
 
       <HeroCarousel homepageMedia={homepageMedia} />
 
+      <section className="tailor-intro-section section-pad" id="tailor-on-demand">
+        <div className="tailor-intro-copy">
+          <p className="eyebrow">TAILOR-ON-DEMAND / MAKE IT YOURS</p>
+          <h2>Love the design.<br /><em>Choose the details.</em></h2>
+          <p>Some CroppTech designs can be personalised after you discover them. Choose a selected piece, explore its available fabric, colour, fit or finish options, and tell us what you have in mind.</p>
+          <p>For made-to-measure pieces, you can also provide measurements when requested. If your idea needs a quotation, our team will review it and share the details before you decide to proceed.</p>
+          <Link href="/shop" className="text-link">EXPLORE DESIGNS <ArrowUpRight size={16}/></Link>
+        </div>
+        <ol className="tailor-intro-steps">
+          <li><strong>01 / DISCOVER</strong><span>Browse the catalogue and open a design you like.</span></li>
+          <li><strong>02 / PERSONALISE</strong><span>Select the options available for that design. Measurements are only requested where needed.</span></li>
+          <li><strong>03 / REVIEW</strong><span>Review your selections and any quotation before confirming.</span></li>
+          <li><strong>04 / PRODUCTION</strong><span>Once confirmed and payment is completed, your order moves into production.</span></li>
+        </ol>
+      </section>
+
       <section className="intro-strip" id="story">
         <p>BUSINESS MOVES WITH COMMERCE.</p>
-        <span>A considered linen collection for men and women, shaped around comfort, texture and timeless style.</span>
+        <span>Discover fashion across clothing and accessories, with selected designs you can personalise to suit your style and fit.</span>
       </section>
 
       <nav className="mobile-home-shortcuts" aria-label="Shop shortcuts">
@@ -189,10 +206,10 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         <div className="section-heading">
           <div>
             <p className="eyebrow">FIND YOUR EDIT</p>
-            <h2>Two ways to<br /><em>wear your day.</em></h2>
+            <h2>Discover your style.<br /><em>Make it yours.</em></h2>
           </div>
           <p className="section-aside">
-            Linen essentials for him and her, selected to make getting dressed feel effortless.
+            Explore styles for men, women and everyone in between. Find a design you love, then choose how you want to wear it.
           </p>
         </div>
 
@@ -217,13 +234,12 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
       <section className="linen-section" id="linen">
         <div className="linen-photo" style={homepageMedia.linen_feature?.url ? { backgroundImage: `url("${homepageMedia.linen_feature.url}")` } : undefined} />
         <div className="linen-copy">
-          <p className="eyebrow">THE LINEN WEAR COLLECTION</p>
+          <p className="eyebrow">A COLLECTION TO EXPLORE</p>
           <h2>Made for<br /><em>the everyday.</em></h2>
           <p>
-            Linen wear designed for breathable comfort,
-            relaxed movement and easy styling, season after season.
+            Explore the pieces, fabrics and details that make this collection distinct. Linen is one part of a wider CroppTech fashion offering.
           </p>
-          <Link href="/shop?collection=linen" className="text-link">SHOP LINEN WEAR <ArrowUpRight size={16} /></Link>
+          <Link href="/shop?collection=linen" className="text-link">EXPLORE THE COLLECTION <ArrowUpRight size={16} /></Link>
           <span className="linen-caption">TEXTURE · MOVEMENT · SIMPLICITY</span>
         </div>
       </section>
@@ -231,7 +247,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
       {(!featuredSelectionConfigured || homepageProducts.length > 0 || productsLoading || productsError) && <section className="home-featured-section section-pad" id="featured">
         <div className="section-heading">
           <div><p className="eyebrow">SHOP THE EDIT</p><h2>Pieces to<br /><em>make yours.</em></h2></div>
-          <p className="section-aside">Choose your size and add a favourite directly to your cart, without leaving the home page.</p>
+          <p className="section-aside">Explore ready-to-wear pieces and discover which designs offer additional personalisation.</p>
         </div>
         <div className="home-featured-grid">
           {productsLoading ? <p className="home-products-state">Loading products from the store…</p> : productsError ? <p className="home-products-state" role="status">{productsError}</p> : homepageProducts.length === 0 ? <p className="home-products-state">Our products will appear here as soon as they are published in the store.</p> : homepageProducts.map((product) => {
@@ -244,7 +260,8 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
                 <span className="home-product-tone">{product.tone} colour direction</span>
                 <div className="home-product-price-row"><span>PRICE</span><ProductPrice amount={product.price} className="home-price" /></div>
               </div>
-              <ProductAddButton product={{ ...product, slug }} />
+              {product.supportsReadyMade && product.variants?.length > 0 && <ProductAddButton product={{ ...product, slug }} />}
+              {(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) && <Link className="home-card-tailor-link" href={"/shop/" + slug}>PERSONALISE THIS DESIGN <ArrowUpRight size={14}/></Link>}
             </article>;
           })}
         </div>
@@ -253,7 +270,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
 
       <section className="linen-moodboard section-pad">
         <div className="moodboard-heading">
-          <div><p className="eyebrow">LINEN, IN GOOD COMPANY</p><h2>Natural texture.<br /><em>Effortless presence.</em></h2></div>
+          <div><p className="eyebrow">A CLOSER LOOK AT LINEN</p><h2>Natural texture.<br /><em>Effortless presence.</em></h2></div>
           <Link href="/shop?collection=linen" className="text-link">EXPLORE LINEN WEAR <ArrowUpRight size={16} /></Link>
         </div>
         <div className="moodboard-grid">
@@ -268,8 +285,8 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
       <section className="category-section section-pad" id="categories">
         <div className="section-heading category-heading">
           <div>
-            <p className="eyebrow">THE LINEN WARDROBE</p>
-            <h2>More ways to<br /><em>wear linen.</em></h2>
+            <p className="eyebrow">EXPLORE BY CATEGORY</p>
+            <h2>Find your next<br /><em>favourite piece.</em></h2>
           </div>
           <Link href="/shop" className="text-link">SHOP ALL COLLECTIONS <ArrowUpRight size={16} /></Link>
         </div>
@@ -303,7 +320,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
           <h2>Stay in the<br /><em>know.</em></h2>
         </div>
         <form className="newsletter-form" onSubmit={requestUpdates}>
-          <label htmlFor="newsletter-email">Want to hear about new linen collections? Leave your email and send us an update request.</label>
+          <label htmlFor="newsletter-email">Want to hear about new collections, selected designs and CroppTech updates? Leave your email and send us an update request.</label>
           <div className="email-field">
             <input
               id="newsletter-email"
