@@ -59,7 +59,7 @@ export default function AdminProductsManager() {
   useEffect(() => { startTransition(() => { void loadProducts(); }); }, [loadProducts]);
 
   const visibleProducts = useMemo(() => products.filter((product) => {
-    const availability = product.status === "ACTIVE" && !product.variants.some((variant) => variant.isActive && variant.stockQuantity > 0)
+    const availability = product.status === "ACTIVE" && product.supportsReadyMade !== false && !product.variants.some((variant) => variant.isActive && variant.stockQuantity > 0)
       ? "OUT_OF_STOCK"
       : product.status;
     const matchesStatus = filter === "ALL" || availability === filter;
