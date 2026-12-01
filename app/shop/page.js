@@ -1,33 +1,44 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { startTransition, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ArrowUpRight, Search, SlidersHorizontal } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Search, SlidersHorizontal, UserRound } from "lucide-react";
 import ProductAddButton from "../../components/ProductAddButton";
 import { CartLink } from "../../components/CartProvider";
-import { products, productSlug } from "../../data/products";
+import { productSlug } from "../../data/products";
 import { CurrencySelector, ProductPrice } from "../../components/CurrencyProvider";
+import { ProductGridSkeleton } from "../../components/PageSkeleton";
 
 const audiences = ["All", "Men", "Women"];
 const categories = ["All categories", "Shirts", "Trousers", "Shorts", "Sets", "Dresses", "Skirts"];
-const sizes = ["S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL"];
 
 export default function ShopPage() {
   const [audience, setAudience] = useState("All");
   const [category, setCategory] = useState("All categories");
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("featured");
-  const [selectedSizes, setSelectedSizes] = useState({});
+  const [products, setProducts] = useState([]);
+  const [catalogueLoading, setCatalogueLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/products", { cache: "no-store" })
+      .then((response) => { if (!response.ok) throw new Error("Catalogue unavailable"); return response.json(); })
+      .then((data) => { if (active) setProducts(data.products || []); })
+      .catch(() => { if (active) setProducts([]); })
+      .finally(() => { if (active) setCatalogueLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const collection = (params.get("collection") || "all").toLowerCase();
-    if (["men", "women"].includes(collection)) setAudience(collection.charAt(0).toUpperCase() + collection.slice(1));
+    if (["men", "women"].includes(collection)) startTransition(() => setAudience(collection.charAt(0).toUpperCase() + collection.slice(1)));
     const selectedCategory = params.get("category");
-    if (selectedCategory && categories.includes(selectedCategory)) setCategory(selectedCategory);
+    if (selectedCategory && categories.includes(selectedCategory)) startTransition(() => setCategory(selectedCategory));
     const initialSearch = params.get("search");
-    if (initialSearch) setSearch(initialSearch);
+    if (initialSearch) startTransition(() => setSearch(initialSearch));
   }, []);
 
   const visibleProducts = useMemo(() => {
@@ -40,7 +51,7 @@ export default function ShopPage() {
     if (sort === "name") list = [...list].sort((a, b) => a.name.localeCompare(b.name));
     if (sort === "audience") list = [...list].sort((a, b) => a.audience.localeCompare(b.audience));
     return list;
-  }, [audience, category, search, sort]);
+  }, [products, audience, category, search, sort]);
 
   const chooseAudience = (value) => {
     setAudience(value);
@@ -57,7 +68,11 @@ export default function ShopPage() {
         <Link href="/" className="brand-lockup shop-brand-wordmark" aria-label="CROPPTECH COMMERCE home">
           <Image src="/brand/cropplogotextcommerce-transparent.png" alt="CroppTech Commerce" width={210} height={60} priority className="brand-text-logo" />
         </Link>
-        <div className="shop-header-actions"><span className="shop-top-note">BUSINESS MOVES WITH COMMERCE.</span><CurrencySelector /><CartLink className="shop-cart-link" /></div>
+        <div className="shop-header-actions">
+          <Link href="/account" className="shop-back shop-account-link" aria-label="My account" title="My account"><UserRound size={19} strokeWidth={1.7} /></Link>
+          <CurrencySelector />
+          <CartLink className="shop-cart-link" />
+        </div>
       </header>
       <section className="shop-hero">
         <div>
@@ -82,7 +97,7 @@ export default function ShopPage() {
           </div>
         </div>
         <div className="shop-product-grid">
-          {visibleProducts.map((product) => (
+          {catalogueLoading ? <ProductGridSkeleton count={8} /> : visibleProducts.map((product) => (
             <article className="shop-product-card" key={product.id}>
               <div className="shop-product-image">
                 <Image src={product.image} alt={product.name} fill sizes="(max-width: 640px) 50vw, (max-width: 900px) 33vw, 25vw" style={{ objectFit: "cover" }} />
@@ -91,20 +106,20 @@ export default function ShopPage() {
               </div>
               <div className="shop-product-info">
                 <p className="shop-product-category">{product.audience} / {product.category}</p>
-                <h3><Link href={`/shop/${productSlug(product.name)}`}>{product.name}</Link></h3>
+                <h3><Link href={`/shop/${product.slug || productSlug(product.name)}`}>{product.name}</Link></h3>
                 <span className="shop-product-tone">{product.tone} colour direction</span>
                 <div className="shop-product-price-row"><span className="shop-product-price-label">PRICE</span><ProductPrice amount={product.price} className="product-price-note" /></div>
               </div>
-              <ProductAddButton product={{ ...product, slug: productSlug(product.name) }} />
+              <ProductAddButton product={{ ...product, slug: product.slug || productSlug(product.name) }} />
 
             </article>
           ))}
-          {visibleProducts.length === 0 && <div className="shop-empty"><h3>No styles found.</h3><p>Try another search or clear your filters.</p><button onClick={() => { setAudience("All"); setCategory("All categories"); setSearch(""); }}>CLEAR FILTERS</button></div>}
+          {!catalogueLoading && visibleProducts.length === 0 && <div className="shop-empty"><h3>No styles found.</h3><p>Try another search or clear your filters.</p><button onClick={() => { setAudience("All"); setCategory("All categories"); setSearch(""); }}>CLEAR FILTERS</button></div>}
         </div>
         <p className="catalogue-disclaimer">Choose a size for each piece. Every piece in this collection is selected as linen wear. Product details and availability are being completed.</p>
       </section>
       <section className="shop-bottom-cta"><p className="eyebrow">A MORE CONSIDERED WARDROBE</p><h2>Good style starts<br /><em>with the essentials.</em></h2><Link href="/" className="text-link">BACK TO HOME <ArrowUpRight size={16} /></Link></section>
-      <footer className="shop-footer"><span>© {new Date().getFullYear()} CROPPTECH COMMERCE STORE</span><span>BUSINESS MOVES WITH COMMERCE.</span><Link href="/contact">CONTACT</Link></footer>
+      <footer className="shop-footer"><span>© {new Date().getFullYear()} CROPPTECH COMMERCE STORE</span><Link href="/contact">CONTACT</Link></footer>
     </main>
   );
 }

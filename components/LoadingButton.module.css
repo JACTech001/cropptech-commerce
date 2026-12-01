@@ -1,0 +1,36 @@
+.button {
+  transition: background-color 160ms ease, opacity 160ms ease, border-color 160ms ease;
+}
+
+.button:disabled {
+  cursor: wait;
+}
+
+.loadingState {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  line-height: 1;
+}
+
+.spinner {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: cropptech-button-spin 700ms linear infinite;
+}
+
+@keyframes cropptech-button-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 1.8s;
+  }
+}
