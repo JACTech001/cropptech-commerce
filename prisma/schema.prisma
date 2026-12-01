@@ -37,6 +37,14 @@ enum CustomOrderMethod {
   BESPOKE_REQUEST
 }
 
+enum CustomRequestStatus {
+  PENDING_REVIEW
+  QUOTED
+  ACCEPTED
+  DECLINED
+  CONVERTED_TO_ORDER
+}
+
 enum CustomQuoteStatus {
   NOT_REQUIRED
   PENDING_REVIEW
@@ -242,6 +250,7 @@ model User {
   assignedSupportTickets CustomerSupportTicket[] @relation("SupportTicketAssignee")
   supportMessages       SupportTicketMessage[]
   measurementProfiles   MeasurementProfile[]
+  customFashionRequests CustomFashionRequest[]
   assignedProductionJobs ProductionJob[]       @relation("ProductionJobAssignee")
   idempotencyRecords    IdempotencyRecord[]
 
@@ -294,6 +303,7 @@ model Product {
   productionLeadTimeMaxDays Int?
 
   customizationOptions ProductCustomizationOption[]
+  customFashionRequests CustomFashionRequest[]
   variants   ProductVariant[]
   images     ProductImage[]
   orderItems OrderItem[]
@@ -921,4 +931,31 @@ model ProductionJob {
   @@index([quoteStatus, createdAt])
   @@index([assignedToId, productionStatus])
   @@index([targetCompletionAt])
+}
+
+
+model CustomFashionRequest {
+  id                 String              @id @default(cuid())
+  requestNumber      String              @unique
+  customerId         String
+  productId          String
+  status             CustomRequestStatus @default(PENDING_REVIEW)
+  selectedOptions    Json
+  measurementData    Json?
+  measurementUnit    String?
+  customerNote       String?             @db.Text
+  quoteAmount        Decimal?            @db.Decimal(12, 2)
+  quoteNote          String?             @db.Text
+  quotedAt           DateTime?
+  respondedAt        DateTime?
+  convertedOrderId   String?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  customer User    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  product  Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([customerId, createdAt])
+  @@index([productId, createdAt])
+  @@index([status, createdAt])
 }
