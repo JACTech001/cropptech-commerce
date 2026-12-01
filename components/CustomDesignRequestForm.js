@@ -12,7 +12,7 @@ const measurementFields = [
 ];
 
 export default function CustomDesignRequestForm({ product, customerSignedIn }) {
-  const [method, setMethod] = useState(product.supportsMadeToMeasure ? "MADE_TO_MEASURE" : "BESPOKE_REQUEST");
+  const [method, setMethod] = useState(product.supportsMadeToMeasure ? "MADE_TO_MEASURE" : product.supportsMadeToOrder ? "MADE_TO_ORDER" : "BESPOKE_REQUEST");
   const [unit, setUnit] = useState("CM");
   const [measurements, setMeasurements] = useState({});
   const [preferences, setPreferences] = useState({ colour: "", fabric: "", fit: "", changes: "" });
@@ -78,6 +78,7 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
         <p className="eyebrow">HOW WOULD YOU LIKE IT MADE?</p>
         <div className="custom-method-options">
           {product.supportsMadeToMeasure && <button type="button" className={method === "MADE_TO_MEASURE" ? "selected" : ""} onClick={() => setMethod("MADE_TO_MEASURE")}><Ruler size={18}/><strong>Made to measure</strong><span>Keep this design and adjust the fit to your measurements.</span></button>}
+          {product.supportsMadeToOrder && <button type="button" className={method === "MADE_TO_ORDER" ? "selected" : ""} onClick={() => setMethod("MADE_TO_ORDER")}><Scissors size={18}/><strong>Made to order</strong><span>Have this selected design produced after you place your request.</span></button>}
           {product.supportsBespoke && <button type="button" className={method === "BESPOKE_REQUEST" ? "selected" : ""} onClick={() => setMethod("BESPOKE_REQUEST")}><Scissors size={18}/><strong>Bespoke request</strong><span>Request a more individual change or a personalised version.</span></button>}
         </div>
       </section>
