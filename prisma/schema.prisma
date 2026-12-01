@@ -286,6 +286,7 @@ model Product {
   updatedAt   DateTime        @updatedAt
   archivedAt  DateTime?
   supportsReadyMade Boolean @default(true)
+  supportsMadeToOrder Boolean @default(false)
   supportsMadeToMeasure Boolean @default(false)
   supportsBespoke Boolean @default(false)
   quoteRequiredForCustomRequest Boolean @default(true)
