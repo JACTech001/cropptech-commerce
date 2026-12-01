@@ -1,7 +1,7 @@
 # CroppTech — Bespoke Linen Fashion and On-Demand Tailoring
 
 **Implementation branch:** `feature/bespoke-on-demand-foundation`  
-**Status:** Business direction translated into an implementation plan; no production data or database has been changed.
+**Status:** Initial additive Prisma schema and migration drafted on this feature branch. The migration has not been applied to any database, and customer/admin workflows have not yet been switched over.
 
 ## 1. Business direction
 
@@ -87,6 +87,17 @@ Add the following concepts in a backwards-compatible way:
 - **Quote lifecycle:** bespoke requests that require manual pricing need a pending-review/quote-issued/customer-accepted state before payment is collected or production begins.
 
 For customer privacy, measurement snapshots must be available only to the customer and authorised production/admin workflows. Avoid collecting measurements that CroppTech does not need. Provide a way to correct or delete saved profiles, while retaining only the minimum order snapshot required for fulfilment, legal or dispute purposes under a documented retention policy.
+
+### Initial additive schema foundation
+
+Migration `20261201130000_add_bespoke_tailoring_foundation` introduces:
+- Per-design ordering capability flags and production lead-time fields on `Product`.
+- `ProductCustomizationOption` for design-specific option configuration.
+- `MeasurementProfile` for optional customer-owned measurement profiles.
+- `TailoringJob` linked one-to-one to an order item, with immutable option/measurement snapshots, quote state, assignment and production state.
+- Explicit enums for ordering method, quote status, production status and customisation option type.
+
+This is only the data foundation. Existing checkout still creates standard variant/stock orders; the new structures are not yet used by customer or admin screens. Do not apply the migration to production. Validate the Prisma schema and migration on the development branch before any UI/API rollout.
 
 ## 6. Checkout, payments and pricing rules
 
