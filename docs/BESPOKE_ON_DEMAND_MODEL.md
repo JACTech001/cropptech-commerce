@@ -77,7 +77,8 @@ The new foundation introduces:
 - **Product fulfilment capabilities:** ready-made, made-to-order, made-to-measure and bespoke support flags, plus quote and lead-time settings.
 - **ProductCustomizationOption:** configurable choices attached to any product, not just garments.
 - **MeasurementProfile:** optional customer-owned measurement data. Use only for relevant product workflows. Treat as sensitive personal data, restrict access and avoid exposing it in public catalogue APIs.
-- **ProductionJob:** generic production record linked to an order item, with method, quote status, production status, customisation snapshot, optional measurement snapshot, assignment and internal notes.
+- **CustomFashionRequest:** a customer request linked to the exact product they selected, with selected options, optional measurements, customer notes, quotation and review status. This is submitted before a normal order exists.
+- **ProductionJob:** generic production record linked to an order item after a custom request has been accepted and converted into an order, with method, quote status, production status, customisation snapshot, optional measurement snapshot, assignment and internal notes.
 - **Quote lifecycle:** pending review, issued, accepted or declined; quote-required requests must not be charged at an invented price.
 
 The existing internal `Product` model and current variant/order identifiers are intentionally retained to reduce migration and API risk. Product types remain extensible rather than being limited to a fixed garment enum.
@@ -109,6 +110,8 @@ Measurement profiles and measurement snapshots are private customer data. Enforc
 - Preserve current ready-made shopping for existing products.
 
 ### Phase 2 — Customer customisation and checkout
+- Add a product-specific “Tailor This Design” entry point that carries the selected product into the request.
+- Persist custom requests separately from paid orders; do not create a normal order until a quote-required request is accepted.
 - Build product-specific customisation flows.
 - Add optional measurement entry only where relevant.
 - Add quote review and customer acceptance before payment when required.
