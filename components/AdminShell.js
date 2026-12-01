@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { ChevronLeft, ChevronRight, Bell, Command, ImagePlus, LayoutDashboard, Package, Boxes, BarChart3, RotateCcw, Search, Settings2, ShoppingBag, Truck, UserRound, Users, X, Star, Headset } from "lucide-react";
+import { ChevronLeft, ChevronRight, Bell, Command, ImagePlus, LayoutDashboard, Package, Boxes, BarChart3, RotateCcw, Search, Settings2, ShoppingBag, Truck, UserRound, Users, X, Star, Headset, Scissors } from "lucide-react";
 import AdminNotificationBell from "./AdminNotificationBell";
 import AccountSignOutButton from "./AccountSignOutButton";
 
@@ -12,6 +12,8 @@ const sections = [
   { items: [
     { href: "/admin", title: "Overview", icon: LayoutDashboard },
     { href: "/admin/orders", title: "Orders", icon: ShoppingBag },
+    { href: "/admin/custom-requests", title: "Custom Requests", icon: Scissors },
+    { href: "/admin/production", title: "Production", icon: Package },
     { href: "/admin/products", title: "Products", icon: Package },
     { href: "/admin/inventory", title: "Inventory", icon: Boxes },
     { href: "/admin/reports", title: "Reports", icon: BarChart3 },
@@ -80,6 +82,8 @@ export default function AdminShell({ children, email, adminName, isSuperAdmin = 
     { title: "Store Front Studio", detail: "Curate homepage images and visual placements", href: "/admin/homepage-media" },
     { title: "Featured Products", detail: "Choose and order products displayed on the homepage", href: "/admin/featured-products" },
     { title: "Orders", detail: "Review orders and fulfilment", href: "/admin/orders" },
+    { title: "Custom Requests", detail: "Review tailor-on-demand and bespoke design requests", href: "/admin/custom-requests" },
+    { title: "Production", detail: "Track custom orders through making, quality checks and dispatch", href: "/admin/production" },
     { title: "Customer Support", detail: "Manage customer requests and replies", href: "/admin/support" },
     { title: "Payment reviews", detail: "Review customer transfer submissions", href: "/admin/payments" },
     { title: "Delivery", detail: "Delivery zones, fees and estimates", href: "/admin/delivery" },

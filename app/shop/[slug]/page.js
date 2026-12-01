@@ -22,7 +22,7 @@ export default async function ProductDetailPage({ params }) {
     },
   });
 
-  if (!record || !record.variants.length || !record.images.length) {
+  if (!record || !record.images.length || (record.supportsReadyMade && !record.variants.some(variant => variant.isActive))) {
     return (
       <StorePageShell eyebrow="CROPPTECH COMMERCE STORE / PRODUCT" title={<>Piece not <em>found.</em></>} intro="This product may have moved or is no longer in this collection.">
         <Link href="/shop" className="text-link">RETURN TO SHOP <ArrowUpRight size={16} /></Link>
@@ -30,7 +30,8 @@ export default async function ProductDetailPage({ params }) {
     );
   }
 
-  const colours = [...new Set(record.variants.map((variant) => variant.colour))];
+  const allColours = [...new Set(record.variants.map((variant) => variant.colour))];
+  const colours = allColours.filter((value) => value !== "Standard");
   const product = {
     id: record.id,
     name: record.name,
@@ -38,11 +39,14 @@ export default async function ProductDetailPage({ params }) {
     description: record.description,
     audience: record.category === "MEN" ? "Men" : record.category === "WOMEN" ? "Women" : "Unisex",
     category: titleCase(record.productType),
+    supportsMadeToMeasure: record.supportsMadeToMeasure,
+    supportsBespoke: record.supportsBespoke,
+    supportsMadeToOrder: record.supportsMadeToOrder,
     tone: colours[0] || "Natural",
     image: record.images[0].secureUrl,
     images: record.images,
-    tag: record.isFeatured ? "FEATURED LINEN" : "LINEN COLLECTION",
-    price: Math.min(...record.variants.map((variant) => Number(variant.price))),
+    tag: record.isFeatured ? "FEATURED" : "FASHION COLLECTION",
+    price: record.variants.length ? Math.min(...record.variants.map((variant) => Number(variant.price))) : null,
     colours,
     availableSizes: [...new Set(record.variants.map((variant) => variant.size))],
     variants: record.variants.map((variant) => ({
@@ -68,10 +72,10 @@ export default async function ProductDetailPage({ params }) {
       <div className="product-detail-wrap">
         <ProductGallery images={product.images} name={product.name} tag={product.tag} />
         <section className="product-detail-copy">
-          <p className="eyebrow">CROPPTECH COMMERCE STORE / {product.audience.toUpperCase()} / {product.category.toUpperCase()}</p>
+          <p className="eyebrow">CROPPTECH FASHION / {product.audience.toUpperCase()} / {product.category.toUpperCase()}</p>
           <h1>{product.name}</h1>
-          <p className="product-detail-tone">{product.colours.join(" · ")} colour options</p>
-          <ProductPrice amount={product.price} className="product-detail-price" />
+          {product.colours.length > 0 && <p className="product-detail-tone">{product.colours.join(" · ")} colour options</p>}
+          {product.price !== null ? <ProductPrice amount={product.price} className="product-detail-price" /> : <p className="product-detail-price">PRICE CONFIRMED AFTER CUSTOM REQUEST</p>}
           <div className="product-detail-rule" />
 
           <div className="product-detail-description-block">
@@ -80,14 +84,15 @@ export default async function ProductDetailPage({ params }) {
           </div>
 
           <div className="product-detail-specs">
-            <div><span>COLLECTION</span><strong>{product.audience} linen wear</strong></div>
-            <div><span>GARMENT TYPE</span><strong>{product.category}</strong></div>
-            <div><span>AVAILABLE SIZES</span><strong>{product.availableSizes.join(" · ")}</strong></div>
+            <div><span>COLLECTION</span><strong>{product.audience} fashion</strong></div>
+            <div><span>PRODUCT TYPE</span><strong>{product.category}</strong></div>
+            <div><span>AVAILABLE SIZES</span><strong>{product.availableSizes.filter((value) => value !== "Standard").join(" · ") || "Not size-specific"}</strong></div>
           </div>
 
-          <ProductAddButton compact product={product} />
+          {product.supportsReadyMade && product.variants.length > 0 && <ProductAddButton compact product={product} />}
+          {(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) && <Link href={"/shop/" + product.slug + "/tailor"} className="product-tailor-link">TAILOR THIS DESIGN <ArrowUpRight size={16}/></Link>}
 
-          <p className="product-detail-note"><Check size={15} /> Choose a colour and available size to add this piece to your shopping bag.</p>
+          <p className="product-detail-note"><Check size={15} /> Choose the available product options to add this item to your shopping bag.</p>
           <div className="product-detail-availability"><Info size={15} /><span>Availability and pricing are checked again against the store database when you place your order.</span></div>
           <Link href="/shop" className="product-back-link"><ArrowLeft size={14} /> CONTINUE SHOPPING</Link>
         </section>

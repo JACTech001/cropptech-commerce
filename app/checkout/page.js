@@ -86,7 +86,7 @@ export default function CheckoutPage() {
         <div className="checkout-heading">
           <p className="eyebrow">CROPPTECH COMMERCE STORE / YOUR ORDER</p>
           <h1>Complete <em>your order.</em></h1>
-          <p>Enter your Nigerian delivery details. We will verify the selected product variants, stock and current prices before creating your order.</p>
+          <p>Enter your Nigerian delivery details. We will verify the selected product options, stock and current prices before creating your order.</p>
         </div>
 
         {!lines.length ? (
@@ -147,7 +147,7 @@ export default function CheckoutPage() {
                     <div className="checkout-summary-image"><Image src={item.image} alt={item.name} fill sizes="76px" style={{objectFit:"cover"}}/></div>
                     <div className="checkout-summary-copy">
                       <h3>{item.name}</h3>
-                      <p>Size {item.size} · {item.colour} · Qty {item.quantity}</p>
+                      <p>{[item.size !== "Standard" ? "Size " + item.size : "", item.colour !== "Standard" ? item.colour : "", "Qty " + item.quantity].filter(Boolean).join(" · ")}</p>
                     </div>
                   </article>
                 ))}

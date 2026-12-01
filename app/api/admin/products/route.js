@@ -5,8 +5,9 @@ import { prisma } from "../../../../lib/db";
 const roles = ["ADMIN", "SUPER_ADMIN"];
 const categories = ["MEN", "WOMEN", "UNISEX"];
 const statuses = ["DRAFT", "ACTIVE", "ARCHIVED"];
-const productTypes = ["SHIRTS", "TROUSERS", "SHORTS", "SETS", "DRESSES", "SKIRTS", "OTHER"];
+const productTypes = ["SHIRTS", "TROUSERS", "SHORTS", "SETS", "DRESSES", "SKIRTS", "JACKETS", "BAGS", "SCARVES", "HATS", "BELTS", "JEWELLERY", "ACCESSORIES", "OTHER"];
 const clean = (value, max = 500) => typeof value === "string" ? value.trim().slice(0, max) : "";
+const optionalDays = (value) => { if (value === "" || value === null || value === undefined) return null; const parsed = Number(value); return Number.isInteger(parsed) && parsed >= 0 ? parsed : null; };
 const slugify = (value) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 function error(message, status = 400) {
@@ -16,16 +17,32 @@ function error(message, status = 400) {
 function normalizeVariants(value) {
   if (!Array.isArray(value) || value.length > 100) throw new Error("Provide a valid list of product variants.");
   return value.map((variant) => {
-    const size = clean(variant?.size, 30);
-    const colour = clean(variant?.colour, 60);
+    const size = clean(variant?.size, 30) || "Standard";
+    const colour = clean(variant?.colour, 60) || "Standard";
     const sku = clean(variant?.sku, 80).toUpperCase();
     const priceText = String(variant?.price ?? "").trim();
     const price = Number(priceText);
     const stockQuantity = Number(variant?.stockQuantity);
     if (!size || !colour || !sku || !Number.isFinite(price) || price <= 0 || !Number.isInteger(stockQuantity) || stockQuantity < 0 || stockQuantity > 100000) {
-      throw new Error("Each variant needs a SKU, size, colour, positive price and whole-number stock quantity.");
+      throw new Error("Each variant needs a SKU, positive price and whole-number stock quantity. Use Standard for unspecified size or colour.");
     }
     return { id: clean(variant?.id, 80) || undefined, size, colour, sku, price: new Prisma.Decimal(price.toFixed(2)), stockQuantity, isActive: variant?.isActive !== false };
+  });
+}
+
+function normalizeCustomizationOptions(value) {
+  if (!Array.isArray(value) || value.length > 30) throw new Error("Provide no more than 30 customisation options.");
+  const seen = new Set();
+  return value.map((option, index) => {
+    const label = clean(option?.label, 80);
+    const key = clean(option?.key, 60).toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+    const type = clean(option?.type, 30).toUpperCase();
+    const allowed = ["SINGLE_SELECT", "MULTI_SELECT", "TEXT", "NUMBER"];
+    const choices = Array.isArray(option?.configuration?.choices) ? option.configuration.choices.map(value => clean(value, 100)).filter(Boolean).slice(0, 40) : [];
+    if (!label || !key || !allowed.includes(type) || seen.has(key)) throw new Error("Each customisation option needs a unique name and supported input type.");
+    if ((type === "SINGLE_SELECT" || type === "MULTI_SELECT") && !choices.length) throw new Error("Add at least one choice for every select-type customisation option.");
+    seen.add(key);
+    return { id: clean(option?.id, 80) || undefined, key, label, type, configuration: { choices }, isRequired: option?.isRequired === true, isActive: option?.isActive !== false, sortOrder: index };
   });
 }
 
@@ -59,6 +76,7 @@ export async function GET() {
     include: {
       variants: { orderBy: [{ colour: "asc" }, { size: "asc" }] },
       images: { orderBy: { sortOrder: "asc" } },
+      customizationOptions: { orderBy: { sortOrder: "asc" } },
       _count: { select: { orderItems: true } },
     },
   });
@@ -83,17 +101,18 @@ export async function POST(request) {
     return error("Complete the product name, description, category and status.");
   }
 
-  let variants, images;
+  let variants, images, customizationOptions;
   try {
-    variants = normalizeVariants(body.variants);
+    variants = normalizeVariants(body.variants || []);
     images = normalizeImages(body.images || []);
+    customizationOptions = normalizeCustomizationOptions(body.customizationOptions || []);
   } catch (cause) { return error(cause.message); }
   if (new Set(variants.map((v) => v.sku)).size !== variants.length ||
       new Set(variants.map((v) => v.size.toLowerCase() + "|" + v.colour.toLowerCase())).size !== variants.length) {
     return error("Each size and colour combination and each SKU must be unique.");
   }
-  if (status === "ACTIVE" && (!variants.some((variant) => variant.isActive) || !images.length)) {
-    return error("Add at least one priced, stocked variant and one product image before publishing.");
+  if (status === "ACTIVE" && ((body.supportsReadyMade !== false && !variants.some((variant) => variant.isActive)) || !images.length)) {
+    return error("A published ready-made product needs at least one active priced variant and every published product needs an image.");
   }
 
   try {
@@ -102,11 +121,19 @@ export async function POST(request) {
         data: {
           name, slug, description, category, productType, status,
           isFeatured: body.isFeatured === true,
+          supportsReadyMade: body.supportsReadyMade !== false,
+          supportsMadeToOrder: body.supportsMadeToOrder === true,
+          supportsMadeToMeasure: body.supportsMadeToMeasure === true,
+          supportsBespoke: body.supportsBespoke === true,
+          quoteRequiredForCustomRequest: body.quoteRequiredForCustomRequest !== false,
+          productionLeadTimeMinDays: optionalDays(body.productionLeadTimeMinDays),
+          productionLeadTimeMaxDays: optionalDays(body.productionLeadTimeMaxDays),
           archivedAt: status === "ARCHIVED" ? new Date() : null,
           variants: { create: variants.map(({ id, ...variant }) => variant) },
           images: { create: images },
+          customizationOptions: { create: customizationOptions.map(({ id, ...option }) => option) },
         },
-        include: { variants: true, images: true },
+        include: { variants: true, images: true, customizationOptions: { orderBy: { sortOrder: "asc" } } },
       });
       const stockedVariants = created.variants.filter((variant) => variant.stockQuantity > 0);
       if (stockedVariants.length) {
@@ -142,7 +169,7 @@ export async function PATCH(request) {
   const id = clean(body?.id, 80);
   if (!id) return error("Product ID is required.");
 
-  const current = await prisma.product.findUnique({ where: { id }, include: { variants: true, images: true } });
+  const current = await prisma.product.findUnique({ where: { id }, include: { variants: true, images: true, customizationOptions: true } });
   if (!current) return error("Product not found.", 404);
 
   const name = clean(body.name, 160);
@@ -155,10 +182,11 @@ export async function PATCH(request) {
     return error("Complete the product name, description, category and status.");
   }
 
-  let variants, images;
+  let variants, images, customizationOptions;
   try {
     variants = normalizeVariants(body.variants || []);
     images = normalizeImages(body.images || []);
+    customizationOptions = normalizeCustomizationOptions(body.customizationOptions || []);
   } catch (cause) { return error(cause.message); }
 
   if (new Set(variants.map((v) => v.sku)).size !== variants.length ||
@@ -168,8 +196,8 @@ export async function PATCH(request) {
   const removeVariantIds = Array.isArray(body.removeVariantIds) ? body.removeVariantIds.filter((value) => typeof value === "string") : [];
   const removeImageIds = Array.isArray(body.removeImageIds) ? body.removeImageIds.filter((value) => typeof value === "string") : [];
   const resultingImages = images.length ? images : current.images.filter((image) => !removeImageIds.includes(image.id));
-  if (status === "ACTIVE" && (!variants.some((variant) => variant.isActive) || !resultingImages.length)) {
-    return error("A published product needs at least one priced variant and one product image.");
+  if (status === "ACTIVE" && ((body.supportsReadyMade !== false && !variants.some((variant) => variant.isActive)) || !resultingImages.length)) {
+    return error("A published ready-made product needs at least one active priced variant and every published product needs an image.");
   }
 
   try {
@@ -179,6 +207,13 @@ export async function PATCH(request) {
         data: {
           name, slug, description, category, productType, status,
           isFeatured: body.isFeatured === true,
+          supportsReadyMade: body.supportsReadyMade !== false,
+          supportsMadeToOrder: body.supportsMadeToOrder === true,
+          supportsMadeToMeasure: body.supportsMadeToMeasure === true,
+          supportsBespoke: body.supportsBespoke === true,
+          quoteRequiredForCustomRequest: body.quoteRequiredForCustomRequest !== false,
+          productionLeadTimeMinDays: Number.isInteger(Number(body.productionLeadTimeMinDays)) && Number(body.productionLeadTimeMinDays) >= 0 ? Number(body.productionLeadTimeMinDays) : null,
+          productionLeadTimeMaxDays: Number.isInteger(Number(body.productionLeadTimeMaxDays)) && Number(body.productionLeadTimeMaxDays) >= 0 ? Number(body.productionLeadTimeMaxDays) : null,
           archivedAt: status === "ARCHIVED" ? current.archivedAt || new Date() : null,
         },
       });
@@ -215,6 +250,18 @@ export async function PATCH(request) {
         }
       }
 
+      const incomingOptionIds = customizationOptions.map(option => option.id).filter(Boolean);
+      await tx.productCustomizationOption.deleteMany({ where: { productId: id, ...(incomingOptionIds.length ? { id: { notIn: incomingOptionIds } } : {}) } });
+      for (const option of customizationOptions) {
+        const { id: optionId, ...values } = option;
+        if (optionId) {
+          if (!current.customizationOptions.some(item => item.id === optionId)) throw new Error("CUSTOMIZATION_OPTION_NOT_FOUND");
+          await tx.productCustomizationOption.update({ where: { id: optionId }, data: values });
+        } else {
+          await tx.productCustomizationOption.create({ data: { ...values, productId: id } });
+        }
+      }
+
       for (const image of images) {
         await tx.productImage.upsert({
           where: { productId_cloudinaryPublicId: { productId: id, cloudinaryPublicId: image.cloudinaryPublicId } },
@@ -228,13 +275,14 @@ export async function PATCH(request) {
       });
       return tx.product.findUnique({
         where: { id },
-        include: { variants: { orderBy: [{ colour: "asc" }, { size: "asc" }] }, images: { orderBy: { sortOrder: "asc" } } },
+        include: { variants: { orderBy: [{ colour: "asc" }, { size: "asc" }] }, images: { orderBy: { sortOrder: "asc" } }, customizationOptions: { orderBy: { sortOrder: "asc" } } },
       });
     });
     return Response.json({ product }, { headers: { "Cache-Control": "no-store" } });
   } catch (cause) {
     if (cause?.code === "P2002") return error("That product slug, SKU or size/colour combination is already in use.", 409);
     if (cause?.message === "VARIANT_NOT_FOUND") return error("A selected variant does not belong to this product.", 400);
+    if (cause?.message === "CUSTOMIZATION_OPTION_NOT_FOUND") return error("A selected customisation option does not belong to this product.", 400);
     console.error("Product update failed:", cause);
     return error("The product could not be updated. Check the details and try again.", 500);
   }

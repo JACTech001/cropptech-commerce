@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowUpRight, Truck, ShoppingBag, UserRound, Headset } from "lucide-react";
+import { ArrowUpRight, Truck, ShoppingBag, UserRound, Headset, Scissors } from "lucide-react";
 import { getCurrentAppUser } from "../../lib/auth/user";
 import { prisma } from "../../lib/db";
 import AccountSignOutButton from "../../components/AccountSignOutButton";
 import CustomerPageHeader from "../../components/CustomerPageHeader";
 import CustomerThemeControl from "../../components/CustomerThemeControl";
+import CustomerCustomRequests from "../../components/CustomerCustomRequests";
 import { redirectAdminFromCustomerPages } from "../../lib/auth/customer-access";
 
 export const dynamic = "force-dynamic";
@@ -65,6 +66,21 @@ export default async function AccountPage() {
 
   const firstName = user.firstName?.trim() || user.fullName?.trim().split(/\s+/)[0] || "there";
 
+  const customRecords = await prisma.customFashionRequest.findMany({
+    where: { customerId: user.id },
+    orderBy: { createdAt: "desc" },
+    take: 50,
+    include: { product: { select: { name: true, slug: true, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { secureUrl: true } } } } },
+  });
+  const convertedOrders = await prisma.order.findMany({ where: { id: { in: customRecords.map(item => item.convertedOrderId).filter(Boolean) }, customerId: user.id }, select: { id: true, orderNumber: true } });
+  const orderNumbers = new Map(convertedOrders.map(order => [order.id, order.orderNumber]));
+  const customRequests = customRecords.map(item => ({
+    ...item,
+    quoteAmount: item.quoteAmount?.toString() || null,
+    createdAt: item.createdAt.toISOString(),
+    orderNumber: item.convertedOrderId ? orderNumbers.get(item.convertedOrderId) || null : null,
+  }));
+
   const orders = await prisma.order.findMany({
     where: { customerId: user.id },
     orderBy: { placedAt: "desc" },
@@ -121,6 +137,17 @@ export default async function AccountPage() {
             <div className="account-accordion-content account-support-content">
               <p>Need help with an order, payment, delivery or product? Open your support space to create a request and follow the conversation with our team.</p>
               <Link href="/support" className="account-support-entry"><span className="account-support-entry-icon"><Headset size={20}/></span><span><strong>Open customer care & support</strong><small>View your requests or send a new message to our team.</small></span><ArrowUpRight size={17}/></Link>
+            </div>
+          </details>
+
+          <details className="account-accordion" name="customer-account-sections">
+            <summary>
+              <span className="account-accordion-icon"><Scissors size={19} /></span>
+              <span className="account-accordion-copy"><strong>Tailor-on-Demand requests</strong><small>{customRequests.length} {customRequests.length === 1 ? "request" : "requests"} · Follow custom designs and review quotations.</small></span>
+              <span className="account-accordion-hint">YOUR CUSTOM DESIGNS</span>
+            </summary>
+            <div className="account-accordion-content">
+              <CustomerCustomRequests initialRequests={customRequests}/>
             </div>
           </details>
 
