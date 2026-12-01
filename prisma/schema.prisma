@@ -940,6 +940,7 @@ model CustomFashionRequest {
   customerId         String
   productId          String
   status             CustomRequestStatus @default(PENDING_REVIEW)
+  method             CustomOrderMethod @default(BESPOKE_REQUEST)
   selectedOptions    Json
   measurementData    Json?
   measurementUnit    String?
