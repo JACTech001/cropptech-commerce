@@ -30,7 +30,8 @@ export default async function ProductDetailPage({ params }) {
     );
   }
 
-  const colours = [...new Set(record.variants.map((variant) => variant.colour))];
+  const allColours = [...new Set(record.variants.map((variant) => variant.colour))];
+  const colours = allColours.filter((value) => value !== "Standard");
   const product = {
     id: record.id,
     name: record.name,
@@ -70,7 +71,7 @@ export default async function ProductDetailPage({ params }) {
         <section className="product-detail-copy">
           <p className="eyebrow">CROPPTECH FASHION / {product.audience.toUpperCase()} / {product.category.toUpperCase()}</p>
           <h1>{product.name}</h1>
-          <p className="product-detail-tone">{product.colours.join(" · ")} colour options</p>
+          {product.colours.length > 0 && <p className="product-detail-tone">{product.colours.join(" · ")} colour options</p>}
           <ProductPrice amount={product.price} className="product-detail-price" />
           <div className="product-detail-rule" />
 
@@ -82,7 +83,7 @@ export default async function ProductDetailPage({ params }) {
           <div className="product-detail-specs">
             <div><span>COLLECTION</span><strong>{product.audience} fashion</strong></div>
             <div><span>PRODUCT TYPE</span><strong>{product.category}</strong></div>
-            <div><span>AVAILABLE SIZES</span><strong>{product.availableSizes.join(" · ")}</strong></div>
+            <div><span>AVAILABLE SIZES</span><strong>{product.availableSizes.filter((value) => value !== "Standard").join(" · ") || "Not size-specific"}</strong></div>
           </div>
 
           <ProductAddButton compact product={product} />
