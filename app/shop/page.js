@@ -10,8 +10,7 @@ import { productSlug } from "../../data/products";
 import { CurrencySelector, ProductPrice } from "../../components/CurrencyProvider";
 import { ProductGridSkeleton } from "../../components/PageSkeleton";
 
-const audiences = ["All", "Men", "Women"];
-const categories = ["All categories", "Shirts", "Trousers", "Shorts", "Sets", "Dresses", "Skirts"];
+const audiences = ["All", "Men", "Women", "Unisex"];
 
 export default function ShopPage() {
   const [audience, setAudience] = useState("All");
@@ -20,6 +19,7 @@ export default function ShopPage() {
   const [sort, setSort] = useState("featured");
   const [products, setProducts] = useState([]);
   const [catalogueLoading, setCatalogueLoading] = useState(true);
+  const categories = useMemo(() => ["All categories", ...new Set(products.map((product) => product.category).filter(Boolean).sort())], [products]);
 
   useEffect(() => {
     let active = true;
@@ -34,9 +34,9 @@ export default function ShopPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const collection = (params.get("collection") || "all").toLowerCase();
-    if (["men", "women"].includes(collection)) startTransition(() => setAudience(collection.charAt(0).toUpperCase() + collection.slice(1)));
+    if (["men", "women", "unisex"].includes(collection)) startTransition(() => setAudience(collection.charAt(0).toUpperCase() + collection.slice(1)));
     const selectedCategory = params.get("category");
-    if (selectedCategory && categories.includes(selectedCategory)) startTransition(() => setCategory(selectedCategory));
+    if (selectedCategory) startTransition(() => setCategory(selectedCategory));
     const initialSearch = params.get("search");
     if (initialSearch) startTransition(() => setSearch(initialSearch));
   }, []);
@@ -77,15 +77,15 @@ export default function ShopPage() {
       <section className="shop-hero">
         <div>
           <p className="eyebrow">CROPPTECH COMMERCE STORE / COLLECTIONS</p>
-          <h1>{audience === "All" ? <>The linen<br /><em>collection.</em></> : <>The {audience.toLowerCase()}&apos;s<br /><em>linen edit.</em></>}</h1>
-          <p>{audience === "Men" ? "Explore breathable linen pieces for men, with relaxed shapes and natural textures." : audience === "Women" ? "Explore considered linen wear for women, from easy silhouettes to matching sets." : "A considered collection of linen wear for men and women. Discover breathable pieces, relaxed shapes and natural textures."}</p>
+          <h1>{audience === "All" ? <>Discover<br /><em>your style.</em></> : <>{audience === "Unisex" ? "Unisex" : "The " + audience.toLowerCase() + "'s"}<br /><em>fashion edit.</em></>}</h1>
+          <p>Explore clothing and accessories across our collections. Some designs are also available through Tailor-on-Demand, giving you a chance to personalise selected details or request made-to-measure options.</p>
         </div>
-        <span className="shop-hero-index">LINEN WEAR / MEN & WOMEN</span>
+        <span className="shop-hero-index">CLOTHING / ACCESSORIES / PERSONALISATION</span>
       </section>
       <section className="shop-catalogue">
         <div className="catalogue-heading">
-          <div><p className="eyebrow">THE COLLECTION</p><h2>{audience === "All" ? "Shop linen wear" : "Shop " + audience.toLowerCase() + " linen"} <span>({visibleProducts.length})</span></h2></div>
-          <label className="shop-search"><Search size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search styles or colours" aria-label="Search styles or colours" /></label>
+          <div><p className="eyebrow">THE CROPPTECH CATALOGUE</p><h2>{audience === "All" ? "Shop fashion" : "Shop " + audience.toLowerCase()} <span>({visibleProducts.length})</span></h2></div>
+          <label className="shop-search"><Search size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search products, styles or colours" aria-label="Search products, styles or colours" /></label>
         </div>
         <div className="shop-controls">
           <div className="audience-tabs" aria-label="Filter by collection">
@@ -93,7 +93,7 @@ export default function ShopPage() {
           </div>
           <div className="catalogue-selects">
             <label><SlidersHorizontal size={15} /><select value={category} onChange={(event) => setCategory(event.target.value)} aria-label="Filter by category">{categories.map((item) => <option key={item}>{item}</option>)}</select></label>
-            <label className="sort-label"><span>SORT</span><select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort products"><option value="featured">Featured</option><option value="name">Name A–Z</option><option value="audience">Men / Women</option></select></label>
+            <label className="sort-label"><span>SORT</span><select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort products"><option value="featured">Featured</option><option value="name">Name A–Z</option><option value="audience">Audience</option></select></label>
           </div>
         </div>
         <div className="shop-product-grid">
@@ -102,6 +102,7 @@ export default function ShopPage() {
               <div className="shop-product-image">
                 <Image src={product.image} alt={product.name} fill sizes="(max-width: 640px) 50vw, (max-width: 900px) 33vw, 25vw" style={{ objectFit: "cover" }} />
                 <span className="shop-product-tag">{product.tag}</span>
+                {(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) && <span className="shop-customisable-tag">CUSTOMISATION AVAILABLE</span>}
                 <span className="shop-product-view">{product.audience.toUpperCase()} / {product.category.toUpperCase()} <ArrowUpRight size={14} /></span>
               </div>
               <div className="shop-product-info">
@@ -110,15 +111,16 @@ export default function ShopPage() {
                 <span className="shop-product-tone">{product.tone} colour direction</span>
                 <div className="shop-product-price-row"><span className="shop-product-price-label">PRICE</span><ProductPrice amount={product.price} className="product-price-note" /></div>
               </div>
-              <ProductAddButton product={{ ...product, slug: product.slug || productSlug(product.name) }} />
+              {product.supportsReadyMade !== false && product.variants?.length > 0 && <ProductAddButton product={{ ...product, slug: product.slug || productSlug(product.name) }} />}
+              {(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) && <Link className="shop-tailor-link" href={`/shop/${product.slug || productSlug(product.name)}`}>EXPLORE PERSONALISATION <ArrowUpRight size={14}/></Link>}
 
             </article>
           ))}
           {!catalogueLoading && visibleProducts.length === 0 && <div className="shop-empty"><h3>No styles found.</h3><p>Try another search or clear your filters.</p><button onClick={() => { setAudience("All"); setCategory("All categories"); setSearch(""); }}>CLEAR FILTERS</button></div>}
         </div>
-        <p className="catalogue-disclaimer">Choose a size for each piece. Every piece in this collection is selected as linen wear. Product details and availability are being completed.</p>
+        <p className="catalogue-disclaimer">Product options vary by design. Ready-to-wear availability is shown where offered; selected designs also support Tailor-on-Demand personalisation or made-to-measure requests.</p>
       </section>
-      <section className="shop-bottom-cta"><p className="eyebrow">A MORE CONSIDERED WARDROBE</p><h2>Good style starts<br /><em>with the essentials.</em></h2><Link href="/" className="text-link">BACK TO HOME <ArrowUpRight size={16} /></Link></section>
+      <section className="shop-bottom-cta"><p className="eyebrow">TAILOR-ON-DEMAND / MAKE IT YOURS</p><h2>Found a design?<br /><em>Make it your own.</em></h2><p>Open an eligible product to see its personalisation options. You can request specific changes and provide measurements where the design requires them.</p><Link href="/#tailor-on-demand" className="text-link">HOW IT WORKS <ArrowUpRight size={16} /></Link></section>
       <footer className="shop-footer"><span>© {new Date().getFullYear()} CROPPTECH COMMERCE STORE</span><Link href="/contact">CONTACT</Link></footer>
     </main>
   );

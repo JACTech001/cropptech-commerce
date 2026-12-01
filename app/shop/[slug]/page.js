@@ -90,9 +90,9 @@ export default async function ProductDetailPage({ params }) {
           </div>
 
           {product.supportsReadyMade && product.variants.length > 0 && <ProductAddButton compact product={product} />}
-          {(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) && <Link href={"/shop/" + product.slug + "/tailor"} className="product-tailor-link">TAILOR THIS DESIGN <ArrowUpRight size={16}/></Link>}
+          {(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) && <div className="product-tailor-panel"><p className="eyebrow">TAILOR-ON-DEMAND / MAKE IT YOURS</p><p>Like this design? Keep the style you have selected and personalise the available details. Options vary by product; measurements are requested only for made-to-measure designs.</p><Link href={"/shop/" + product.slug + "/tailor"} className="product-tailor-link">TAILOR THIS DESIGN <ArrowUpRight size={16}/></Link><small>If your request needs a quotation, our team will review it and send the price for your approval before you proceed.</small></div>}
 
-          <p className="product-detail-note"><Check size={15} /> Choose the available product options to add this item to your shopping bag.</p>
+          <p className="product-detail-note"><Check size={15} /> Choose the ready-to-wear option where available, or explore personalisation for this design.</p>
           <div className="product-detail-availability"><Info size={15} /><span>Availability and pricing are checked again against the store database when you place your order.</span></div>
           <Link href="/shop" className="product-back-link"><ArrowLeft size={14} /> CONTINUE SHOPPING</Link>
         </section>
