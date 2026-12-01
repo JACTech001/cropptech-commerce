@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowUpRight, Truck, ShoppingBag, UserRound, Headset } from "lucide-react";
+import { ArrowUpRight, Truck, ShoppingBag, UserRound, Headset, Scissors } from "lucide-react";
 import { getCurrentAppUser } from "../../lib/auth/user";
 import { prisma } from "../../lib/db";
 import AccountSignOutButton from "../../components/AccountSignOutButton";
 import CustomerPageHeader from "../../components/CustomerPageHeader";
 import CustomerThemeControl from "../../components/CustomerThemeControl";
+import CustomerCustomRequests from "../../components/CustomerCustomRequests";
 import { redirectAdminFromCustomerPages } from "../../lib/auth/customer-access";
 
 export const dynamic = "force-dynamic";
@@ -64,6 +65,18 @@ export default async function AccountPage() {
   }
 
   const firstName = user.firstName?.trim() || user.fullName?.trim().split(/\s+/)[0] || "there";
+
+  const customRecords = await prisma.customFashionRequest.findMany({
+    where: { customerId: user.id },
+    orderBy: { createdAt: "desc" },
+    take: 50,
+    include: { product: { select: { name: true, slug: true, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { secureUrl: true } } } } },
+  });
+  const customRequests = customRecords.map(item => ({
+    ...item,
+    quoteAmount: item.quoteAmount?.toString() || null,
+    createdAt: item.createdAt.toISOString(),
+  }));
 
   const orders = await prisma.order.findMany({
     where: { customerId: user.id },
