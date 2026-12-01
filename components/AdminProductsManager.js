@@ -16,6 +16,13 @@ const blankProduct = () => ({
   productType: "OTHER",
   status: "DRAFT",
   isFeatured: false,
+  supportsReadyMade: true,
+  supportsMadeToOrder: false,
+  supportsMadeToMeasure: false,
+  supportsBespoke: false,
+  quoteRequiredForCustomRequest: true,
+  productionLeadTimeMinDays: "",
+  productionLeadTimeMaxDays: "",
   variants: [],
   images: [],
 });
@@ -91,6 +98,13 @@ export default function AdminProductsManager() {
       productType: product.productType || "OTHER",
       status: product.status,
       isFeatured: product.isFeatured,
+      supportsReadyMade: product.supportsReadyMade !== false,
+      supportsMadeToOrder: product.supportsMadeToOrder === true,
+      supportsMadeToMeasure: product.supportsMadeToMeasure === true,
+      supportsBespoke: product.supportsBespoke === true,
+      quoteRequiredForCustomRequest: product.quoteRequiredForCustomRequest !== false,
+      productionLeadTimeMinDays: product.productionLeadTimeMinDays ?? "",
+      productionLeadTimeMaxDays: product.productionLeadTimeMaxDays ?? "",
       variants: product.variants.map((variant) => ({ ...variant, price: String(variant.price), stockQuantity: String(variant.stockQuantity) })),
       images: product.images.map((image) => ({ ...image })),
     });
@@ -199,6 +213,13 @@ export default function AdminProductsManager() {
     const payload = {
       id: product.id, name: product.name, slug: product.slug, description: product.description,
       category: product.category, productType: product.productType || "OTHER", status: "ARCHIVED", isFeatured: false,
+      supportsReadyMade: product.supportsReadyMade !== false,
+      supportsMadeToOrder: product.supportsMadeToOrder === true,
+      supportsMadeToMeasure: product.supportsMadeToMeasure === true,
+      supportsBespoke: product.supportsBespoke === true,
+      quoteRequiredForCustomRequest: product.quoteRequiredForCustomRequest !== false,
+      productionLeadTimeMinDays: product.productionLeadTimeMinDays,
+      productionLeadTimeMaxDays: product.productionLeadTimeMaxDays,
       variants: product.variants.map((variant) => ({ ...variant, price: String(variant.price), stockQuantity: variant.stockQuantity })),
       images: product.images,
     };
@@ -256,10 +277,24 @@ export default function AdminProductsManager() {
               <label>Product name<input required maxLength={160} value={draft.name} onChange={(event) => update("name", event.target.value)} placeholder="e.g. Relaxed linen shirt"/></label>
               <label>URL slug<input value={draft.slug} onChange={(event) => update("slug", event.target.value)} placeholder="Generated from product name if blank"/></label>
               <label>Collection<select value={draft.category} onChange={(event) => update("category", event.target.value)}><option value="MEN">Men</option><option value="WOMEN">Women</option><option value="UNISEX">Unisex</option></select></label>
-              <label>Garment type<select value={draft.productType} onChange={(event) => update("productType", event.target.value)}><option value="SHIRTS">Shirts</option><option value="TROUSERS">Trousers</option><option value="SHORTS">Shorts</option><option value="SETS">Co-ord sets</option><option value="DRESSES">Dresses</option><option value="SKIRTS">Skirts</option><option value="OTHER">Other</option></select></label>
+              <label>Product type<select value={draft.productType} onChange={(event) => update("productType", event.target.value)}><option value="SHIRTS">Shirts</option><option value="TROUSERS">Trousers</option><option value="SHORTS">Shorts</option><option value="SETS">Co-ord sets</option><option value="DRESSES">Dresses</option><option value="SKIRTS">Skirts</option><option value="JACKETS">Jackets</option><option value="BAGS">Bags</option><option value="SCARVES">Scarves</option><option value="HATS">Hats</option><option value="BELTS">Belts</option><option value="JEWELLERY">Jewellery</option><option value="ACCESSORIES">Other accessories</option><option value="OTHER">Other fashion</option></select></label>
               <label>Publication status<select value={draft.status} onChange={(event) => update("status", event.target.value)}><option value="DRAFT">Draft — not for sale</option><option value="ACTIVE">Active — publish</option><option value="ARCHIVED">Archived</option></select></label>
               <label className="admin-product-description">Description<textarea required rows={4} maxLength={5000} value={draft.description} onChange={(event) => update("description", event.target.value)} placeholder="Describe the actual garment, fabric, fit and details."/></label>
               <label className="admin-feature-toggle"><input type="checkbox" checked={draft.isFeatured} onChange={(event) => update("isFeatured", event.target.checked)}/> Feature this product on the storefront</label>
+            </div>
+
+            <div className="admin-editor-section">
+              <div className="admin-editor-section-head"><div><p className="eyebrow">ORDERING & FULFILMENT</p><h3>How customers can order this product</h3></div></div>
+              <div className="admin-product-fields">
+                <label className="admin-feature-toggle"><input type="checkbox" checked={draft.supportsReadyMade} onChange={(event) => update("supportsReadyMade", event.target.checked)}/> Ready-made / stocked</label>
+                <label className="admin-feature-toggle"><input type="checkbox" checked={draft.supportsMadeToOrder} onChange={(event) => update("supportsMadeToOrder", event.target.checked)}/> Made-to-order</label>
+                <label className="admin-feature-toggle"><input type="checkbox" checked={draft.supportsMadeToMeasure} onChange={(event) => update("supportsMadeToMeasure", event.target.checked)}/> Made-to-measure (measurements)</label>
+                <label className="admin-feature-toggle"><input type="checkbox" checked={draft.supportsBespoke} onChange={(event) => update("supportsBespoke", event.target.checked)}/> Bespoke / custom request</label>
+                <label className="admin-feature-toggle"><input type="checkbox" checked={draft.quoteRequiredForCustomRequest} onChange={(event) => update("quoteRequiredForCustomRequest", event.target.checked)}/> Require a quote for custom requests</label>
+                <label>Minimum production lead time (days)<input type="number" min="0" step="1" value={draft.productionLeadTimeMinDays} onChange={(event) => update("productionLeadTimeMinDays", event.target.value)}/></label>
+                <label>Maximum production lead time (days)<input type="number" min="0" step="1" value={draft.productionLeadTimeMaxDays} onChange={(event) => update("productionLeadTimeMaxDays", event.target.value)}/></label>
+              </div>
+              <p className="admin-muted">Measurements are only requested for products configured for made-to-measure. Accessories can use product-specific options without body measurements.</p>
             </div>
 
             <div className="admin-editor-section">
