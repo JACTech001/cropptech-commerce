@@ -20,6 +20,56 @@ function validMeasurements(value) {
   return result;
 }
 
+export async function GET() {
+  const access = await requireAppRole(["CUSTOMER"]);
+  if (access.status !== 200) return reply({ error: "Sign in to view your custom design requests." }, access.status);
+  try {
+    const requests = await prisma.customFashionRequest.findMany({
+      where: { customerId: access.user.id },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+      include: { product: { select: { name: true, slug: true, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { secureUrl: true } } } } },
+    });
+    return reply({ requests: requests.map(item => ({ ...item, quoteAmount: item.quoteAmount?.toString() || null })) });
+  } catch (error) {
+    console.error("Customer custom requests could not be loaded:", error);
+    return reply({ error: "Your custom requests are temporarily unavailable." }, 500);
+  }
+}
+
+export async function PATCH(request) {
+  const access = await requireAppRole(["CUSTOMER"]);
+  if (access.status !== 200) return reply({ error: "Sign in to respond to a quotation." }, access.status);
+  const body = await request.json().catch(() => null);
+  const id = typeof body?.id === "string" ? body.id.trim() : "";
+  const action = body?.action;
+  if (!id || !["ACCEPT_QUOTE", "DECLINE_QUOTE"].includes(action)) return reply({ error: "Choose a valid quotation response." }, 400);
+  try {
+    const existing = await prisma.customFashionRequest.findFirst({ where: { id, customerId: access.user.id }, include: { product: { select: { name: true } } } });
+    if (!existing || existing.status !== "QUOTED" || !existing.quoteAmount) return reply({ error: "This quotation is no longer available to respond to." }, 409);
+    const status = action === "ACCEPT_QUOTE" ? "ACCEPTED" : "DECLINED";
+    const updated = await prisma.customFashionRequest.update({ where: { id }, data: { status, respondedAt: new Date() }, select: { id: true, requestNumber: true, status: true } });
+    const admins = await prisma.user.findMany({ where: { role: { in: ["ADMIN", "SUPER_ADMIN"] }, isActive: true }, select: { id: true } });
+    if (admins.length) {
+      await prisma.adminNotification.createMany({
+        data: admins.map(admin => ({
+          userId: admin.id,
+          eventKey: "CUSTOM_FASHION_RESPONSE:" + updated.id,
+          category: "orders",
+          title: action === "ACCEPT_QUOTE" ? "Customer accepted a custom quotation" : "Customer declined a custom quotation",
+          message: updated.requestNumber + " · " + existing.product.name,
+          href: "/admin/custom-requests",
+        })),
+        skipDuplicates: true,
+      });
+    }
+    return reply({ request: updated });
+  } catch (error) {
+    console.error("Customer quotation response failed:", error);
+    return reply({ error: "Your response could not be saved. Please try again." }, 500);
+  }
+}
+
 export async function POST(request) {
   const access = await requireAppRole(["CUSTOMER"]);
   if (access.status !== 200) return reply({ error: access.status === 401 ? "Sign in to submit a custom design request." : "Your account cannot submit this request." }, access.status);
