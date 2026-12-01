@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Search, Ticket } from "lucide-react";\nimport PageSkeleton from "./PageSkeleton";
+import { ArrowUpRight, Search, Ticket } from "lucide-react";
+import PageSkeleton from "./PageSkeleton";
 
 const filters = [["ALL","All requests"],["OPEN","Open"],["IN_PROGRESS","In progress"],["WAITING_FOR_CUSTOMER","Waiting for customer"],["RESOLVED","Resolved"],["CLOSED","Closed"]];
 export default function AdminSupportInbox() {
