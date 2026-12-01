@@ -174,25 +174,9 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
 
       <HeroCarousel homepageMedia={homepageMedia} />
 
-      <section className="tailor-intro-section section-pad" id="tailor-on-demand">
-        <div className="tailor-intro-copy">
-          <p className="eyebrow">TAILOR-ON-DEMAND / MAKE IT YOURS</p>
-          <h2>Love the design.<br /><em>Choose the details.</em></h2>
-          <p>Some CroppTech designs can be personalised after you discover them. Choose a selected piece, explore its available fabric, colour, fit or finish options, and tell us what you have in mind.</p>
-          <p>For made-to-measure pieces, you can also provide measurements when requested. If your idea needs a quotation, our team will review it and share the details before you decide to proceed.</p>
-          <Link href="/shop" className="text-link">EXPLORE DESIGNS <ArrowUpRight size={16}/></Link>
-        </div>
-        <ol className="tailor-intro-steps">
-          <li><strong>01 / DISCOVER</strong><span>Browse the catalogue and open a design you like.</span></li>
-          <li><strong>02 / PERSONALISE</strong><span>Select the options available for that design. Measurements are only requested where needed.</span></li>
-          <li><strong>03 / REVIEW</strong><span>Review your selections and any quotation before confirming.</span></li>
-          <li><strong>04 / PRODUCTION</strong><span>Once confirmed and payment is completed, your order moves into production.</span></li>
-        </ol>
-      </section>
-
       <section className="intro-strip" id="story">
         <p>BUSINESS MOVES WITH COMMERCE.</p>
-        <span>Discover fashion across clothing and accessories, with selected designs you can personalise to suit your style and fit.</span>
+        <span>Fashion that feels like you. Selected designs, made yours.</span>
       </section>
 
       <nav className="mobile-home-shortcuts" aria-label="Shop shortcuts">
@@ -235,10 +219,10 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
       <section className="linen-section" id="linen">
         <div className="linen-photo" style={homepageMedia.linen_feature?.url ? { backgroundImage: `url("${homepageMedia.linen_feature.url}")` } : undefined} />
         <div className="linen-copy">
-          <p className="eyebrow">A COLLECTION TO EXPLORE</p>
+          <p className="eyebrow">LINEN, YOUR WAY</p>
           <h2>Made for<br /><em>the everyday.</em></h2>
           <p>
-            Explore the pieces, fabrics and details that make this collection distinct. Linen is one part of a wider CroppTech fashion offering.
+            Discover linen favourites, with selected styles available to personalise in your preferred fit and finish.
           </p>
           <Link href="/shop?collection=linen" className="text-link">EXPLORE THE COLLECTION <ArrowUpRight size={16} /></Link>
           <span className="linen-caption">TEXTURE · MOVEMENT · SIMPLICITY</span>
@@ -248,7 +232,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
       {(!featuredSelectionConfigured || homepageProducts.length > 0 || productsLoading || productsError) && <section className="home-featured-section section-pad" id="featured">
         <div className="section-heading">
           <div><p className="eyebrow">SHOP THE EDIT</p><h2>Pieces to<br /><em>make yours.</em></h2></div>
-          <p className="section-aside">Explore ready-to-wear pieces and discover which designs offer additional personalisation.</p>
+          <p className="section-aside">Shop the look. Personalise selected designs.</p>
         </div>
         <div className="home-featured-grid">
           {productsLoading ? <p className="home-products-state">Loading products from the store…</p> : productsError ? <p className="home-products-state" role="status">{productsError}</p> : homepageProducts.length === 0 ? <p className="home-products-state">Our products will appear here as soon as they are published in the store.</p> : homepageProducts.map((product) => {
@@ -258,11 +242,11 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
               <div className="home-featured-meta">
                 <p className="home-product-category">{product.audience} / {product.category}</p>
                 <h3><Link href={"/shop/" + slug}>{product.name}</Link></h3>
-                <span className="home-product-tone">{product.tone} colour direction</span>
+                <span className="home-product-tone">{product.tone} · {product.supportsMadeToMeasure ? "Made-to-measure available" : product.supportsMadeToOrder ? "Made to order available" : product.supportsBespoke ? "Bespoke requests welcome" : "Ready to wear"}</span>
                 <div className="home-product-price-row"><span>PRICE</span><ProductPrice amount={product.price} className="home-price" /></div>
               </div>
               {product.supportsReadyMade && product.variants?.length > 0 && <ProductAddButton product={{ ...product, slug }} />}
-              {(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) && <Link className="home-card-tailor-link" href={"/shop/" + slug}>PERSONALISE THIS DESIGN <ArrowUpRight size={14}/></Link>}
+              {(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) && <Link className="home-card-tailor-link" href={"/shop/" + slug}>MAKE THIS DESIGN YOURS <ArrowUpRight size={14}/></Link>}
             </article>;
           })}
         </div>
