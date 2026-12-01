@@ -76,6 +76,7 @@ export async function GET() {
     include: {
       variants: { orderBy: [{ colour: "asc" }, { size: "asc" }] },
       images: { orderBy: { sortOrder: "asc" } },
+      customizationOptions: { orderBy: { sortOrder: "asc" } },
       _count: { select: { orderItems: true } },
     },
   });
