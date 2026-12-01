@@ -78,7 +78,7 @@ export async function POST(request) {
   if (!body || typeof body !== "object" || Array.isArray(body)) return reply({ error: "Invalid custom design request." }, 400);
 
   const productId = clean(body.productId, 80);
-  const method = body.method === "MADE_TO_MEASURE" ? "MADE_TO_MEASURE" : "BESPOKE_REQUEST";
+  const method = ["MADE_TO_ORDER", "MADE_TO_MEASURE", "BESPOKE_REQUEST"].includes(body.method) ? body.method : "BESPOKE_REQUEST";
   const note = clean(body.customerNote, 3000);
   const unit = body.measurementUnit === "IN" ? "IN" : "CM";
   const measurements = validMeasurements(body.measurements);
@@ -99,11 +99,12 @@ export async function POST(request) {
   try {
     const product = await prisma.product.findFirst({
       where: { id: productId, status: "ACTIVE" },
-      select: { id: true, name: true, slug: true, supportsMadeToMeasure: true, supportsBespoke: true, customizationOptions: { where: { isActive: true }, select: { key: true, label: true, type: true, configuration: true, isRequired: true } } },
+      select: { id: true, name: true, slug: true, supportsMadeToMeasure: true, supportsMadeToOrder: true, supportsBespoke: true, customizationOptions: { where: { isActive: true }, select: { key: true, label: true, type: true, configuration: true, isRequired: true } } },
     });
     if (!product) return reply({ error: "This design is no longer available." }, 404);
     if (method === "MADE_TO_MEASURE" && !product.supportsMadeToMeasure) return reply({ error: "Made-to-measure is not available for this design." }, 400);
-    if (method === "BESPOKE_REQUEST" && !product.supportsBespoke) return reply({ error: "Custom requests are not available for this design." }, 400);
+    if (method === "MADE_TO_ORDER" && !product.supportsMadeToOrder) return reply({ error: "Made-to-order is not available for this design." }, 400);
+    if (method === "BESPOKE_REQUEST" && !product.supportsBespoke) return reply({ error: "Bespoke requests are not available for this design." }, 400);
     if (measurements && method !== "MADE_TO_MEASURE") return reply({ error: "Measurements can only be submitted for a made-to-measure request." }, 400);
     const configured = new Map(product.customizationOptions.map(option => [option.key, option]));
     for (const option of product.customizationOptions) {
