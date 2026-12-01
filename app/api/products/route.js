@@ -20,7 +20,7 @@ export async function GET() {
     ? featuredSetting.value.productIds.filter((id) => typeof id === "string")
     : [];
   const selectedOrder = new Map(selectedIds.map((id, index) => [id, index]));
-  const sellableRecords = records.filter((product) => product.variants.length > 0 && product.images.length > 0);
+  const sellableRecords = records.filter((product) => product.images.length > 0 && (product.variants.length > 0 || product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke));
 
   const products = sellableRecords.map((product) => {
     const prices = product.variants.map((variant) => Number(variant.price));
@@ -47,7 +47,7 @@ export async function GET() {
       quoteRequiredForCustomRequest: product.quoteRequiredForCustomRequest,
       productionLeadTimeMinDays: product.productionLeadTimeMinDays,
       productionLeadTimeMaxDays: product.productionLeadTimeMaxDays,
-      price: Math.min(...prices),
+      price: prices.length ? Math.min(...prices) : null,
       availableSizes: [...new Set(product.variants.map((variant) => variant.size))],
       colours,
       variants: product.variants.map((variant) => ({
