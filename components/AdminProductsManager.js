@@ -151,7 +151,7 @@ export default function AdminProductsManager() {
         uploaded.push({
           cloudinaryPublicId: asset.public_id,
           secureUrl: asset.secure_url,
-          altText: draft.name || "CroppTech linen product",
+          altText: draft.name || "CroppTech fashion product",
           width: asset.width,
           height: asset.height,
           format: asset.format,
@@ -254,7 +254,7 @@ export default function AdminProductsManager() {
           <select value={filter} onChange={(event) => setFilter(event.target.value)} aria-label="Filter products">
             <option value="ALL">All products</option><option value="DRAFT">Draft</option><option value="ACTIVE">Active</option><option value="OUT_OF_STOCK">Out of stock</option><option value="ARCHIVED">Archived</option>
           </select>
-          <CsvExportButton filename="cropptech-products-inventory" label="EXPORT CSV" columns={[{ key: "product", label: "Product" }, { key: "slug", label: "Slug" }, { key: "category", label: "Category" }, { key: "type", label: "Garment type" }, { key: "status", label: "Status" }, { key: "featured", label: "Featured" }, { key: "sku", label: "SKU" }, { key: "size", label: "Size" }, { key: "colour", label: "Colour" }, { key: "priceNgn", label: "Price (NGN)" }, { key: "stock", label: "Stock quantity" }, { key: "sellable", label: "Sellable" }, { key: "images", label: "Image count" }]} rows={exportRows} disabled={loading || !exportRows.length}/>
+          <CsvExportButton filename="cropptech-products-inventory" label="EXPORT CSV" columns={[{ key: "product", label: "Product" }, { key: "slug", label: "Slug" }, { key: "category", label: "Category" }, { key: "type", label: "Product type" }, { key: "status", label: "Status" }, { key: "featured", label: "Featured" }, { key: "sku", label: "SKU" }, { key: "size", label: "Size" }, { key: "colour", label: "Colour" }, { key: "priceNgn", label: "Price (NGN)" }, { key: "stock", label: "Stock quantity" }, { key: "sellable", label: "Sellable" }, { key: "images", label: "Image count" }]} rows={exportRows} disabled={loading || !exportRows.length}/>
           <Link href="/admin/products/bulk-import" className="admin-outline-button admin-bulk-import-link"><ImagePlus size={15}/> BULK IMPORT</Link>
         </div>
         <section className="admin-catalogue-list">
@@ -274,12 +274,12 @@ export default function AdminProductsManager() {
         {activeView === "editor" && <form className="admin-product-editor" onSubmit={saveProduct}>
             <div className="admin-section-heading"><div><p className="eyebrow">{draft.id ? "EDIT PRODUCT" : "NEW PRODUCT"}</p><h2>{draft.name || "Product details"}</h2></div><span className={"admin-status-pill " + draft.status.toLowerCase()}>{draft.status}</span></div>
             <div className="admin-product-fields">
-              <label>Product name<input required maxLength={160} value={draft.name} onChange={(event) => update("name", event.target.value)} placeholder="e.g. Relaxed linen shirt"/></label>
+              <label>Product name<input required maxLength={160} value={draft.name} onChange={(event) => update("name", event.target.value)} placeholder="e.g. Relaxed linen shirt or woven tote bag"/></label>
               <label>URL slug<input value={draft.slug} onChange={(event) => update("slug", event.target.value)} placeholder="Generated from product name if blank"/></label>
               <label>Collection<select value={draft.category} onChange={(event) => update("category", event.target.value)}><option value="MEN">Men</option><option value="WOMEN">Women</option><option value="UNISEX">Unisex</option></select></label>
               <label>Product type<select value={draft.productType} onChange={(event) => update("productType", event.target.value)}><option value="SHIRTS">Shirts</option><option value="TROUSERS">Trousers</option><option value="SHORTS">Shorts</option><option value="SETS">Co-ord sets</option><option value="DRESSES">Dresses</option><option value="SKIRTS">Skirts</option><option value="JACKETS">Jackets</option><option value="BAGS">Bags</option><option value="SCARVES">Scarves</option><option value="HATS">Hats</option><option value="BELTS">Belts</option><option value="JEWELLERY">Jewellery</option><option value="ACCESSORIES">Other accessories</option><option value="OTHER">Other fashion</option></select></label>
               <label>Publication status<select value={draft.status} onChange={(event) => update("status", event.target.value)}><option value="DRAFT">Draft — not for sale</option><option value="ACTIVE">Active — publish</option><option value="ARCHIVED">Archived</option></select></label>
-              <label className="admin-product-description">Description<textarea required rows={4} maxLength={5000} value={draft.description} onChange={(event) => update("description", event.target.value)} placeholder="Describe the actual garment, fabric, fit and details."/></label>
+              <label className="admin-product-description">Description<textarea required rows={4} maxLength={5000} value={draft.description} onChange={(event) => update("description", event.target.value)} placeholder="Describe the product, materials, finish, fit or other relevant details."/></label>
               <label className="admin-feature-toggle"><input type="checkbox" checked={draft.isFeatured} onChange={(event) => update("isFeatured", event.target.checked)}/> Feature this product on the storefront</label>
             </div>
 
@@ -299,12 +299,12 @@ export default function AdminProductsManager() {
 
             <div className="admin-editor-section">
               <div className="admin-editor-section-head"><div><p className="eyebrow">PRODUCT OPTIONS</p><h3>Sizes, colours, prices & stock</h3></div><button type="button" className="admin-outline-button" onClick={addVariant}><Plus size={14}/> ADD VARIANT</button></div>
-              {draft.variants.length === 0 && <p className="admin-muted">No variants yet. Add each size and colour combination with its own SKU, price and stock quantity.</p>}
+              {draft.variants.length === 0 && <p className="admin-muted">No variants yet. Add each sellable option with its own SKU, price and stock. Use “Standard” for products without size or colour choices.</p>}
               {draft.variants.map((variant, index) => (
                 <div className="admin-variant-row" key={variant.id || "new-" + index}>
                   <label>SKU<input required value={variant.sku} onChange={(event) => updateVariant(index, "sku", event.target.value)} placeholder="CT-M-SAND-M"/></label>
-                  <label>Size<input required value={variant.size} onChange={(event) => updateVariant(index, "size", event.target.value)} placeholder="M"/></label>
-                  <label>Colour<input required value={variant.colour} onChange={(event) => updateVariant(index, "colour", event.target.value)} placeholder="Natural"/></label>
+                  <label>Size<input value={variant.size} onChange={(event) => updateVariant(index, "size", event.target.value)} placeholder="M / One size"/></label>
+                  <label>Colour<input value={variant.colour} onChange={(event) => updateVariant(index, "colour", event.target.value)} placeholder="Natural / Standard"/></label>
                   <label>Price (₦)<input required type="number" min="1" step="0.01" value={variant.price} onChange={(event) => updateVariant(index, "price", event.target.value)} placeholder="40000"/></label>
                   <label>Stock<input required type="number" min="0" step="1" value={variant.stockQuantity} onChange={(event) => updateVariant(index, "stockQuantity", event.target.value)}/></label>
                   <label className="admin-variant-active">Sellable<input type="checkbox" checked={variant.isActive !== false} onChange={(event) => updateVariant(index, "isActive", event.target.checked)}/></label>
@@ -316,7 +316,7 @@ export default function AdminProductsManager() {
 
             <div className="admin-editor-section">
               <div className="admin-editor-section-head"><div><p className="eyebrow">CLOUDINARY</p><h3>Product image gallery</h3></div><div className="admin-editor-image-actions"><CloudinaryMediaLibraryPicker onSelect={addCloudinaryImages} onError={setError} disabled={uploading || saving} remaining={30 - draft.images.length}/><label className="admin-outline-button admin-upload-label"><ImagePlus size={14}/> {uploading ? "UPLOADING…" : "UPLOAD FROM COMPUTER"}<input type="file" accept="image/*" multiple disabled={uploading || saving || draft.images.length >= 30} onChange={uploadImages}/></label></div></div>
-              <p className="admin-muted">Choose existing images directly from your Cloudinary Media Library or upload new images from your computer (up to 10 MB each). Add different angles of the same garment. The first image is used as the primary image. You can add up to 30 images per product.</p>
+              <p className="admin-muted">Choose existing images directly from your Cloudinary Media Library or upload new images from your computer (up to 10 MB each). Add different angles of the product. The first image is used as the primary image. You can add up to 30 images per product.</p>
               <div className="admin-product-image-grid">
                 {draft.images.map((image, index) => <div className="admin-product-image-tile" key={image.cloudinaryPublicId}>
                   <Image src={image.secureUrl} alt={image.altText || "Product gallery image"} fill sizes="120px"/>
