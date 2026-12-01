@@ -1,17 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Monitor, Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 
 const KEY = "cropptech-customer-theme";
 
 export default function CustomerThemeControl() {
-  const [theme, setTheme] = useState("system");
+  const [theme, setTheme] = useState("light");
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem(KEY);
-      if (["light", "dark", "system"].includes(saved)) window.queueMicrotask(() => setTheme(saved));
+      if (saved === "dark" || saved === "light") window.queueMicrotask(() => setTheme(saved));
+      else if (saved === "system") localStorage.setItem(KEY, "light");
     } catch {}
   }, []);
 
@@ -23,11 +24,10 @@ export default function CustomerThemeControl() {
 
   return (
     <section className="customer-appearance">
-      <div><p className="eyebrow">APPEARANCE</p><h3>Display theme</h3><p>Choose how CroppTech looks on your devices.</p></div>
+      <div><p className="eyebrow">APPEARANCE</p><h3>Display theme</h3><p>Choose how CroppTech looks.</p></div>
       <div className="customer-theme-options" role="group" aria-label="Display theme">
         <button type="button" className={theme === "light" ? "selected" : ""} aria-pressed={theme === "light"} onClick={() => updateTheme("light")}><Sun size={16}/>Light</button>
         <button type="button" className={theme === "dark" ? "selected" : ""} aria-pressed={theme === "dark"} onClick={() => updateTheme("dark")}><Moon size={16}/>Dark</button>
-        <button type="button" className={theme === "system" ? "selected" : ""} aria-pressed={theme === "system"} onClick={() => updateTheme("system")}><Monitor size={16}/>System</button>
       </div>
     </section>
   );
