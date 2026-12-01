@@ -36,7 +36,7 @@ export default function ShopPage() {
     const collection = (params.get("collection") || "all").toLowerCase();
     if (["men", "women", "unisex"].includes(collection)) startTransition(() => setAudience(collection.charAt(0).toUpperCase() + collection.slice(1)));
     const selectedCategory = params.get("category");
-    if (selectedCategory && categories.includes(selectedCategory)) startTransition(() => setCategory(selectedCategory));
+    if (selectedCategory) startTransition(() => setCategory(selectedCategory));
     const initialSearch = params.get("search");
     if (initialSearch) startTransition(() => setSearch(initialSearch));
   }, []);
