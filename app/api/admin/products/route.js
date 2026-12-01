@@ -100,17 +100,18 @@ export async function POST(request) {
     return error("Complete the product name, description, category and status.");
   }
 
-  let variants, images;
+  let variants, images, customizationOptions;
   try {
-    variants = normalizeVariants(body.variants);
+    variants = normalizeVariants(body.variants || []);
     images = normalizeImages(body.images || []);
+    customizationOptions = normalizeCustomizationOptions(body.customizationOptions || []);
   } catch (cause) { return error(cause.message); }
   if (new Set(variants.map((v) => v.sku)).size !== variants.length ||
       new Set(variants.map((v) => v.size.toLowerCase() + "|" + v.colour.toLowerCase())).size !== variants.length) {
     return error("Each size and colour combination and each SKU must be unique.");
   }
-  if (status === "ACTIVE" && (!variants.some((variant) => variant.isActive) || !images.length)) {
-    return error("Add at least one priced, stocked variant and one product image before publishing.");
+  if (status === "ACTIVE" && ((body.supportsReadyMade !== false && !variants.some((variant) => variant.isActive)) || !images.length)) {
+    return error("A published ready-made product needs at least one active priced variant and every published product needs an image.");
   }
 
   try {
@@ -128,7 +129,8 @@ export async function POST(request) {
           productionLeadTimeMaxDays: optionalDays(body.productionLeadTimeMaxDays),
           archivedAt: status === "ARCHIVED" ? new Date() : null,
           variants: { create: variants.map(({ id, ...variant }) => variant) },
-          images: { create: images },\n          customizationOptions: { create: customizationOptions.map(({ id, ...option }) => option) },
+          images: { create: images },
+          customizationOptions: { create: customizationOptions.map(({ id, ...option }) => option) },
         },
         include: { variants: true, images: true, customizationOptions: { orderBy: { sortOrder: "asc" } } },
       });
@@ -179,10 +181,11 @@ export async function PATCH(request) {
     return error("Complete the product name, description, category and status.");
   }
 
-  let variants, images;
+  let variants, images, customizationOptions;
   try {
     variants = normalizeVariants(body.variants || []);
     images = normalizeImages(body.images || []);
+    customizationOptions = normalizeCustomizationOptions(body.customizationOptions || []);
   } catch (cause) { return error(cause.message); }
 
   if (new Set(variants.map((v) => v.sku)).size !== variants.length ||
@@ -192,8 +195,8 @@ export async function PATCH(request) {
   const removeVariantIds = Array.isArray(body.removeVariantIds) ? body.removeVariantIds.filter((value) => typeof value === "string") : [];
   const removeImageIds = Array.isArray(body.removeImageIds) ? body.removeImageIds.filter((value) => typeof value === "string") : [];
   const resultingImages = images.length ? images : current.images.filter((image) => !removeImageIds.includes(image.id));
-  if (status === "ACTIVE" && (!variants.some((variant) => variant.isActive) || !resultingImages.length)) {
-    return error("A published product needs at least one priced variant and one product image.");
+  if (status === "ACTIVE" && ((body.supportsReadyMade !== false && !variants.some((variant) => variant.isActive)) || !resultingImages.length)) {
+    return error("A published ready-made product needs at least one active priced variant and every published product needs an image.");
   }
 
   try {
@@ -277,7 +280,8 @@ export async function PATCH(request) {
     return Response.json({ product }, { headers: { "Cache-Control": "no-store" } });
   } catch (cause) {
     if (cause?.code === "P2002") return error("That product slug, SKU or size/colour combination is already in use.", 409);
-    if (cause?.message === "VARIANT_NOT_FOUND") return error("A selected variant does not belong to this product.", 400);\n    if (cause?.message === "CUSTOMIZATION_OPTION_NOT_FOUND") return error("A selected customisation option does not belong to this product.", 400);
+    if (cause?.message === "VARIANT_NOT_FOUND") return error("A selected variant does not belong to this product.", 400);
+    if (cause?.message === "CUSTOMIZATION_OPTION_NOT_FOUND") return error("A selected customisation option does not belong to this product.", 400);
     console.error("Product update failed:", cause);
     return error("The product could not be updated. Check the details and try again.", 500);
   }
