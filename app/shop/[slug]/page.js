@@ -41,7 +41,7 @@ export default async function ProductDetailPage({ params }) {
     tone: colours[0] || "Natural",
     image: record.images[0].secureUrl,
     images: record.images,
-    tag: record.isFeatured ? "FEATURED LINEN" : "LINEN COLLECTION",
+    tag: record.isFeatured ? "FEATURED" : "FASHION COLLECTION",
     price: Math.min(...record.variants.map((variant) => Number(variant.price))),
     colours,
     availableSizes: [...new Set(record.variants.map((variant) => variant.size))],
@@ -68,7 +68,7 @@ export default async function ProductDetailPage({ params }) {
       <div className="product-detail-wrap">
         <ProductGallery images={product.images} name={product.name} tag={product.tag} />
         <section className="product-detail-copy">
-          <p className="eyebrow">CROPPTECH COMMERCE STORE / {product.audience.toUpperCase()} / {product.category.toUpperCase()}</p>
+          <p className="eyebrow">CROPPTECH FASHION / {product.audience.toUpperCase()} / {product.category.toUpperCase()}</p>
           <h1>{product.name}</h1>
           <p className="product-detail-tone">{product.colours.join(" · ")} colour options</p>
           <ProductPrice amount={product.price} className="product-detail-price" />
@@ -80,14 +80,14 @@ export default async function ProductDetailPage({ params }) {
           </div>
 
           <div className="product-detail-specs">
-            <div><span>COLLECTION</span><strong>{product.audience} linen wear</strong></div>
-            <div><span>GARMENT TYPE</span><strong>{product.category}</strong></div>
+            <div><span>COLLECTION</span><strong>{product.audience} fashion</strong></div>
+            <div><span>PRODUCT TYPE</span><strong>{product.category}</strong></div>
             <div><span>AVAILABLE SIZES</span><strong>{product.availableSizes.join(" · ")}</strong></div>
           </div>
 
           <ProductAddButton compact product={product} />
 
-          <p className="product-detail-note"><Check size={15} /> Choose a colour and available size to add this piece to your shopping bag.</p>
+          <p className="product-detail-note"><Check size={15} /> Choose the available product options to add this item to your shopping bag.</p>
           <div className="product-detail-availability"><Info size={15} /><span>Availability and pricing are checked again against the store database when you place your order.</span></div>
           <Link href="/shop" className="product-back-link"><ArrowLeft size={14} /> CONTINUE SHOPPING</Link>
         </section>
