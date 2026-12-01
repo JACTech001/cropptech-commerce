@@ -1,10 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import StorePageShell from "../../../../../components/StorePageShell";
-import CustomDesignRequestForm from "../../../../../components/CustomDesignRequestForm";
-import { getCurrentAppUser } from "../../../../../lib/auth/user";
-import { prisma } from "../../../../../lib/db";
+import StorePageShell from "../../../../components/StorePageShell";
+import CustomDesignRequestForm from "../../../../components/CustomDesignRequestForm";
+import { getCurrentAppUser } from "../../../../lib/auth/user";
+import { prisma } from "../../../../lib/db";
 
 export const dynamic = "force-dynamic";
 
