@@ -5477,3 +5477,21 @@ html[data-customer-theme="dark"] .customer-custom-followup { background:#252c36;
  .customer-custom-quote,.customer-custom-followup { margin-left:0; }
  .customer-custom-request-main img { width:64px; height:80px; }
 }
+
+
+/* Product-specific customisation controls */
+.custom-product-option { display:flex; flex-direction:column; gap:8px; font-size:13px; font-weight:600; }
+.custom-product-option > span { color:#a40000; font-size:10px; letter-spacing:.08em; }
+.custom-product-option select,.custom-product-option input { min-height:46px; border:1px solid #ccc; background:#fff; color:#111; padding:11px 12px; border-radius:0; font:inherit; font-weight:400; }
+.custom-multi-choice { display:flex; flex-wrap:wrap; gap:8px; }
+.custom-multi-choice label { display:flex; align-items:center; gap:8px; padding:9px 12px; border:1px solid #ccc; font-size:12px; font-weight:500; }
+.custom-multi-choice input { width:16px; min-height:16px; accent-color:#a40000; }
+.admin-custom-option-row { display:grid; grid-template-columns:minmax(140px,1fr) minmax(140px,.8fr) minmax(180px,1.3fr) auto 36px; gap:12px; align-items:end; padding:14px 0; border-bottom:1px solid #ddd; }
+.admin-custom-option-row > label:not(.admin-feature-toggle) { display:flex; flex-direction:column; gap:7px; font-size:12px; font-weight:700; }
+.admin-custom-option-row input:not([type="checkbox"]),.admin-custom-option-row select { min-height:42px; padding:9px 10px; border:1px solid #bbb; background:#fff; color:#111; font:inherit; font-weight:400; min-width:0; }
+.admin-custom-option-row .admin-feature-toggle { white-space:nowrap; }
+html[data-customer-theme="dark"] .custom-product-option select,
+html[data-customer-theme="dark"] .custom-product-option input { background:#11161d; color:#f0f2f5; border-color:#414b59; }
+html[data-customer-theme="dark"] .custom-multi-choice label { border-color:#414b59; }
+@media(max-width:760px) { .admin-custom-option-row { grid-template-columns:1fr 1fr; } .admin-custom-option-row .admin-custom-option-choices { grid-column:1/-1; } }
+@media(max-width:460px) { .admin-custom-option-row { grid-template-columns:1fr; } .admin-custom-option-row .admin-custom-option-choices { grid-column:auto; } }
