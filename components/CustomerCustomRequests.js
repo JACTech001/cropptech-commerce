@@ -32,7 +32,7 @@ export default function CustomerCustomRequests({ initialRequests = [] }) {
       requests.map(item => <article className="customer-custom-request-card" key={item.id}>
         <div className="customer-custom-request-main">
           {item.product.images?.[0]?.secureUrl && <img src={item.product.images[0].secureUrl} alt={item.product.name}/>}
-          <div><span>{item.requestNumber}</span><h3>{item.product.name}</h3><p>{item.method === "MADE_TO_MEASURE" ? "Made to measure" : "Bespoke request"} · {new Date(item.createdAt).toLocaleDateString()}</p><b>{labels[item.status] || item.status}</b></div>
+          <div><span>{item.requestNumber}</span><h3>{item.product.name}</h3><p>{item.method === "MADE_TO_MEASURE" ? "Made to measure" : item.method === "MADE_TO_ORDER" ? "Made to order" : "Bespoke request"} · {new Date(item.createdAt).toLocaleDateString()}</p><b>{labels[item.status] || item.status}</b></div>
         </div>
         {item.status === "QUOTED" && <div className="customer-custom-quote">
           <p className="eyebrow">YOUR QUOTATION</p><strong>{money(item.quoteAmount)}</strong>
