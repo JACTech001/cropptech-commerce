@@ -5447,3 +5447,33 @@ html[data-customer-theme="dark"] .custom-design-selected { border-color:#343e4b;
 html[data-customer-theme="dark"] .admin-custom-request-card,
 html[data-customer-theme="dark"] .admin-empty-state { background:#191e26; border-color:#343e4b; }
 html[data-customer-theme="dark"] .admin-custom-request-details pre { background:#11161d; color:#dce2ea; }
+
+
+.customer-custom-requests { display:flex; flex-direction:column; gap:14px; }
+.customer-custom-request-card { border:1px solid #dedede; padding:16px; background:#fff; }
+.customer-custom-request-main { display:flex; gap:14px; align-items:flex-start; }
+.customer-custom-request-main img { width:76px; height:92px; object-fit:cover; background:#eee; }
+.customer-custom-request-main > div { display:flex; flex-direction:column; gap:4px; }
+.customer-custom-request-main span { font-size:10px; letter-spacing:.1em; color:#777; }
+.customer-custom-request-main h3 { margin:2px 0; font-size:17px; }
+.customer-custom-request-main p { margin:0; color:#666; font-size:12px; }
+.customer-custom-request-main b { color:#a40000; font-size:11px; margin-top:4px; }
+.customer-custom-quote { margin:16px 0 0 90px; padding-top:14px; border-top:1px solid #ddd; }
+.customer-custom-quote > strong { font-size:26px; }
+.customer-custom-quote > p:not(.eyebrow) { white-space:pre-wrap; line-height:1.6; color:#555; }
+.customer-custom-quote > div { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.customer-custom-quote button { display:flex; align-items:center; gap:7px; padding:11px 14px; background:#000; color:#fff; border:1px solid #000; cursor:pointer; font-size:11px; font-weight:700; }
+.customer-custom-quote button + button { background:#fff; color:#a40000; border-color:#a40000; }
+.customer-custom-quote small { display:block; color:#666; line-height:1.5; }
+.customer-custom-followup { display:flex; align-items:center; gap:8px; margin:14px 0 0 90px; padding:12px; background:#f5f5f5; font-size:12px; line-height:1.5; }
+html[data-customer-theme="dark"] .customer-custom-request-card { background:#191e26; border-color:#343e4b; }
+html[data-customer-theme="dark"] .customer-custom-request-main p,
+html[data-customer-theme="dark"] .customer-custom-quote > p:not(.eyebrow),
+html[data-customer-theme="dark"] .customer-custom-quote small { color:#aeb7c3; }
+html[data-customer-theme="dark"] .customer-custom-quote { border-color:#343e4b; }
+html[data-customer-theme="dark"] .customer-custom-quote button + button { background:#191e26; color:#ff8791; border-color:#c51b2a; }
+html[data-customer-theme="dark"] .customer-custom-followup { background:#252c36; color:#e8eaed; }
+@media(max-width:560px) {
+ .customer-custom-quote,.customer-custom-followup { margin-left:0; }
+ .customer-custom-request-main img { width:64px; height:80px; }
+}
