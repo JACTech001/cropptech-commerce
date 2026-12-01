@@ -27,7 +27,8 @@ const blankProduct = () => ({
   images: [],
 });
 
-const blankVariant = () => ({ id: "", sku: "", size: "", colour: "", price: "", stockQuantity: "0", isActive: true });\nconst blankCustomizationOption = () => ({ id: "", key: "", label: "", type: "SINGLE_SELECT", choices: "", isRequired: false, isActive: true });
+const blankVariant = () => ({ id: "", sku: "", size: "", colour: "", price: "", stockQuantity: "0", isActive: true });
+const blankCustomizationOption = () => ({ id: "", key: "", label: "", type: "SINGLE_SELECT", choices: "", isRequired: false, isActive: true });
 
 export default function AdminProductsManager() {
   const [products, setProducts] = useState([]);
@@ -116,7 +117,10 @@ export default function AdminProductsManager() {
     ...current,
     variants: current.variants.map((variant, i) => i === index ? { ...variant, [key]: value } : variant),
   }));
-  const addVariant = () => update("variants", [...draft.variants, blankVariant()]);\n  const updateCustomizationOption = (index, key, value) => update("customizationOptions", draft.customizationOptions.map((option, i) => i === index ? { ...option, [key]: value } : option));\n  const addCustomizationOption = () => update("customizationOptions", [...draft.customizationOptions, blankCustomizationOption()]);\n  const removeCustomizationOption = index => update("customizationOptions", draft.customizationOptions.filter((_, i) => i !== index));
+  const addVariant = () => update("variants", [...draft.variants, blankVariant()]);
+  const updateCustomizationOption = (index, key, value) => update("customizationOptions", draft.customizationOptions.map((option, i) => i === index ? { ...option, [key]: value } : option));
+  const addCustomizationOption = () => update("customizationOptions", [...draft.customizationOptions, blankCustomizationOption()]);
+  const removeCustomizationOption = index => update("customizationOptions", draft.customizationOptions.filter((_, i) => i !== index));
   const removeVariant = (index) => {
     const variant = draft.variants[index];
     if (variant?.id) setRemovedVariantIds((current) => [...current, variant.id]);
