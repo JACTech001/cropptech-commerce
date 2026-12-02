@@ -103,7 +103,7 @@ export default function ShopPage() {
           </div>
         </div>
         <div className="shop-product-grid">
-          {catalogueLoading ? <ProductGridSkeleton count={8} /> : visibleProducts.length ? visibleProducts.map((product) => (
+          {catalogueLoading ? <ProductGridSkeleton count={8} /> : visibleProducts.map((product) => (
             <article className="shop-product-card" key={product.id}>
               <div className="shop-product-image">
                 <Image src={product.image} alt={product.name} fill sizes="(max-width: 640px) 50vw, (max-width: 900px) 33vw, 25vw" style={{ objectFit: "cover" }} />
