@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, ArrowUpRight, Search, SlidersHorizontal, UserRound } from "lucide-react";
 import ProductAddButton from "../../components/ProductAddButton";
+import ProductImageViewer from "../../components/ProductImageViewer";
 import { CartLink } from "../../components/CartProvider";
 import { productSlug } from "../../data/products";
 import { CurrencySelector, ProductPrice } from "../../components/CurrencyProvider";
@@ -105,12 +106,15 @@ export default function ShopPage() {
         <div className="shop-product-grid">
           {catalogueLoading ? <ProductGridSkeleton count={8} /> : visibleProducts.map((product) => (
             <article className="shop-product-card" key={product.id}>
-              <div className="shop-product-image">
-                <Image src={product.image} alt={product.name} fill sizes="(max-width: 640px) 50vw, (max-width: 900px) 33vw, 25vw" style={{ objectFit: "cover" }} />
-                <span className="shop-product-tag">{product.tag}</span>
-                {(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) && <span className="shop-customisable-tag">MAKE IT YOURS</span>}
-                <span className="shop-product-view">{product.audience.toUpperCase()} / {product.category.toUpperCase()} <ArrowUpRight size={14} /></span>
-              </div>
+              <ProductImageViewer
+                src={product.image}
+                alt={product.name}
+                className="shop-product-image"
+                sizes="(max-width: 640px) 50vw, (max-width: 900px) 33vw, 25vw"
+                tag={product.tag}
+                customisableLabel={product.supportsMadeToMeasure ? "CUSTOMISE YOUR FIT" : (product.supportsMadeToOrder || product.supportsBespoke) ? "CUSTOMISE THIS DESIGN" : null}
+                metaLabel={product.audience.toUpperCase() + " / " + product.category.toUpperCase()}
+              />
               <div className="shop-product-info">
                 <p className="shop-product-category">{product.audience} / {product.category}</p>
                 <h3><Link href={`/shop/${product.slug || productSlug(product.name)}`}>{product.name}</Link></h3>
@@ -118,7 +122,7 @@ export default function ShopPage() {
                 <div className="shop-product-price-row"><span className="shop-product-price-label">PRICE</span><ProductPrice amount={product.price} className="product-price-note" /></div>
               </div>
               {product.supportsReadyMade !== false && product.variants?.length > 0 && <ProductAddButton product={{ ...product, slug: product.slug || productSlug(product.name) }} />}
-              {(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) && <Link className="shop-tailor-link" href={`/shop/${product.slug || productSlug(product.name)}`}>MAKE THIS DESIGN YOURS <ArrowUpRight size={14}/></Link>}
+              {(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) && <Link className="shop-tailor-link" href={`/shop/${product.slug || productSlug(product.name)}/tailor`}>{product.supportsMadeToMeasure ? "CUSTOMISE YOUR FIT" : "CUSTOMISE THIS DESIGN"} <ArrowUpRight size={14}/></Link>}
 
             </article>
           ))}
