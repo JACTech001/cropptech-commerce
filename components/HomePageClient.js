@@ -31,16 +31,6 @@ const categories = [
 ];
 
 
-function homepageBackgroundStyle(item) {
-  if (!item?.url) return undefined;
-  return {
-    backgroundImage: `url("${item.url}")`,
-    backgroundSize: item.fitMode === "contain" ? "contain" : "cover",
-    backgroundPosition: item.position || "center center",
-    backgroundRepeat: "no-repeat",
-  };
-}
-
 export default function HomePage({ firstName, initialHomepageMedia = {} }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -284,7 +274,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
           ].map((tile) => {
             const media = homepageMedia[tile.key];
             const designHref = homepageSlotHref(tile.key, "/shop?collection=linen");
-            return <div key={tile.key} className={`moodboard-tile${tile.tall ? " moodboard-tile-tall" : ""}`}>
+            return <div key={tile.key} className={`moodboard-tile${tile.tall ? " moodboard-tile-tall" : ""}${media?.url ? " has-image" : ""}`}>
               {media?.url && <ProductImageViewer src={media.url} alt={media.altText || tile.alt} className="homepage-media-viewer" sizes={tile.sizes} imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref={designHref} />}
               <Link href={designHref} className="moodboard-tile-link">{tile.label}</Link>
             </div>;
