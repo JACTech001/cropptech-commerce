@@ -5593,22 +5593,22 @@ html[data-admin-theme="dark"] .admin-production-details pre { background:#11161d
 .admin-environment i { background:#a40000; }
 .admin-studio-banner {
   display:flex; align-items:flex-end; justify-content:space-between; gap:28px;
-  margin:0 0 25px; padding:27px 30px; background:#111; color:#fff;
-  border-left:5px solid #a40000;
+  margin:0 0 25px; padding:27px 30px; background:#fff; color:#111;
+  border:1px solid #e7e7e7; border-left:5px solid #a40000;
 }
 .admin-studio-banner-copy { max-width:620px; }
-.admin-studio-kicker { color:#f1a4a4; font-size:9px; font-weight:700; letter-spacing:1.4px; }
-.admin-studio-banner h2 { margin:12px 0 8px; color:#fff; font-size:clamp(25px,3vw,36px); font-weight:500; letter-spacing:-1.1px; }
-.admin-studio-banner h2 em { color:#ffb6b6; font-family:'Playfair Display',serif; font-weight:500; }
-.admin-studio-banner p { max-width:520px; margin:0; color:#d0d0d0; font-size:12px; line-height:1.7; }
+.admin-studio-kicker { color:#a40000; font-size:9px; font-weight:700; letter-spacing:1.4px; }
+.admin-studio-banner h2 { margin:12px 0 8px; color:#111; font-size:clamp(25px,3vw,36px); font-weight:500; letter-spacing:-1.1px; }
+.admin-studio-banner h2 em { color:#a40000; font-family:'Playfair Display',serif; font-weight:500; }
+.admin-studio-banner p { max-width:520px; margin:0; color:#555; font-size:12px; line-height:1.7; }
 .admin-studio-banner-actions { display:flex; flex-wrap:wrap; gap:9px; }
 .admin-studio-banner-actions a {
   display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px;
-  padding:0 13px; border:1px solid #fff; color:#fff; text-decoration:none;
+  padding:0 13px; border:1px solid #111; color:#111; text-decoration:none;
   font-size:9px; font-weight:700; letter-spacing:.6px;
 }
-.admin-studio-banner-actions a:first-child { background:#a40000; border-color:#a40000; }
-.admin-studio-banner-actions a:hover { background:#fff; border-color:#fff; color:#111; }
+.admin-studio-banner-actions a:first-child { background:#111; border-color:#111; color:#fff; }
+.admin-studio-banner-actions a:hover { background:#a40000; border-color:#a40000; color:#fff; }
 .admin-shell .admin-heading .eyebrow { color:#a40000; }
 .admin-shell .admin-heading h1 { color:#111; letter-spacing:-1.3px; }
 .admin-shell .admin-overview > div { border:1px solid #e7e7e7; border-radius:0; box-shadow:none; }
