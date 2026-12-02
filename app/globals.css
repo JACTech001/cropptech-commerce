@@ -4139,11 +4139,9 @@ html[data-customer-theme="dark"] .mobile-bottom-nav-link.is-active{color:#ff6573
 }
 
 
-/* Uploaded homepage media keeps its source aspect ratio instead of letterboxing. */
-.collection-image,.category-image { background-position:center top; }
-.linen-photo { background-position:center top; }
-.moodboard-grid { grid-template-rows:auto; align-items:start; }
-.moodboard-tile-tall { grid-row:auto; }
+/* Keep the editorial image grid in its intended fixed frame layout. */
+.moodboard-grid { grid-template-rows:240px 240px; align-items:stretch; }
+.moodboard-tile-tall { grid-row:span 2; }
 
 
 /* Store Front Studio: separate focal-point controls for desktop and mobile hero framing. */
