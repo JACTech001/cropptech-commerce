@@ -122,7 +122,7 @@ export default function ShopPage() {
                 <div className="shop-product-price-row"><span className="shop-product-price-label">PRICE</span><ProductPrice amount={product.price} className="product-price-note" /></div>
               </div>
               {product.supportsReadyMade !== false && product.variants?.length > 0 && <ProductAddButton product={{ ...product, slug: product.slug || productSlug(product.name) }} />}
-              {(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) && <Link className="shop-tailor-link" href={`/shop/${product.slug || productSlug(product.name)}`}>MAKE THIS DESIGN YOURS <ArrowUpRight size={14}/></Link>}
+              {(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) && <Link className="shop-tailor-link" href={`/shop/${product.slug || productSlug(product.name)}/tailor`}>{product.supportsMadeToMeasure ? "CUSTOMISE YOUR FIT" : "CUSTOMISE THIS DESIGN"} <ArrowUpRight size={14}/></Link>}
 
             </article>
           ))}
