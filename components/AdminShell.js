@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { ChevronLeft, ChevronRight, ChevronDown, Bell, Command, ImagePlus, LayoutDashboard, Package, Boxes, BarChart3, RotateCcw, Search, Settings2, ShoppingBag, Truck, UserRound, Users, X, Star, Headset, Scissors, Bell } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronDown, Bell, Command, ImagePlus, LayoutDashboard, Package, Boxes, BarChart3, RotateCcw, Search, Settings2, ShoppingBag, Truck, UserRound, Users, X, Star, Headset, Scissors } from "lucide-react";
 import AdminNotificationBell from "./AdminNotificationBell";
 import AccountSignOutButton from "./AccountSignOutButton";
 
