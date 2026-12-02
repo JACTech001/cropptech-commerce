@@ -26,8 +26,8 @@ const collections = [
 
 const categories = [
   { name: "Linen Wear", detail: "Bespoke linen, made personal", href: "/shop?collection=linen" },
-  { name: "Shirts & Sets", detail: "Everyday pieces with presence", href: "/shop?category=Shirts" },
-  { name: "Accessories", detail: "The finishing touch", href: "/shop?category=Accessories" }
+  { name: "Linen Sets", detail: "A considered matching look", href: "/shop?collection=linen&category=Co-ord%20sets" },
+  { name: "Linen Dresses", detail: "Easy, expressive linen shapes", href: "/shop?collection=linen&category=Dresses" }
 ];
 
 export default function HomePage({ firstName, initialHomepageMedia = {} }) {
