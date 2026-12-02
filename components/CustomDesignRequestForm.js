@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowLeft, ArrowUpRight, Ruler, Scissors } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 
 const measurementFields = [
   ["chest", "Chest / bust"], ["waist", "Waist"], ["hip", "Hip"],
@@ -12,7 +12,7 @@ const measurementFields = [
 ];
 
 export default function CustomDesignRequestForm({ product, customerSignedIn }) {
-  const [method, setMethod] = useState(product.supportsMadeToMeasure ? "MADE_TO_MEASURE" : product.supportsMadeToOrder ? "MADE_TO_ORDER" : "BESPOKE_REQUEST");
+  const method = "BESPOKE_REQUEST";
   const [unit, setUnit] = useState("CM");
   const [measurements, setMeasurements] = useState({});
   const [customValues, setCustomValues] = useState({});
@@ -36,7 +36,7 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
           productId: product.id,
           method,
           selectedOptions,
-          measurements: method === "MADE_TO_MEASURE" && Object.keys(cleanMeasurements).length ? cleanMeasurements : undefined,
+          measurements: Object.keys(cleanMeasurements).length ? cleanMeasurements : undefined,
           measurementUnit: unit,
           customerNote: note,
         }),
@@ -70,12 +70,9 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
       </div>
 
       <section className="custom-form-section">
-        <p className="eyebrow">CHOOSE YOUR MAKING OPTION</p>
-        <div className="custom-method-options">
-          {product.supportsMadeToMeasure && <button type="button" className={method === "MADE_TO_MEASURE" ? "selected" : ""} onClick={() => setMethod("MADE_TO_MEASURE")}><Ruler size={18}/><strong>Made to measure</strong><span>Keep this design and have the fit made to your measurements.</span></button>}
-          {product.supportsMadeToOrder && <button type="button" className={method === "MADE_TO_ORDER" ? "selected" : ""} onClick={() => setMethod("MADE_TO_ORDER")}><Scissors size={18}/><strong>Made to order</strong><span>Have this design made for you after your request is reviewed.</span></button>}
-          {product.supportsBespoke && <button type="button" className={method === "BESPOKE_REQUEST" ? "selected" : ""} onClick={() => setMethod("BESPOKE_REQUEST")}><Scissors size={18}/><strong>Bespoke request</strong><span>Tell us how you would like to make this design more individual.</span></button>}
-        </div>
+        <p className="eyebrow">YOUR BESPOKE REQUEST</p>
+        <h3>Make this design your own.</h3>
+        <p>Choose the details you prefer, add your measurements if you have them, and tell us anything else you would like us to consider.</p>
       </section>
 
       {product.customizationOptions?.length > 0 && <section className="custom-form-section">
@@ -89,15 +86,15 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
           </div>)}
         </div>
       </section>}
-      {method === "MADE_TO_MEASURE" && <section className="custom-form-section">
-        <div className="custom-measurement-heading"><div><p className="eyebrow">OPTIONAL MEASUREMENTS</p><h3>A fit that feels like yours.</h3><p>Add the measurements you know. Our team can guide you if you need help taking them.</p></div>
+      <section className="custom-form-section">
+        <div className="custom-measurement-heading"><div><p className="eyebrow">YOUR MEASUREMENTS · OPTIONAL</p><h3>A fit that feels like yours.</h3><p>Add any measurements you know. You can also submit your request without them and our team will guide you.</p></div>
           <select value={unit} onChange={e => setUnit(e.target.value)} aria-label="Measurement unit"><option value="CM">Centimetres</option><option value="IN">Inches</option></select>
         </div>
         <div className="custom-form-fields custom-measurement-grid">
           {measurementFields.map(([key, label]) => <label key={key}>{label}<input type="number" min="1" max="500" step="0.1" value={measurements[key] || ""} onChange={e => setMeasurements(current => ({ ...current, [key]: e.target.value }))} placeholder={unit}/></label>)}
         </div>
         <p className="custom-private-note">Measurements are only shared with authorised CroppTech staff involved in fulfilling this request.</p>
-      </section>}
+      </section>
 
       <section className="custom-form-section">
         <p className="eyebrow">YOUR DESIGN NOTES</p>

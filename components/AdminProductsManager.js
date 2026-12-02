@@ -16,10 +16,10 @@ const blankProduct = () => ({
   productType: "OTHER",
   status: "DRAFT",
   isFeatured: false,
-  supportsReadyMade: true,
+  supportsReadyMade: false,
   supportsMadeToOrder: false,
   supportsMadeToMeasure: false,
-  supportsBespoke: false,
+  supportsBespoke: true,
   quoteRequiredForCustomRequest: true,
   productionLeadTimeMinDays: "",
   productionLeadTimeMaxDays: "",
@@ -59,9 +59,7 @@ export default function AdminProductsManager() {
   useEffect(() => { startTransition(() => { void loadProducts(); }); }, [loadProducts]);
 
   const visibleProducts = useMemo(() => products.filter((product) => {
-    const availability = product.status === "ACTIVE" && product.supportsReadyMade !== false && !product.variants.some((variant) => variant.isActive && variant.stockQuantity > 0)
-      ? "OUT_OF_STOCK"
-      : product.status;
+    const availability = product.status;
     const matchesStatus = filter === "ALL" || availability === filter;
     const term = search.trim().toLowerCase();
     const matchesSearch = !term || [product.name, product.slug, product.category].some((value) => String(value || "").toLowerCase().includes(term));
@@ -69,7 +67,7 @@ export default function AdminProductsManager() {
   }), [products, filter, search]);
 
   const exportRows = visibleProducts.flatMap((product) => {
-    const availability = product.status === "ACTIVE" && !product.variants.some((variant) => variant.isActive && variant.stockQuantity > 0) ? "OUT_OF_STOCK" : product.status;
+    const availability = product.status;
     const variants = product.variants.length ? product.variants : [null];
     return variants.map((variant) => ({
       product: product.name,
@@ -82,8 +80,6 @@ export default function AdminProductsManager() {
       size: variant?.size || "",
       colour: variant?.colour || "",
       priceNgn: variant?.price ?? "",
-      stock: variant?.stockQuantity ?? "",
-      sellable: variant ? (variant.isActive ? "Yes" : "No") : "N/A",
       images: product.images.length,
     }));
   });
@@ -100,14 +96,14 @@ export default function AdminProductsManager() {
       productType: product.productType || "OTHER",
       status: product.status,
       isFeatured: product.isFeatured,
-      supportsReadyMade: product.supportsReadyMade !== false,
-      supportsMadeToOrder: product.supportsMadeToOrder === true,
-      supportsMadeToMeasure: product.supportsMadeToMeasure === true,
-      supportsBespoke: product.supportsBespoke === true,
+      supportsReadyMade: false,
+      supportsMadeToOrder: false,
+      supportsMadeToMeasure: false,
+      supportsBespoke: true,
       quoteRequiredForCustomRequest: product.quoteRequiredForCustomRequest !== false,
       productionLeadTimeMinDays: product.productionLeadTimeMinDays ?? "",
       productionLeadTimeMaxDays: product.productionLeadTimeMaxDays ?? "",
-      variants: product.variants.map((variant) => ({ ...variant, price: String(variant.price), stockQuantity: String(variant.stockQuantity) })),
+      variants: product.variants.map((variant) => ({ ...variant, price: String(variant.price), stockQuantity: String(variant.stockQuantity), isActive: true })),
       customizationOptions: (product.customizationOptions || []).map(option => ({ ...option, choices: (option.configuration?.choices || []).join(", ") })),
       images: product.images.map((image) => ({ ...image })),
     });
@@ -216,10 +212,10 @@ export default function AdminProductsManager() {
     const payload = {
       id: product.id, name: product.name, slug: product.slug, description: product.description,
       category: product.category, productType: product.productType || "OTHER", status: "ARCHIVED", isFeatured: false,
-      supportsReadyMade: product.supportsReadyMade !== false,
-      supportsMadeToOrder: product.supportsMadeToOrder === true,
-      supportsMadeToMeasure: product.supportsMadeToMeasure === true,
-      supportsBespoke: product.supportsBespoke === true,
+      supportsReadyMade: false,
+      supportsMadeToOrder: false,
+      supportsMadeToMeasure: false,
+      supportsBespoke: true,
       quoteRequiredForCustomRequest: product.quoteRequiredForCustomRequest !== false,
       productionLeadTimeMinDays: product.productionLeadTimeMinDays,
       productionLeadTimeMaxDays: product.productionLeadTimeMaxDays,
@@ -244,8 +240,8 @@ export default function AdminProductsManager() {
         <div className="admin-heading">
           <p className="eyebrow">STORE MANAGEMENT / CATALOGUE</p>
           <h1>Product <em>catalogue.</em></h1>
-          <p>Manage products, pricing and how each design is offered: ready to wear, made to order, made to measure or bespoke.</p>
-          <p>Create products, organise variants and stock, and manage the Cloudinary image gallery. Products stay unpublished until you choose to activate them.</p>
+          <p>Manage the designs customers can personalise and have made specifically for them.</p>
+          <p>Set design options, pricing, measurements and production times. Every published piece is offered through CroppTech’s bespoke process.</p>
         </div>
 
         <nav className="admin-home-media-tabs admin-workspace-tabs" aria-label="Product management sections">
@@ -257,9 +253,9 @@ export default function AdminProductsManager() {
         <div className="admin-catalogue-toolbar">
           <label className="admin-catalogue-search"><Search size={16}/><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search products" /></label>
           <select value={filter} onChange={(event) => setFilter(event.target.value)} aria-label="Filter products">
-            <option value="ALL">All products</option><option value="DRAFT">Draft</option><option value="ACTIVE">Active</option><option value="OUT_OF_STOCK">Out of stock</option><option value="ARCHIVED">Archived</option>
+            <option value="ALL">All products</option><option value="DRAFT">Draft</option><option value="ACTIVE">Active</option><option value="ARCHIVED">Archived</option>
           </select>
-          <CsvExportButton filename="cropptech-products-inventory" label="EXPORT CSV" columns={[{ key: "product", label: "Product" }, { key: "slug", label: "Slug" }, { key: "category", label: "Category" }, { key: "type", label: "Product type" }, { key: "status", label: "Status" }, { key: "featured", label: "Featured" }, { key: "sku", label: "SKU" }, { key: "size", label: "Size" }, { key: "colour", label: "Colour" }, { key: "priceNgn", label: "Price (NGN)" }, { key: "stock", label: "Stock quantity" }, { key: "sellable", label: "Sellable" }, { key: "images", label: "Image count" }]} rows={exportRows} disabled={loading || !exportRows.length}/>
+          <CsvExportButton filename="cropptech-bespoke-catalogue" label="EXPORT CSV" columns={[{ key: "product", label: "Product" }, { key: "slug", label: "Slug" }, { key: "category", label: "Category" }, { key: "type", label: "Product type" }, { key: "status", label: "Status" }, { key: "featured", label: "Featured" }, { key: "sku", label: "SKU" }, { key: "size", label: "Size" }, { key: "colour", label: "Colour" }, { key: "priceNgn", label: "Price (NGN)" }, { key: "images", label: "Image count" }]} rows={exportRows} disabled={loading || !exportRows.length}/>
           <Link href="/admin/products/bulk-import" className="admin-outline-button admin-bulk-import-link"><ImagePlus size={15}/> BULK IMPORT</Link>
         </div>
         <section className="admin-catalogue-list">
@@ -268,7 +264,7 @@ export default function AdminProductsManager() {
               <article className={"admin-catalogue-item " + (draft.id === product.id ? "selected" : "")} key={product.id}>
                 <button type="button" className="admin-catalogue-item-main" onClick={() => editProduct(product)}>
                   <span className="admin-catalogue-thumb">{product.images[0] ? <Image src={product.images[0].secureUrl} alt="" fill sizes="64px" /> : <ImagePlus size={20}/>}</span>
-                  <span className="admin-catalogue-item-copy"><strong>{product.name}</strong><small>{product.category} · {product.variants.length} variant(s)</small><small>{product.images.length} image(s) · {product.status === "ACTIVE" && !product.variants.some((variant) => variant.isActive && variant.stockQuantity > 0) ? "OUT OF STOCK" : product.status}</small></span>
+                  <span className="admin-catalogue-item-copy"><strong>{product.name}</strong><small>{product.category} · {product.variants.length} design option(s)</small><small>{product.images.length} image(s) · {product.status}</small></span>
                 </button>
                 <button type="button" className="admin-catalogue-edit" onClick={() => editProduct(product)}>EDIT</button>
               </article>
@@ -289,24 +285,20 @@ export default function AdminProductsManager() {
             </div>
 
             <div className="admin-editor-section">
-              <div className="admin-editor-section-head"><div><p className="eyebrow">ORDERING & FULFILMENT</p><h3>How customers can order this product</h3></div></div>
-              <p className="admin-muted">Choose how customers can buy or personalise this design.</p>
+              <div className="admin-editor-section-head"><div><p className="eyebrow">BESPOKE PRODUCTION</p><h3>How this design is made</h3></div></div>
+              <p className="admin-muted">Every CroppTech design is made around the customer’s preferences and measurements. Set the quotation and production details for this design.</p>
               <div className="admin-product-fields">
-                <label className="admin-feature-toggle"><input type="checkbox" checked={draft.supportsReadyMade} onChange={(event) => update("supportsReadyMade", event.target.checked)}/> Ready-made / stocked</label>
-                <label className="admin-feature-toggle"><input type="checkbox" checked={draft.supportsMadeToOrder} onChange={(event) => update("supportsMadeToOrder", event.target.checked)}/> Made-to-order</label>
-                <label className="admin-feature-toggle"><input type="checkbox" checked={draft.supportsMadeToMeasure} onChange={(event) => update("supportsMadeToMeasure", event.target.checked)}/> Made-to-measure (measurements)</label>
-                <label className="admin-feature-toggle"><input type="checkbox" checked={draft.supportsBespoke} onChange={(event) => update("supportsBespoke", event.target.checked)}/> Bespoke / custom request</label>
-                <label className="admin-feature-toggle"><input type="checkbox" checked={draft.quoteRequiredForCustomRequest} onChange={(event) => update("quoteRequiredForCustomRequest", event.target.checked)}/> Require a quote for custom requests</label>
+                <label className="admin-feature-toggle"><input type="checkbox" checked={draft.quoteRequiredForCustomRequest} onChange={(event) => update("quoteRequiredForCustomRequest", event.target.checked)}/> Confirm a quotation before production</label>
                 <label>Minimum production lead time (days)<input type="number" min="0" step="1" value={draft.productionLeadTimeMinDays} onChange={(event) => update("productionLeadTimeMinDays", event.target.value)}/></label>
                 <label>Maximum production lead time (days)<input type="number" min="0" step="1" value={draft.productionLeadTimeMaxDays} onChange={(event) => update("productionLeadTimeMaxDays", event.target.value)}/></label>
               </div>
-              <p className="admin-muted">Measurements are requested only when this product is set to made-to-measure.</p>
+              <p className="admin-muted">Customers will personalise the design and provide their measurements as part of the bespoke request.</p>
             </div>
 
             <div className="admin-editor-section">
-              <div className="admin-editor-section-head"><div><p className="eyebrow">TAILOR-ON-DEMAND OPTIONS</p><h3>Customise this specific design</h3></div><button type="button" className="admin-outline-button" onClick={addCustomizationOption}><Plus size={14}/> ADD CUSTOM OPTION</button></div>
-              <p className="admin-muted">Add the choices customers should see when they select “Tailor This Design”. Examples include fabric, colour, fit, length, sleeve style, finish or accessory details. Options are saved against this product only.</p>
-              {!draft.customizationOptions.length && <p className="admin-muted">No additional custom options configured. Customers can still describe their preferences in the request form.</p>}
+              <div className="admin-editor-section-head"><div><p className="eyebrow">DESIGN PERSONALISATION</p><h3>Customise this design</h3></div><button type="button" className="admin-outline-button" onClick={addCustomizationOption}><Plus size={14}/> ADD DESIGN OPTION</button></div>
+              <p className="admin-muted">Add the choices customers can select for this design, such as fabric, colour, fit, length, sleeve style or finishing details. Each design has its own personalisation options.</p>
+              {!draft.customizationOptions.length && <p className="admin-muted">No additional design options yet. Customers can still describe their preferences in their bespoke request.</p>}
               {draft.customizationOptions.map((option, index) => <div className="admin-custom-option-row" key={option.id || "custom-" + index}>
                 <label>Option name<input value={option.label} onChange={event => updateCustomizationOption(index, "label", event.target.value)} placeholder="e.g. Fabric choice"/></label>
                 <label>Input type<select value={option.type} onChange={event => updateCustomizationOption(index, "type", event.target.value)}><option value="SINGLE_SELECT">Choose one</option><option value="MULTI_SELECT">Choose multiple</option><option value="TEXT">Short answer</option><option value="NUMBER">Number</option></select></label>
@@ -317,20 +309,18 @@ export default function AdminProductsManager() {
             </div>
 
             <div className="admin-editor-section">
-              <div className="admin-editor-section-head"><div><p className="eyebrow">PRODUCT OPTIONS</p><h3>Sizes, colours, prices & stock</h3></div><button type="button" className="admin-outline-button" onClick={addVariant}><Plus size={14}/> ADD VARIANT</button></div>
-              {draft.variants.length === 0 && <p className="admin-muted">No variants yet. Add each sellable option with its own SKU, price and stock. Use “Standard” for products without size or colour choices.</p>}
+              <div className="admin-editor-section-head"><div><p className="eyebrow">DESIGN OPTIONS & PRICING</p><h3>Sizes, colours & pricing</h3></div><button type="button" className="admin-outline-button" onClick={addVariant}><Plus size={14}/> ADD OPTION</button></div>
+              {draft.variants.length === 0 && <p className="admin-muted">Add size and colour combinations with their own reference and price. Use “Standard” when a design has no size or colour choices.</p>}
               {draft.variants.map((variant, index) => (
                 <div className="admin-variant-row" key={variant.id || "new-" + index}>
                   <label>SKU<input required value={variant.sku} onChange={(event) => updateVariant(index, "sku", event.target.value)} placeholder="CT-M-SAND-M"/></label>
                   <label>Size<input value={variant.size} onChange={(event) => updateVariant(index, "size", event.target.value)} placeholder="M / One size"/></label>
                   <label>Colour<input value={variant.colour} onChange={(event) => updateVariant(index, "colour", event.target.value)} placeholder="Natural / Standard"/></label>
                   <label>Price (₦)<input required type="number" min="1" step="0.01" value={variant.price} onChange={(event) => updateVariant(index, "price", event.target.value)} placeholder="40000"/></label>
-                  <label>Stock<input required type="number" min="0" step="1" value={variant.stockQuantity} onChange={(event) => updateVariant(index, "stockQuantity", event.target.value)}/></label>
-                  <label className="admin-variant-active">Sellable<input type="checkbox" checked={variant.isActive !== false} onChange={(event) => updateVariant(index, "isActive", event.target.checked)}/></label>
                   <button type="button" className="admin-remove-variant" aria-label="Remove variant from this edit" onClick={() => removeVariant(index)}><Trash2 size={15}/></button>
                 </div>
               ))}
-              <p className="admin-muted">Removing a saved variant from this form does not delete it from order history or the database. Existing variants remain unchanged unless edited.</p>
+              <p className="admin-muted">These options help describe and price a bespoke design; they do not represent ready-made stock.</p>
             </div>
 
             <div className="admin-editor-section">

@@ -18,7 +18,7 @@ export default async function TailorProductPage({ params }) {
     getCurrentAppUser(),
   ]);
 
-  if (!product || !product.images.length || (!product.supportsMadeToOrder && !product.supportsMadeToMeasure && !product.supportsBespoke)) {
+  if (!product || !product.images.length) {
     return <StorePageShell eyebrow="CROPPTECH FASHION / CUSTOM DESIGN" title={<>This design is not available for <em>customisation.</em></>} intro="You can continue browsing the collection and explore other designs."><Link href="/shop" className="text-link">EXPLORE THE COLLECTION <ArrowUpRight size={16}/></Link></StorePageShell>;
   }
 
@@ -32,7 +32,7 @@ export default async function TailorProductPage({ params }) {
       </header>
       <div className="custom-design-wrap">
         <div className="custom-design-intro">
-          <p className="eyebrow">CROPPTECH / YOUR DESIGN, YOUR WAY</p>
+          <p className="eyebrow">CROPPTECH / BESPOKE DESIGN</p>
           <h1>Your design.<br/><em>Your decisions.</em></h1>
           <p>Start with the design you love. Choose its available details, tell us what matters to you and we will guide you through the next steps.</p>
           <div className="custom-design-image"><Image src={product.images[0].secureUrl} alt={product.images[0].altText || product.name} fill sizes="(max-width: 900px) 100vw, 42vw" priority style={{objectFit:"cover"}}/></div>
@@ -43,9 +43,9 @@ export default async function TailorProductPage({ params }) {
           slug: product.slug,
           category: product.productType === "SETS" ? "Co-ord sets" : product.productType.charAt(0) + product.productType.slice(1).toLowerCase(),
           audience: product.category === "MEN" ? "Men" : product.category === "WOMEN" ? "Women" : "Unisex",
-          supportsMadeToMeasure: product.supportsMadeToMeasure,
-          supportsMadeToOrder: product.supportsMadeToOrder,
-          supportsBespoke: product.supportsBespoke,
+          supportsMadeToMeasure: false,
+          supportsMadeToOrder: false,
+          supportsBespoke: true,
           customizationOptions: product.customizationOptions.map(option => ({ id: option.id, key: option.key, label: option.label, type: option.type, configuration: option.configuration, isRequired: option.isRequired })),
         }} customerSignedIn={customerSignedIn}/>
       </div>
