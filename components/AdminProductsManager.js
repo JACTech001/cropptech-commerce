@@ -268,8 +268,8 @@ export default function AdminProductsManager() {
             {loading ? <p className="admin-muted">Loading catalogue…</p> : visibleProducts.length === 0 ? <p className="admin-muted">No products match this filter.</p> : visibleProducts.map((product) => (
               <article className={"admin-catalogue-item " + (draft.id === product.id ? "selected" : "")} key={product.id}>
                 <button type="button" className="admin-catalogue-item-main" onClick={() => editProduct(product)}>
-                  <span className="admin-catalogue-thumb">{product.images[0] ? <Image src={product.images[0].secureUrl} alt="" fill sizes="64px" /> : <ImagePlus size={20}/>}</span>
-                  <span className="admin-catalogue-item-copy"><strong>{product.name}</strong><small>{product.category} · {product.variants.length} design option(s)</small><small>{product.images.length} image(s) · {product.status}</small></span>
+                  <span className="admin-catalogue-thumb">{product.images[0] ? (product.images[0].secureUrl.includes("/video/upload/") ? <video src={product.images[0].secureUrl} muted playsInline preload="metadata"/> : <Image src={product.images[0].secureUrl} alt="" fill sizes="64px" />) : <ImagePlus size={20}/>}</span>
+                  <span className="admin-catalogue-item-copy"><strong>{product.name}</strong><small>{product.category} · {product.variants.length} design option(s)</small><small>{product.images.length} media item(s) · {product.status}</small></span>
                 </button>
                 <button type="button" className="admin-catalogue-edit" onClick={() => editProduct(product)}>EDIT</button>
               </article>
@@ -329,12 +329,12 @@ export default function AdminProductsManager() {
             </div>
 
             <div className="admin-editor-section">
-              <div className="admin-editor-section-head"><div><p className="eyebrow">CLOUDINARY</p><h3>Design photos & video</h3></div><div className="admin-editor-image-actions"><CloudinaryMediaLibraryPicker onSelect={addCloudinaryImages} onError={setError} disabled={uploading || saving} remaining={30 - draft.images.length}/><label className="admin-outline-button admin-upload-label"><ImagePlus size={14}/> {uploading ? "UPLOADING…" : "UPLOAD FROM COMPUTER"}<input type="file" accept="image/*" multiple disabled={uploading || saving || draft.images.length >= 30} onChange={uploadImages}/></label></div></div>
+              <div className="admin-editor-section-head"><div><p className="eyebrow">CLOUDINARY</p><h3>Design photos & video</h3></div><div className="admin-editor-image-actions"><CloudinaryMediaLibraryPicker onSelect={addCloudinaryImages} onError={setError} disabled={uploading || saving} remaining={30 - draft.images.length}/><label className="admin-outline-button admin-upload-label"><ImagePlus size={14}/> {uploading ? "UPLOADING…" : "UPLOAD PHOTOS / CLIPS"}<input type="file" accept="image/*,video/mp4,video/quicktime,video/webm" multiple disabled={uploading || saving || draft.images.length >= 30} onChange={uploadImages}/></label></div></div>
               <p className="admin-muted">Choose product photos from Cloudinary, or upload photos and short video clips from your computer. Photos: up to 10 MB. Video clips: up to 50 MB. Add front, back, detail and movement views. The first item is the main storefront preview. You can add up to 30 media items per design.</p>
               <div className="admin-product-image-grid">
                 {draft.images.map((image, index) => <div className="admin-product-image-tile" key={image.cloudinaryPublicId}>
-                  {image.resourceType === "video" || /\\/video\\/upload\\//.test(image.secureUrl) ? <video src={image.secureUrl} muted playsInline preload="metadata"/> : <Image src={image.secureUrl} alt={image.altText || "Product gallery image"} fill sizes="120px"/>}
-                  <span>{index === 0 ? "MAIN PREVIEW" : (image.resourceType === "video" || /\\/video\\/upload\\//.test(image.secureUrl) ? "VIDEO CLIP " : "PHOTO ") + (index + 1)}</span>
+                  {image.resourceType === "video" || /\/video\/upload\//.test(image.secureUrl) ? <video src={image.secureUrl} muted playsInline preload="metadata"/> : <Image src={image.secureUrl} alt={image.altText || "Product gallery image"} fill sizes="120px"/>}
+                  <span>{index === 0 ? "MAIN PREVIEW" : (image.resourceType === "video" || /\/video\/upload\//.test(image.secureUrl) ? "VIDEO CLIP " : "PHOTO ") + (index + 1)}</span>
                   <button type="button" aria-label="Remove image from this draft" onClick={() => { if (image.id) setRemovedImageIds((current) => [...current, image.id]); update("images", draft.images.filter((_, i) => i !== index)); }}><Trash2 size={13}/></button>
                 </div>)}
                 {!draft.images.length && <div className="admin-gallery-empty"><ImagePlus size={22}/><span>No design photos or clips added</span></div>}
