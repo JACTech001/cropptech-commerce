@@ -84,3 +84,23 @@
     transition-duration: .01ms !important;
   }
 }
+
+/* Route-level transition: the App Router keeps navigation client-side. */
+@keyframes admin-route-enter {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); filter: blur(2px); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+}
+.admin-route-transition {
+  min-width: 0;
+  animation: admin-route-enter .34s cubic-bezier(.2,.75,.25,1) both;
+}
+.admin-route-loading .admin-wrap { animation: admin-enter .24s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .admin-route-transition,
+  .admin-route-loading,
+  .admin-route-loading * {
+    animation: none !important;
+    transition: none !important;
+    filter: none !important;
+  }
+}
