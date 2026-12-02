@@ -1,4 +1,4 @@
-/* Compact, image-led collection cards on small screens. */
+/* Compact, image-led collection cards on small screens. The homepage collection section has its own final layout rules in globals.css. */
 @media (max-width: 640px) {
   .collection-grid {
     grid-template-columns: 1fr;
