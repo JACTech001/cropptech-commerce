@@ -32,9 +32,9 @@ export default async function TailorProductPage({ params }) {
       </header>
       <div className="custom-design-wrap">
         <div className="custom-design-intro">
-          <p className="eyebrow">CROPPTECH / TAILOR-ON-DEMAND</p>
-          <h1>Love the design.<br/><em>Make it yours.</em></h1>
-          <p>Start with the design you selected. Tell us how you would like it made, and our team will review your request before confirming the price and production details.</p>
+          <p className="eyebrow">CROPPTECH / PERSONAL DESIGN STUDIO</p>
+          <h1>Made around<br/><em>your style.</em></h1>
+          <p>Keep the design you love. Choose the details that matter to you and our team will guide your piece from idea to finished look.</p>
           <div className="custom-design-image"><Image src={product.images[0].secureUrl} alt={product.images[0].altText || product.name} fill sizes="(max-width: 900px) 100vw, 42vw" priority style={{objectFit:"cover"}}/></div>
         </div>
         <CustomDesignRequestForm product={{
