@@ -31,16 +31,6 @@ const categories = [
 ];
 
 
-function homepageBackgroundStyle(item) {
-  if (!item?.url) return undefined;
-  return {
-    backgroundImage: `url("${item.url}")`,
-    backgroundSize: item.fitMode === "contain" ? "contain" : "cover",
-    backgroundPosition: item.position || "center center",
-    backgroundRepeat: "no-repeat",
-  };
-}
-
 export default function HomePage({ firstName, initialHomepageMedia = {} }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -216,38 +206,28 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         </div>
 
         <div className="collection-grid">
-          {collections.map((item, index) => (
-            <Link className="collection-card" href={homepageSlotHref(["collection_men", "collection_women", "collection_unisex"][index], item.href)} key={item.title}>
-              <div className="collection-image">
-                {homepageMedia[["collection_men", "collection_women", "collection_unisex"][index]]?.url && (
-                  <Image
-                    src={homepageMedia[["collection_men", "collection_women", "collection_unisex"][index]].url}
-                    alt={homepageMedia[["collection_men", "collection_women", "collection_unisex"][index]].altText || item.title}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 33vw"
-                    style={{
-                      objectFit: homepageMedia[["collection_men", "collection_women", "collection_unisex"][index]].fitMode === "contain" ? "contain" : "cover",
-                      objectPosition: homepageMedia[["collection_men", "collection_women", "collection_unisex"][index]].position || "center center",
-                    }}
-                    unoptimized
-                  />
-                )}
-                <span className="round-arrow"><ArrowUpRight size={20} /></span>
-              </div>
-              <div className="collection-card-copy">
-                <div>
-                  <h3>{item.title}</h3>
-                  <p>{item.description}</p>
+          {collections.map((item, index) => {
+            const slotKey = ["collection_men", "collection_women", "collection_unisex"][index];
+            const media = homepageMedia[slotKey];
+            const designHref = homepageSlotHref(slotKey, item.href);
+            return (
+              <article className="collection-card" key={item.title}>
+                <div className="collection-image">
+                  {media?.url && <ProductImageViewer src={media.url} alt={media.altText || item.title} className="homepage-media-viewer" sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 33vw" imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref={linkedHomepageProduct(slotKey)?.slug ? designHref : ""} />}
+                  <Link className="round-arrow" href={designHref} aria-label={`View ${item.title}`}><ArrowUpRight size={20} /></Link>
                 </div>
-                <ArrowRight size={19} strokeWidth={1.5} />
-              </div>
-            </Link>
-          ))}
+                <Link className="collection-card-copy" href={designHref}>
+                  <div><h3>{item.title}</h3><p>{item.description}</p></div>
+                  <ArrowRight size={19} strokeWidth={1.5} />
+                </Link>
+              </article>
+            );
+          })}
         </div>
       </section>
 
       <section className="linen-section" id="linen">
-        <Link href={homepageSlotHref("linen_feature", "/shop?collection=linen")} className="linen-photo" aria-label="View the featured bespoke linen design" style={homepageBackgroundStyle(homepageMedia.linen_feature)} />
+        <ProductImageViewer src={homepageMedia.linen_feature?.url} alt={homepageMedia.linen_feature?.altText || "Featured bespoke linen design"} className="linen-photo" sizes="(max-width: 760px) 100vw, 55vw" imageFit={homepageMedia.linen_feature?.fitMode === "contain" ? "contain" : "cover"} productHref={linkedHomepageProduct("linen_feature")?.slug ? homepageSlotHref("linen_feature", "/shop?collection=linen") : ""} />
         <div className="linen-copy">
           <p className="eyebrow">BESPOKE LINEN WEAR</p>
           <h2>Exclusively tailored<br /><em>to your style.</em></h2>
@@ -286,10 +266,19 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
           <Link href="/shop?collection=linen" className="text-link">EXPLORE LINEN WEAR <ArrowUpRight size={16} /></Link>
         </div>
         <div className="moodboard-grid">
-          <Link href={homepageSlotHref("moodboard_men", "/shop?collection=linen")} className={`moodboard-tile moodboard-tile-tall${homepageMedia.moodboard_men?.url ? " has-image" : ""}`}>{homepageMedia.moodboard_men?.url && <Image src={homepageMedia.moodboard_men.url} alt={homepageMedia.moodboard_men.altText || "Men's beige linen outfit"} fill style={{ objectFit: homepageMedia.moodboard_men?.fitMode === "contain" ? "contain" : "cover", objectPosition: homepageMedia.moodboard_men?.position || "center center" }} sizes="(max-width: 640px) 100vw, 40vw" />}<span>THE MEN&apos;S LINEN EDIT</span></Link>
-          <Link href={homepageSlotHref("moodboard_women", "/shop?collection=linen")} className={`moodboard-tile${homepageMedia.moodboard_women?.url ? " has-image" : ""}`}>{homepageMedia.moodboard_women?.url && <Image src={homepageMedia.moodboard_women.url} alt={homepageMedia.moodboard_women.altText || "Woman wearing a relaxed linen outfit"} fill style={{ objectFit: homepageMedia.moodboard_women?.fitMode === "contain" ? "contain" : "cover", objectPosition: homepageMedia.moodboard_women?.position || "center center" }} sizes="(max-width: 640px) 50vw, 30vw" />}<span>SOFT, RELAXED SILHOUETTES</span></Link>
-          <Link href={homepageSlotHref("moodboard_details", "/shop?collection=linen")} className={`moodboard-tile${homepageMedia.moodboard_details?.url ? " has-image" : ""}`}>{homepageMedia.moodboard_details?.url && <Image src={homepageMedia.moodboard_details.url} alt={homepageMedia.moodboard_details.altText || "Neutral linen garments on wooden hangers"} fill style={{ objectFit: homepageMedia.moodboard_details?.fitMode === "contain" ? "contain" : "cover", objectPosition: homepageMedia.moodboard_details?.position || "center center" }} sizes="(max-width: 640px) 50vw, 30vw" />}<span>THE DETAILS</span></Link>
-          <Link href={homepageSlotHref("moodboard_everyday", "/shop?collection=linen")} className={`moodboard-tile${homepageMedia.moodboard_everyday?.url ? " has-image" : ""}`}>{homepageMedia.moodboard_everyday?.url && <Image src={homepageMedia.moodboard_everyday.url} alt={homepageMedia.moodboard_everyday.altText || "Men's white linen outfit"} fill style={{ objectFit: homepageMedia.moodboard_everyday?.fitMode === "contain" ? "contain" : "cover", objectPosition: homepageMedia.moodboard_everyday?.position || "center center" }} sizes="(max-width: 640px) 50vw, 30vw" />}<span>MADE FOR EVERYDAY</span></Link>
+          {[
+            { key: "moodboard_men", label: "THE MEN'S LINEN EDIT", alt: "Men's beige linen outfit", tall: true, sizes: "(max-width: 640px) 100vw, 40vw" },
+            { key: "moodboard_women", label: "SOFT, RELAXED SILHOUETTES", alt: "Woman wearing a relaxed linen outfit", sizes: "(max-width: 640px) 50vw, 30vw" },
+            { key: "moodboard_details", label: "THE DETAILS", alt: "Neutral linen garments on wooden hangers", sizes: "(max-width: 640px) 50vw, 30vw" },
+            { key: "moodboard_everyday", label: "MADE FOR EVERYDAY", alt: "Men's white linen outfit", sizes: "(max-width: 640px) 50vw, 30vw" },
+          ].map((tile) => {
+            const media = homepageMedia[tile.key];
+            const designHref = homepageSlotHref(tile.key, "/shop?collection=linen");
+            return <div key={tile.key} className={`moodboard-tile${tile.tall ? " moodboard-tile-tall" : ""}${media?.url ? " has-image" : ""}`}>
+              {media?.url && <ProductImageViewer src={media.url} alt={media.altText || tile.alt} className="homepage-media-viewer" sizes={tile.sizes} imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref={linkedHomepageProduct(tile.key)?.slug ? designHref : ""} />}
+              <Link href={designHref} className="moodboard-tile-link">{tile.label}</Link>
+            </div>;
+          })}
         </div>
         <p className="moodboard-note">Select an outfit to view its design, explore the gallery and customise it to your preferences.</p>
       </section>
@@ -303,16 +292,20 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
           <Link href="/shop" className="text-link">SHOP ALL COLLECTIONS <ArrowUpRight size={16} /></Link>
         </div>
         <div className="category-grid">
-          {categories.map((category, index) => (
-            <Link href={homepageSlotHref(["category_linen_wear", "category_linen_sets", "category_linen_dresses"][index], category.href)} className="category-card" key={category.name}>
-              <div className="category-image" style={homepageBackgroundStyle(homepageMedia[["category_linen_wear", "category_linen_sets", "category_linen_dresses"][index]])}>
+          {categories.map((category, index) => {
+            const slotKey = ["category_linen_wear", "category_linen_sets", "category_linen_dresses"][index];
+            const media = homepageMedia[slotKey];
+            const designHref = homepageSlotHref(slotKey, category.href);
+            return <article className="category-card" key={category.name}>
+              <div className="category-image">
+                {media?.url && <ProductImageViewer src={media.url} alt={media.altText || category.name} className="homepage-media-viewer" sizes="(max-width: 760px) 80vw, 33vw" imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref={linkedHomepageProduct(slotKey)?.slug ? designHref : ""} />}
               </div>
-              <div className="category-meta">
+              <Link href={designHref} className="category-meta">
                 <div><h3>{category.name}</h3><p>{category.detail}</p></div>
                 <ArrowUpRight size={18} />
-              </div>
-            </Link>
-          ))}
+              </Link>
+            </article>;
+          })}
         </div>
       </section>
 
