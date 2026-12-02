@@ -190,7 +190,7 @@ export default function AdminBulkProductImport() {
         const remaining = current.filter((group) => !savedIds.has(group.id));
         return remaining.length ? remaining : [newGroup(Date.now())];
       });
-      setMessage(saved.length + " draft product(s) created successfully. " + (failed.length ? failed.length + " group(s) still need attention." : "You can now add variants and review them in the product catalogue."));
+      setMessage(saved.length + " draft product(s) created successfully. " + (failed.length ? failed.length + " group(s) still need attention." : "You can now add design options, pricing and personalisation details in the product catalogue."));
     }
     if (failed.length) setError(failed.join(" | "));
 
@@ -250,7 +250,7 @@ export default function AdminBulkProductImport() {
         </section>
 
         <section className="admin-bulk-groups">
-          <div className="admin-bulk-section-heading"><div><p className="eyebrow">STEP 03 / PRODUCT DETAILS</p><h2>Prepare each product listing</h2><p>Each group becomes its own unpublished draft product. Add sizes, colours, prices and stock later in the catalogue editor.</p></div></div>
+          <div className="admin-bulk-section-heading"><div><p className="eyebrow">STEP 03 / PRODUCT DETAILS</p><h2>Prepare each product listing</h2><p>Each group becomes its own unpublished bespoke design. Add personalisation choices, sizes, colours and pricing later in the catalogue editor.</p></div></div>
           <div className="admin-bulk-group-list">
             {grouped.map((group, index) => (
               <article className="admin-bulk-group-card" key={group.id}>
