@@ -82,17 +82,12 @@ export default function ShopPage() {
       </header>
       <section className="shop-hero">
         <div>
-          <p className="eyebrow">{collectionMode === "linen" ? "CROPPTECH / BESPOKE LINEN WEAR" : "CROPPTECH / FASHION COLLECTIONS"}</p>
-          <h1>{collectionMode === "linen" ? <>Bespoke linen.<br /><em>Made personal.</em></> : audience === "All" ? <>Fashion, made to<br /><em>reflect you.</em></> : <>{audience === "Unisex" ? "Unisex" : "The " + audience.toLowerCase() + "'s"}<br /><em>fashion edit.</em></>}</h1>
-          <p>{collectionMode === "linen" ? "Discover linen designs and make them personal with considered details and a fit that feels right." : "Explore bespoke clothing and accessories. Choose your preferred details, share your measurements and make each design your own."}</p>
+          <p className="eyebrow">{collectionMode === "linen" ? "CROPPTECH / BESPOKE LINEN" : "CROPPTECH / BESPOKE FASHION"}</p>
+          <h1>{collectionMode === "linen" ? <>Bespoke linen.<br /><em>Made personal.</em></> : <>Your style.<br /><em>Your design.</em> Made for you.</>}</h1>
+          <p>{collectionMode === "linen" ? "Explore linen designs. Customise your look. Wear it your way." : "Explore designs. Customise your look. Wear it your way."}</p>
         </div>
-        <span className="shop-hero-index">CLOTHING / ACCESSORIES / YOUR STYLE</span>
       </section>
       <section className="shop-catalogue">
-        <div className="catalogue-heading">
-          <div><p className="eyebrow">THE CROPPTECH COLLECTIONS</p><h2>{collectionMode === "linen" ? "Bespoke linen wear" : audience === "All" ? "Explore fashion" : "Shop " + audience.toLowerCase()} <span>({visibleProducts.length})</span></h2></div>
-          <label className="shop-search"><Search size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search products, styles or colours" aria-label="Search products, styles or colours" /></label>
-        </div>
         <div className="shop-controls">
           <div className="audience-tabs" aria-label="Filter by collection">
             {audiences.map((item) => <button key={item} className={audience === item ? "active" : ""} onClick={() => chooseAudience(item)}>{item.toUpperCase()}</button>)}
@@ -101,6 +96,7 @@ export default function ShopPage() {
             <label><SlidersHorizontal size={15} /><select value={category} onChange={(event) => setCategory(event.target.value)} aria-label="Filter by category">{categories.map((item) => <option key={item}>{item}</option>)}</select></label>
             <label className="sort-label"><span>SORT</span><select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort products"><option value="featured">Featured</option><option value="name">Name A–Z</option><option value="audience">Audience</option></select></label>
           </div>
+          <label className="shop-search"><Search size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search designs" aria-label="Search designs" /></label>
         </div>
         <div className="shop-product-grid">
           {catalogueLoading ? <ProductGridSkeleton count={8} /> : visibleProducts.map((product) => (
