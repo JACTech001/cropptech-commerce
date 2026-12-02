@@ -2,7 +2,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, ArrowUpRight, Check, Info, UserRound } from "lucide-react";
 import StorePageShell from "../../../components/StorePageShell";
-import ProductAddButton from "../../../components/ProductAddButton";
 import ProductGallery from "../../../components/ProductGallery";
 import { CartLink } from "../../../components/CartProvider";
 import { CurrencySelector, ProductPrice } from "../../../components/CurrencyProvider";
