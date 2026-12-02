@@ -13,6 +13,7 @@ import {
   Music2,
 } from "lucide-react";
 import ProductAddButton from "../components/ProductAddButton";
+import ProductImageViewer from "../components/ProductImageViewer";
 import { CartLink } from "../components/CartProvider";
 import { CurrencySelector, ProductPrice } from "../components/CurrencyProvider";
 import AuthAccountControl from "../components/AuthAccountControl";
@@ -261,7 +262,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
           {productsLoading ? <p className="home-products-state">Loading products from the store…</p> : productsError ? <p className="home-products-state" role="status">{productsError}</p> : homepageProducts.length === 0 ? <p className="home-products-state">Our products will appear here as soon as they are published in the store.</p> : homepageProducts.map((product) => {
             const slug = product.slug;
             return <article className="home-featured-card" key={product.id}>
-              <Link href={"/shop/" + slug} className="home-featured-image"><Image src={product.image} alt={product.name} fill sizes="(max-width: 800px) 100vw, 33vw" /><span>{product.tag}</span></Link>
+              <ProductImageViewer src={product.image} alt={product.name} className="home-featured-image" sizes="(max-width: 800px) 100vw, 33vw" tag={product.tag} customisableLabel={product.supportsMadeToMeasure ? "CUSTOMISE YOUR FIT" : (product.supportsMadeToOrder || product.supportsBespoke) ? "CUSTOMISE THIS DESIGN" : null} />
               <div className="home-featured-meta">
                 <p className="home-product-category">{product.audience} / {product.category}</p>
                 <h3><Link href={"/shop/" + slug}>{product.name}</Link></h3>
@@ -269,7 +270,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
                 <div className="home-product-price-row"><span>PRICE</span><ProductPrice amount={product.price} className="home-price" /></div>
               </div>
               {product.supportsReadyMade && product.variants?.length > 0 && <ProductAddButton product={{ ...product, slug }} />}
-              {(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) && <Link className="home-card-tailor-link" href={"/shop/" + slug}>MAKE THIS DESIGN YOURS <ArrowUpRight size={14}/></Link>}
+              {(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) && <Link className="home-card-tailor-link" href={"/shop/" + slug + "/tailor"}>CUSTOMISE YOUR FIT <ArrowUpRight size={14}/></Link>}
             </article>;
           })}
         </div>
