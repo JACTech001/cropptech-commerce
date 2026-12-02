@@ -20,7 +20,7 @@ export default function ProductImageViewer({ src, alt, className = "", sizes = "
   }, [open]);
 
   if (!src) return null;
-  const isVideo = /\\/video\\/upload\\//.test(src) || /\\.(mp4|mov|webm)(?:[?#]|$)/i.test(src);
+  const isVideo = /\/video\/upload\//.test(src) || /\.(mp4|mov|webm)(?:[?#]|$)/i.test(src);
 
   return (
     <>
