@@ -23,10 +23,8 @@ export async function GET() {
   const sellableRecords = records.filter((product) => product.images.length > 0);
 
   const products = sellableRecords.map((product) => {
-    const prices = product.variants.map((variant) => Number(variant.price));
     const colours = [...new Set(product.variants.map((variant) => variant.colour))];
-    const hasStock = true;
-    const featured = configured ? selectedOrder.has(product.id) && hasStock : product.isFeatured;
+    const featured = configured ? selectedOrder.has(product.id) : product.isFeatured;
     return {
       id: product.id,
       name: product.name,
