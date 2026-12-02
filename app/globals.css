@@ -3,11 +3,11 @@
 :root {
   --red: #a40000;
   --red-dark: #790000;
-  --ink: #252321;
-  --muted: #77716b;
-  --cream: #f4f0e9;
-  --paper: #fbfaf7;
-  --line: #ded9d1;
+  --ink: #000000;
+  --muted: #666666;
+  --cream: #ffffff;
+  --paper: #ffffff;
+  --line: #e7e7e7;
 }
 
 * { box-sizing: border-box; }
@@ -94,7 +94,7 @@ h1, h2, h3, p { margin-top: 0; }
 .section-heading .eyebrow, .linen-copy .eyebrow, .brand-note .eyebrow, .newsletter .eyebrow { color: var(--red); margin-bottom: 17px; }
 .section-heading h2, .linen-copy h2, .brand-note h2, .newsletter h2 { font-size: clamp(43px, 5vw, 64px); line-height: 1.02; font-weight: 500; letter-spacing: -2.4px; margin: 0; }
 .section-aside { max-width: 290px; color: var(--muted); font-size: 12px; line-height: 1.8; margin: 0 0 5px; }
-.collection-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+ .collection-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
 .collection-image { height: clamp(340px, 48vw, 590px); background-size: cover; background-position: center; position: relative; overflow: hidden; background-color: #fff; }
 .collection-card:nth-child(1) .collection-image { background-position: center 25%; }
 .collection-card:nth-child(2) .collection-image { background-position: center 30%; }
@@ -138,13 +138,13 @@ h1, h2, h3, p { margin-top: 0; }
 .email-field button { width: 45px; border: 0; background: transparent; cursor: pointer; color: var(--red); }
 .newsletter-form small { display: block; color: #99918a; font-size: 9px; margin-top: 12px; }
 
-.site-footer { background: #262321; color: white; padding: 47px 6.2% 25px; }
-.footer-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 42px; border-bottom: 1px solid rgba(255,255,255,.17); }
+.site-footer { background: #fff; color: #111; border-top: 1px solid #e7e7e7; padding: 47px 6.2% 25px; }
+.footer-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 42px; border-bottom: 1px solid #e7e7e7; }
 
-.footer-top > p { margin: 0; color: rgba(255,255,255,.65); font-size: 9px; letter-spacing: 1.7px; }
+.footer-top > p { margin: 0; color: #555; font-size: 9px; letter-spacing: 1.7px; }
 .social-links { display: flex; gap: 19px; }
-.social-links a { color: rgba(255,255,255,.8); }
-.footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 24px; color: rgba(255,255,255,.52); font-size: 8px; letter-spacing: .8px; }
+.social-links a { color: #111; }
+.footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 24px; color: #666; font-size: 8px; letter-spacing: .8px; }
 .footer-bottom div { display: flex; gap: 22px; }
 .footer-bottom a { color: rgba(255,255,255,.75); font-size: 8px; }
 
@@ -262,7 +262,7 @@ h1, h2, h3, p { margin-top: 0; }
 .shop-bottom-cta .eyebrow { color: rgba(255,255,255,.7); margin-bottom: 15px; }
 .shop-bottom-cta h2 { font-size: clamp(43px, 5vw, 62px); font-weight: 500; line-height: 1.02; letter-spacing: -2px; margin: 0 0 25px; }
 .shop-bottom-cta .text-link { color: white; border-color: white; }
-.shop-footer { padding: 24px 6.2%; display: flex; justify-content: space-between; gap: 20px; background: #262321; color: rgba(255,255,255,.65); font-size: 8px; letter-spacing: 1px; }
+.shop-footer { padding: 24px 6.2%; display: flex; justify-content: space-between; gap: 20px; background: #fff; color: #333; border-top: 1px solid #e7e7e7; font-size: 8px; letter-spacing: 1px; }
 @media (max-width: 900px) { .shop-catalogue { padding-left: 7%; padding-right: 7%; } .shop-hero { padding-left: 7%; padding-right: 7%; } .shop-product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
   .shop-topbar { height: 72px; padding: 0 5%; }
@@ -5645,4 +5645,13 @@ html[data-admin-theme="dark"] .admin-production-details pre { background:#11161d
   .admin-shell .admin-studio-banner { padding:22px 18px; }
   .admin-studio-banner-actions { width:100%; }
   .admin-studio-banner-actions a { flex:1; }
+}
+
+
+/* Three fashion collection edits: men, women and unisex. */
+@media (max-width: 900px) {
+  .collection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .collection-grid { grid-template-columns: 1fr; }
 }
