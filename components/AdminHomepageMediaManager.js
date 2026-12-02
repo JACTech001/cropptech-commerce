@@ -330,32 +330,35 @@ export default function AdminHomepageMediaManager() {
             <article className="admin-home-media-card" key={slot.key}>
               <div className="admin-home-media-card-heading"><span>{slot.title}</span><small>{slot.ratio}</small></div>
               <div className="admin-home-media-location">{slot.location}</div>
-              <div className="admin-home-media-preview" style={{ aspectRatio: slot.frame || "4 / 3" }}>
+              <div className="admin-home-media-preview">
                 {item?.url ? <Image src={item.url} alt={item.altText || slot.title} fill sizes="(max-width: 700px) 100vw, 33vw" style={{ objectFit: item.fitMode === "contain" ? "contain" : "cover", objectPosition: item.position || (slot.key === "hero_main" ? (item.positionDesktop || "center center") : "center center") }} unoptimized /> : <div className="admin-home-media-empty"><ImagePlus size={25}/><span>Not assigned to the homepage yet</span><small>Choose an image above to display this position.</small></div>}
               </div>
-              {slot.key === "hero_main" && item?.url && <div className="admin-home-media-position-controls">
+              {slot.key === "hero_main" && item?.url && <details className="admin-home-media-advanced">
+                <summary>Image framing &amp; desktop adaptation</summary>
+                
                 <label>Desktop image position<select value={item.positionDesktop || "center center"} onChange={(event) => setMedia((current) => ({ ...current, hero_main: { ...current.hero_main, positionDesktop: event.target.value } }))}><option value="left top">Top left</option><option value="center top">Top centre</option><option value="right top">Top right</option><option value="left center">Middle left</option><option value="center center">Centre</option><option value="right center">Middle right</option><option value="left bottom">Bottom left</option><option value="center bottom">Bottom centre</option><option value="right bottom">Bottom right</option></select></label>
                 <label>Mobile image position<select value={item.positionMobile || "58% center"} onChange={(event) => setMedia((current) => ({ ...current, hero_main: { ...current.hero_main, positionMobile: event.target.value } }))}><option value="left top">Top left</option><option value="center top">Top centre</option><option value="right top">Top right</option><option value="left center">Middle left</option><option value="center center">Centre</option><option value="right center">Middle right</option><option value="left bottom">Bottom left</option><option value="center bottom">Bottom centre</option><option value="right bottom">Bottom right</option><option value="58% center">Original mobile position</option></select></label>
                 <p>These controls move the visible area of the same image. They do not stretch it or add side backgrounds.</p>
-              </div>}
-              {slot.key === "hero_main" && item?.url && <div className="admin-home-ai-tool">
+                
+                
                 <div className="admin-home-ai-heading"><div><strong>Desktop image adaptation</strong><span>Create a landscape version without cropping the original portrait.</span></div><WandSparkles size={18}/></div>
                 <label className="admin-home-ai-mode">Background treatment
-                  <select value={adaptationMode} onChange={(event) => setAdaptationMode(event.target.value)} disabled={adaptingHero}>
-                    <option value="blur">Blurred extension of the photo</option><option value="warm">Warm linen gradient</option><option value="light">Soft neutral gradient</option><option value="dark">Deep neutral gradient</option>
-                  </select>
+                <select value={adaptationMode} onChange={(event) => setAdaptationMode(event.target.value)} disabled={adaptingHero}>
+                <option value="blur">Blurred extension of the photo</option><option value="warm">Warm linen gradient</option><option value="light">Soft neutral gradient</option><option value="dark">Deep neutral gradient</option>
+                </select>
                 </label>
                 <button type="button" className="admin-primary-button admin-home-ai-button" onClick={createHeroDesktopAdaptation} disabled={adaptingHero || uploadingKey !== ""}>
-                  {adaptingHero ? <LoaderCircle size={15} className="admin-spin"/> : <WandSparkles size={15}/>}
-                  {adaptingHero ? "CREATING DESKTOP VERSION…" : item.desktopUrl ? "RECREATE DESKTOP VERSION" : "CREATE DESKTOP VERSION"}
+                {adaptingHero ? <LoaderCircle size={15} className="admin-spin"/> : <WandSparkles size={15}/>}
+                {adaptingHero ? "CREATING DESKTOP VERSION…" : item.desktopUrl ? "RECREATE DESKTOP VERSION" : "CREATE DESKTOP VERSION"}
                 </button>
                 {item.desktopUrl && <div className="admin-home-ai-previews">
-                  <div><span>DESKTOP · 16:9</span><div className="admin-home-ai-preview landscape"><Image src={item.desktopUrl} alt="Adapted landscape desktop hero preview" fill sizes="(max-width: 700px) 100vw, 40vw" unoptimized /></div></div>
-                  <div><span>MOBILE · ORIGINAL</span><div className="admin-home-ai-preview portrait"><Image src={item.url} alt="Original portrait mobile hero preview" fill sizes="(max-width: 700px) 100vw, 20vw" unoptimized /></div></div>
+                <div><span>DESKTOP · 16:9</span><div className="admin-home-ai-preview landscape"><Image src={item.desktopUrl} alt="Adapted landscape desktop hero preview" fill sizes="(max-width: 700px) 100vw, 40vw" unoptimized /></div></div>
+                <div><span>MOBILE · ORIGINAL</span><div className="admin-home-ai-preview portrait"><Image src={item.url} alt="Original portrait mobile hero preview" fill sizes="(max-width: 700px) 100vw, 20vw" unoptimized /></div></div>
                 </div>}
                 <p className="admin-home-ai-note">Upload a clear, high-resolution image, then create and review its desktop version here; your original image remains available for mobile.</p>
-              </div>}
-              {item?.url && <><div className="admin-home-media-current"><Check size={13}/> Custom image selected</div>{slot.key !== "hero_main" && <div className="admin-home-media-display-controls"><label>Image display<select value={item.fitMode || "cover"} onChange={(event) => setMedia((current) => ({ ...current, [slot.key]: { ...current[slot.key], fitMode: event.target.value } }))}><option value="cover">Fill frame · may crop edges</option><option value="contain">Show full image · no cropping</option></select></label><label>Image focus<select value={item.position || "center center"} onChange={(event) => setMedia((current) => ({ ...current, [slot.key]: { ...current[slot.key], position: event.target.value } }))}><option value="center center">Centre</option><option value="center top">Top</option><option value="center bottom">Bottom</option><option value="left center">Left</option><option value="right center">Right</option></select></label></div>}</>}
+                
+              </details>}
+              {item?.url ? <><div className="admin-home-media-current"><Check size={13}/> Custom image selected</div>{slot.key !== "hero_main" && <div className="admin-home-media-display-controls"><label>Image display<select value={item.fitMode || "cover"} onChange={(event) => setMedia((current) => ({ ...current, [slot.key]: { ...current[slot.key], fitMode: event.target.value } }))}><option value="cover">Fill frame · may crop edges</option><option value="contain">Show full image · no cropping</option></select></label><label>Image focus<select value={item.position || "center center"} onChange={(event) => setMedia((current) => ({ ...current, [slot.key]: { ...current[slot.key], position: event.target.value } }))}><option value="center center">Centre</option><option value="center top">Top</option><option value="center bottom">Bottom</option><option value="left center">Left</option><option value="right center">Right</option></select></label></div>}</> : <div className="admin-home-media-card-meta-placeholder" aria-hidden="true" />}
               <div className="admin-home-media-card-actions">
                 <CloudinaryMediaLibraryPicker
                   remaining={1}
