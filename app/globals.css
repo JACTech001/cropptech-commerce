@@ -5796,3 +5796,203 @@ html[data-admin-theme="dark"] .admin-home-media-display-controls select { backgr
   .admin-home-media-card-meta-placeholder { min-height:97px; }
   .admin-home-media-card-actions { flex-wrap:nowrap; }
 }
+
+
+/* CroppTech site-wide card consistency: align repeated content without
+   forcing transactional records, tables or detail panels into fixed heights. */
+.collection-grid,
+.category-grid,
+.home-featured-grid,
+.shop-product-grid,
+.contact-channel-grid,
+.custom-method-options {
+  align-items:stretch;
+}
+.collection-card,
+.category-card,
+.shop-product-card,
+.home-featured-card,
+.contact-channel-card {
+  display:flex;
+  flex-direction:column;
+  height:100%;
+  min-width:0;
+}
+
+/* Editorial collection and category cards */
+.collection-image,
+.category-image {
+  width:100%;
+  height:auto;
+  aspect-ratio:4 / 5;
+  flex:0 0 auto;
+  overflow:hidden;
+}
+.collection-card-copy {
+  min-height:98px;
+  flex:1 1 auto;
+  align-items:center;
+}
+.collection-card-copy > div { display:flex; flex-direction:column; min-width:0; }
+.collection-card-copy h3 {
+  min-height:2.5em;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+}
+.collection-card-copy p {
+  min-height:3em;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+}
+.category-meta {
+  min-height:88px;
+  flex:1 1 auto;
+  align-items:center;
+}
+.category-meta > div { min-width:0; }
+.category-meta h3 {
+  min-height:2.5em;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+}
+.category-meta p {
+  min-height:2.8em;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+}
+
+/* Product cards: matching image, information and purchase-action rhythm */
+.shop-product-card,
+.home-featured-card { align-items:stretch; }
+.shop-product-image,
+.home-featured-image {
+  width:100%;
+  aspect-ratio:4 / 5;
+  flex:0 0 auto;
+}
+.shop-product-info,
+.home-featured-meta {
+  display:flex;
+  flex:1 1 auto;
+  flex-direction:column;
+  min-height:178px;
+}
+.shop-product-info h3,
+.home-featured-meta h3 {
+  min-height:2.7em;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+}
+.shop-product-tone,
+.home-product-tone {
+  min-height:2.8em;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+}
+.shop-product-price-row,
+.home-product-price-row { margin-top:auto; }
+.shop-product-card .cart-add-button,
+.home-featured-card .cart-add-button,
+.shop-product-card .shop-tailor-link,
+.home-featured-card .home-card-tailor-link { margin-top:10px; }
+.home-featured-card:last-child {
+  grid-column:auto;
+  max-width:none;
+}
+
+/* Contact channel cards share a consistent content and link baseline. */
+.contact-channel-card {
+  display:flex;
+  flex-direction:column;
+  min-height:310px;
+}
+.contact-channel-card > p:not(.eyebrow) {
+  min-height:5.5em;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:3;
+  overflow:hidden;
+}
+.contact-channel-link { margin-top:auto; }
+
+/* Support ticket previews keep variable text from stretching individual cards. */
+.customer-support-ticket-card {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  min-height:190px;
+}
+.customer-support-ticket-top {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+}
+.customer-support-ticket-top > span:first-child {
+  min-width:0;
+  line-height:1.5;
+}
+.customer-support-ticket-card h3 {
+  min-height:2.5em;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+}
+.customer-support-ticket-card > p {
+  min-height:3.4em;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+}
+.customer-support-ticket-bottom {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:auto;
+}
+.customer-support-ticket-bottom > span { min-width:0; }
+
+/* Bespoke choice tiles align their headings and descriptions. */
+.custom-method-options { align-items:stretch; }
+.custom-method-options button {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  height:100%;
+  min-height:160px;
+}
+.custom-method-options button span { flex:1 1 auto; }
+
+@media (max-width: 640px) {
+  .collection-image,
+  .category-image { aspect-ratio:4 / 5; }
+  .collection-card-copy { min-height:86px; }
+  .category-meta { min-height:78px; }
+  .category-meta h3 { font-size:12px; }
+  .shop-product-info,
+  .home-featured-meta { min-height:162px; }
+  .home-featured-card:last-child { grid-column:auto; max-width:none; }
+  .contact-channel-card { min-height:0; }
+  .contact-channel-card > p:not(.eyebrow) { min-height:5.5em; }
+  .customer-support-ticket-card { min-height:180px; padding:17px; }
+}
+@media (max-width: 380px) {
+  .shop-product-info,
+  .home-featured-meta { min-height:170px; }
+  .customer-support-ticket-top { flex-direction:column; }
+}
