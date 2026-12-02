@@ -3700,6 +3700,9 @@ h1, h2, h3, p { margin-top: 0; }
 .admin-home-media-card-heading > span { font-size:12px; font-weight:700; color:#222; }
 .admin-home-media-card-heading small { flex-shrink:0; padding:4px 6px; background:#f3f3f3; border-radius:4px; color:#666; font-size:9px; }
 .admin-home-media-location { min-height:34px; color:#777; font-size:10px; line-height:1.5; }
+.admin-home-media-product-link { display:grid; gap:6px; margin:10px 0 4px; color:#333; font-size:10px; font-weight:700; line-height:1.4; }
+.admin-home-media-product-link select { width:100%; min-height:36px; padding:0 9px; border:1px solid #d9d9d9; border-radius:6px; background:#fff; color:#222; font:inherit; font-weight:500; }
+.admin-home-media-product-link select:focus { outline:2px solid #a40000; outline-offset:1px; }
 .admin-home-media-preview { position:relative; aspect-ratio:16/10; overflow:hidden; margin:12px 0 9px; border-radius:7px; background:#f2f2f2; }
 .admin-home-media-preview img { object-fit:cover; }
 .admin-home-media-empty { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; color:#888; text-align:center; }

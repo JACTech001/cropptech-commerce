@@ -94,6 +94,11 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
   }, [menuOpen]);
 
   const homepageProducts = featuredSelectionConfigured ? products.filter((product) => product.featured).sort((a, b) => a.featuredOrder - b.featuredOrder).slice(0, 6) : products.slice(0, 6);
+  const linkedHomepageProduct = (key) => products.find((product) => product.id === homepageMedia[key]?.productId);
+  const homepageSlotHref = (key, fallback) => {
+    const linkedProduct = linkedHomepageProduct(key);
+    return linkedProduct?.slug ? `/shop/${linkedProduct.slug}` : fallback;
+  };
 
   const searchResults = searchQuery.trim()
     ? products.filter((product) => [product.name, product.category, product.audience, product.tone].some((value) => value.toLowerCase().includes(searchQuery.trim().toLowerCase())))
@@ -184,7 +189,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         </section>
       )}
 
-      <HeroCarousel homepageMedia={homepageMedia} />
+      <HeroCarousel homepageMedia={homepageMedia} products={products} />
 
       <section className="intro-strip" id="story">
         <p>BUSINESS MOVES WITH COMMERCE.</p>
@@ -212,7 +217,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
 
         <div className="collection-grid">
           {collections.map((item, index) => (
-            <Link className="collection-card" href={item.href} key={item.title}>
+            <Link className="collection-card" href={homepageSlotHref(["collection_men", "collection_women", "collection_unisex"][index], item.href)} key={item.title}>
               <div className="collection-image">
                 {homepageMedia[["collection_men", "collection_women", "collection_unisex"][index]]?.url && (
                   <Image
@@ -242,12 +247,12 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
       </section>
 
       <section className="linen-section" id="linen">
-        <div className="linen-photo" style={homepageBackgroundStyle(homepageMedia.linen_feature)} />
+        <Link href={homepageSlotHref("linen_feature", "/shop?collection=linen")} className="linen-photo" aria-label="View the featured bespoke linen design" style={homepageBackgroundStyle(homepageMedia.linen_feature)} />
         <div className="linen-copy">
           <p className="eyebrow">BESPOKE LINEN WEAR</p>
           <h2>Exclusively tailored<br /><em>to your style.</em></h2>
           <p>Choose a linen design, personalise its details and make it yours. For selected pieces, add your measurements for a more personal fit.</p>
-          <Link href="/shop?collection=linen" className="text-link">EXPLORE BESPOKE LINEN <ArrowUpRight size={16} /></Link>
+          <Link href={homepageSlotHref("linen_feature", "/shop?collection=linen")} className="text-link">EXPLORE BESPOKE LINEN <ArrowUpRight size={16} /></Link>
           <span className="linen-caption">TEXTURE · MOVEMENT · SIMPLICITY</span>
         </div>
       </section>
@@ -281,12 +286,12 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
           <Link href="/shop?collection=linen" className="text-link">EXPLORE LINEN WEAR <ArrowUpRight size={16} /></Link>
         </div>
         <div className="moodboard-grid">
-          <Link href="/shop?collection=linen" className={`moodboard-tile moodboard-tile-tall${homepageMedia.moodboard_men?.url ? " has-image" : ""}`}>{homepageMedia.moodboard_men?.url && <Image src={homepageMedia.moodboard_men.url} alt={homepageMedia.moodboard_men.altText || "Men's beige linen outfit"} fill style={{ objectFit: homepageMedia.moodboard_men?.fitMode === "contain" ? "contain" : "cover", objectPosition: homepageMedia.moodboard_men?.position || "center center" }} sizes="(max-width: 640px) 100vw, 40vw" />}<span>THE MEN&apos;S LINEN EDIT</span></Link>
-          <Link href="/shop?collection=linen" className={`moodboard-tile${homepageMedia.moodboard_women?.url ? " has-image" : ""}`}>{homepageMedia.moodboard_women?.url && <Image src={homepageMedia.moodboard_women.url} alt={homepageMedia.moodboard_women.altText || "Woman wearing a relaxed linen outfit"} fill style={{ objectFit: homepageMedia.moodboard_women?.fitMode === "contain" ? "contain" : "cover", objectPosition: homepageMedia.moodboard_women?.position || "center center" }} sizes="(max-width: 640px) 50vw, 30vw" />}<span>SOFT, RELAXED SILHOUETTES</span></Link>
-          <Link href="/shop?collection=linen" className={`moodboard-tile${homepageMedia.moodboard_details?.url ? " has-image" : ""}`}>{homepageMedia.moodboard_details?.url && <Image src={homepageMedia.moodboard_details.url} alt={homepageMedia.moodboard_details.altText || "Neutral linen garments on wooden hangers"} fill style={{ objectFit: homepageMedia.moodboard_details?.fitMode === "contain" ? "contain" : "cover", objectPosition: homepageMedia.moodboard_details?.position || "center center" }} sizes="(max-width: 640px) 50vw, 30vw" />}<span>THE DETAILS</span></Link>
-          <Link href="/shop?collection=linen" className={`moodboard-tile${homepageMedia.moodboard_everyday?.url ? " has-image" : ""}`}>{homepageMedia.moodboard_everyday?.url && <Image src={homepageMedia.moodboard_everyday.url} alt={homepageMedia.moodboard_everyday.altText || "Men's white linen outfit"} fill style={{ objectFit: homepageMedia.moodboard_everyday?.fitMode === "contain" ? "contain" : "cover", objectPosition: homepageMedia.moodboard_everyday?.position || "center center" }} sizes="(max-width: 640px) 50vw, 30vw" />}<span>MADE FOR EVERYDAY</span></Link>
+          <Link href={homepageSlotHref("moodboard_men", "/shop?collection=linen")} className={`moodboard-tile moodboard-tile-tall${homepageMedia.moodboard_men?.url ? " has-image" : ""}`}>{homepageMedia.moodboard_men?.url && <Image src={homepageMedia.moodboard_men.url} alt={homepageMedia.moodboard_men.altText || "Men's beige linen outfit"} fill style={{ objectFit: homepageMedia.moodboard_men?.fitMode === "contain" ? "contain" : "cover", objectPosition: homepageMedia.moodboard_men?.position || "center center" }} sizes="(max-width: 640px) 100vw, 40vw" />}<span>THE MEN&apos;S LINEN EDIT</span></Link>
+          <Link href={homepageSlotHref("moodboard_women", "/shop?collection=linen")} className={`moodboard-tile${homepageMedia.moodboard_women?.url ? " has-image" : ""}`}>{homepageMedia.moodboard_women?.url && <Image src={homepageMedia.moodboard_women.url} alt={homepageMedia.moodboard_women.altText || "Woman wearing a relaxed linen outfit"} fill style={{ objectFit: homepageMedia.moodboard_women?.fitMode === "contain" ? "contain" : "cover", objectPosition: homepageMedia.moodboard_women?.position || "center center" }} sizes="(max-width: 640px) 50vw, 30vw" />}<span>SOFT, RELAXED SILHOUETTES</span></Link>
+          <Link href={homepageSlotHref("moodboard_details", "/shop?collection=linen")} className={`moodboard-tile${homepageMedia.moodboard_details?.url ? " has-image" : ""}`}>{homepageMedia.moodboard_details?.url && <Image src={homepageMedia.moodboard_details.url} alt={homepageMedia.moodboard_details.altText || "Neutral linen garments on wooden hangers"} fill style={{ objectFit: homepageMedia.moodboard_details?.fitMode === "contain" ? "contain" : "cover", objectPosition: homepageMedia.moodboard_details?.position || "center center" }} sizes="(max-width: 640px) 50vw, 30vw" />}<span>THE DETAILS</span></Link>
+          <Link href={homepageSlotHref("moodboard_everyday", "/shop?collection=linen")} className={`moodboard-tile${homepageMedia.moodboard_everyday?.url ? " has-image" : ""}`}>{homepageMedia.moodboard_everyday?.url && <Image src={homepageMedia.moodboard_everyday.url} alt={homepageMedia.moodboard_everyday.altText || "Men's white linen outfit"} fill style={{ objectFit: homepageMedia.moodboard_everyday?.fitMode === "contain" ? "contain" : "cover", objectPosition: homepageMedia.moodboard_everyday?.position || "center center" }} sizes="(max-width: 640px) 50vw, 30vw" />}<span>MADE FOR EVERYDAY</span></Link>
         </div>
-        <p className="moodboard-note">A visual style edit for inspiration. Product fabrics, styles and availability will be confirmed in the store catalogue.</p>
+        <p className="moodboard-note">Select an outfit to view its design, explore the gallery and customise it to your preferences.</p>
       </section>
 
       <section className="category-section section-pad" id="categories">
@@ -299,7 +304,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         </div>
         <div className="category-grid">
           {categories.map((category, index) => (
-            <Link href={category.href} className="category-card" key={category.name}>
+            <Link href={homepageSlotHref(["category_linen_wear", "category_linen_sets", "category_linen_dresses"][index], category.href)} className="category-card" key={category.name}>
               <div className="category-image" style={homepageBackgroundStyle(homepageMedia[["category_linen_wear", "category_linen_sets", "category_linen_dresses"][index]])}>
               </div>
               <div className="category-meta">

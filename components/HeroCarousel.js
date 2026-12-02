@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 
-export default function HeroCarousel({ homepageMedia = {} }) {
+export default function HeroCarousel({ homepageMedia = {}, products = [] }) {
   const slides = useMemo(() => {
     const primary = homepageMedia.hero_main?.url ? [homepageMedia.hero_main] : [];
     const extras = Array.isArray(homepageMedia.hero_slides)
@@ -27,6 +27,7 @@ export default function HeroCarousel({ homepageMedia = {} }) {
 
   const activeSlide = slides[activeIndex] || slides[0] || {};
   const hasImage = Boolean(activeSlide.url || activeSlide.desktopUrl);
+  const linkedProduct = products.find((product) => product.id === activeSlide.productId && product.slug);
   const desktopImage = activeSlide.desktopUrl || activeSlide.url;
   const mobileImage = activeSlide.url || activeSlide.desktopUrl;
   const imageStyle = hasImage ? {
@@ -48,7 +49,7 @@ export default function HeroCarousel({ homepageMedia = {} }) {
         <p className="eyebrow hero-eyebrow">CROPPTECH FASHION</p>
         <h1>Fashion, made to<br /><em>reflect you.</em></h1>
         <p className="hero-copy">Discover distinctive designs. Choose your style, personalise the details and make each look your own.</p>
-        <Link className="light-button" href="/shop">EXPLORE COLLECTIONS <ArrowUpRight size={16} /></Link>
+        <Link className="light-button" href={linkedProduct ? "/shop/" + linkedProduct.slug : "/shop"}>{linkedProduct ? "VIEW THIS DESIGN" : "EXPLORE COLLECTIONS"} <ArrowUpRight size={16} /></Link>
       </div>
       <p className="hero-side-note">DESIGNED AROUND YOUR STYLE</p>
       {slides.length > 1 && <>
