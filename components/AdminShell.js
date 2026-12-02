@@ -25,6 +25,7 @@ const sections = [
     { href: "/admin/featured-products", title: "Featured Products", icon: Star },
   ]},
   { id: "operations", label: "OPERATIONS", items: [
+    { href: "/admin/notifications", title: "Notifications", icon: Bell },
     { href: "/admin/payments", title: "Payment Reviews", icon: Bell },
     { href: "/admin/delivery", title: "Delivery", icon: Truck },
     { href: "/admin/returns", title: "Returns & Refunds", icon: RotateCcw },
@@ -90,6 +91,7 @@ export default function AdminShell({ children, email, adminName, isSuperAdmin = 
     { title: "Custom Requests", detail: "Review tailor-on-demand and bespoke design requests", href: "/admin/custom-requests" },
     { title: "Production", detail: "Track custom orders through making, quality checks and dispatch", href: "/admin/production" },
     { title: "Customer Support", detail: "Manage customer requests and replies", href: "/admin/support" },
+    { title: "Notifications", detail: "View store alerts and admin activity", href: "/admin/notifications" },
     { title: "Payment reviews", detail: "Review customer transfer submissions", href: "/admin/payments" },
     { title: "Delivery", detail: "Delivery zones, fees and estimates", href: "/admin/delivery" },
     { title: "Settings", detail: "Payment and store configuration", href: "/admin/settings" },

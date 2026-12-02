@@ -86,7 +86,7 @@ export default function AdminNotificationBell() {
               {!item.readAt && <button type="button" className={styles.readButton} onClick={() => markRead(item.id)} aria-label="Mark notification as read"/>}
             </article>)}</div> :
             <div className={styles.empty}><Bell size={20}/><strong>You’re all caught up</strong><span>New orders, payment reviews and stock alerts will appear here.</span></div>}
-          <footer><button type="button" onClick={load} disabled={loading}>Refresh</button></footer>
+          <footer><button type="button" onClick={load} disabled={loading}>Refresh</button><Link href="/admin/notifications" onClick={() => setOpen(false)}>View all notifications →</Link></footer>
         </section>
       </>}
     </div>
