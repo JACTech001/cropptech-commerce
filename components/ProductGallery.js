@@ -17,6 +17,7 @@ export default function ProductGallery({ images, name, tag }) {
         className="product-detail-image product-gallery-main"
         sizes="(max-width: 760px) 100vw, 55vw"
         tag={tag}
+        imageFit="contain"
       />
       {images.length > 1 && <div className="product-gallery-thumbnails" aria-label="Product gallery">
         {images.map((image, index) => <button type="button" key={image.id || image.secureUrl} className={active === index ? "active" : ""} onClick={() => setActive(index)} aria-label={"View product media " + (index + 1)} aria-pressed={active === index}>
