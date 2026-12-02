@@ -5669,3 +5669,58 @@ html[data-admin-theme="dark"] .admin-production-details pre { background:#11161d
 html[data-admin-theme="dark"] .admin-home-media-display-controls label { color:#ccc; }
 html[data-admin-theme="dark"] .admin-home-media-display-controls select { background:#11161d; color:#f0f2f5; border-color:#414b59; }
 @media(max-width:420px) { .admin-home-media-display-controls { grid-template-columns:1fr; } }
+
+
+/* CroppTech storefront and Store Front Studio alignment refinement */
+.collection-grid { align-items:start; }
+.collection-card { display:block; min-width:0; }
+.collection-image {
+  width:100%;
+  height:auto;
+  aspect-ratio:3 / 4;
+  position:relative;
+  overflow:hidden;
+  background:#f5f5f5;
+  background-image:none !important;
+}
+.collection-image > img { display:block; }
+.collection-card-copy { min-height:94px; align-items:center; gap:14px; }
+.collection-card-copy > div { min-width:0; }
+.collection-card-copy h3 { line-height:1.25; }
+.collection-card-copy p { line-height:1.6; }
+.admin-home-media-grid { align-items:stretch; grid-auto-rows:1fr; }
+.admin-home-media-card {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  height:100%;
+  padding:16px;
+  border:1px solid #dedede;
+  border-radius:4px;
+  box-shadow:0 2px 10px rgba(0,0,0,.035);
+}
+.admin-home-media-card-heading { min-height:38px; align-items:flex-start; }
+.admin-home-media-card-heading > span { line-height:1.45; }
+.admin-home-media-location { min-height:48px; line-height:1.55; }
+.admin-home-media-preview {
+  flex:0 0 auto;
+  width:100%;
+  margin:12px 0 12px;
+  border-radius:2px;
+  background:#f4f4f4;
+}
+.admin-home-media-preview > img { display:block; }
+.admin-home-media-current { min-height:20px; }
+.admin-home-media-display-controls { align-content:start; }
+.admin-home-media-card-actions { margin-top:auto; padding-top:12px; border-top:1px solid #ededed; }
+.admin-home-media-card-actions > :first-child { min-width:0; }
+@media(max-width:1000px) {
+  .admin-home-media-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:680px) {
+  .collection-image { aspect-ratio:4 / 5; }
+  .collection-card-copy { min-height:82px; }
+  .admin-home-media-grid { grid-template-columns:1fr; grid-auto-rows:auto; }
+  .admin-home-media-card { height:auto; }
+  .admin-home-media-location { min-height:0; }
+}
