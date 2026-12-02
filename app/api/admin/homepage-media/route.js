@@ -39,6 +39,13 @@ export async function PUT(request) {
   try { body = await request.json(); } catch { return error("Invalid homepage image settings."); }
   if (!body || typeof body.media !== "object" || Array.isArray(body.media)) return error("Provide valid homepage image settings.");
 
+  const requestedProductIds = [...new Set(SLOT_KEYS.map((key) => body.media[key]?.productId).filter((id) => typeof id === "string" && id.trim()))];
+  const linkedProducts = requestedProductIds.length
+    ? await prisma.product.findMany({ where: { id: { in: requestedProductIds }, status: "ACTIVE" }, select: { id: true } })
+    : [];
+  const activeProductIds = new Set(linkedProducts.map((product) => product.id));
+  if (requestedProductIds.some((id) => !activeProductIds.has(id))) return error("Choose a currently published bespoke design for each linked outfit.");
+
   const media = {};
   for (const key of SLOT_KEYS) {
     const item = body.media[key];
@@ -58,6 +65,7 @@ export async function PUT(request) {
       altText: typeof item.altText === "string" ? item.altText.trim().slice(0, 250) : "",
       width: Number.isFinite(Number(item.width)) ? Math.max(0, Math.min(20000, Math.round(Number(item.width)))) : 0,
       height: Number.isFinite(Number(item.height)) ? Math.max(0, Math.min(20000, Math.round(Number(item.height)))) : 0,
+      ...(key !== "hero_main" && item.productId ? { productId: item.productId } : {}),
       ...(key !== "hero_main" ? {
         fitMode: item.fitMode === "contain" ? "contain" : "cover",
         position: ["center center", "center top", "center bottom", "left center", "right center"].includes(item.position) ? item.position : "center center",
