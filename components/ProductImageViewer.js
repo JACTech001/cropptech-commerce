@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Maximize2, X, Play } from "lucide-react";
+import { X } from "lucide-react";
 
-export default function ProductImageViewer({ src, alt, className = "", sizes = "100vw", tag, customisableLabel, metaLabel, imageFit = "cover", productHref = "", customizeHref = "" }) {
+export default function ProductImageViewer({ src, alt, className = "", sizes = "100vw", imageFit = "cover", productHref = "", customizeHref = "" }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
