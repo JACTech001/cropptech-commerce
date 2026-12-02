@@ -12,10 +12,9 @@ import {
   X,
   Music2,
 } from "lucide-react";
-import ProductAddButton from "../components/ProductAddButton";
 import ProductImageViewer from "../components/ProductImageViewer";
 import { CartLink } from "../components/CartProvider";
-import { CurrencySelector, ProductPrice } from "../components/CurrencyProvider";
+import { CurrencySelector } from "../components/CurrencyProvider";
 import AuthAccountControl from "../components/AuthAccountControl";
 import HeroCarousel from "./HeroCarousel";
 
@@ -207,7 +206,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
             <h2>Fashion, made to reflect you.<br /><em>Find your own expression.</em></h2>
           </div>
           <p className="section-aside">
-            Explore distinctive fashion across Men, Women and Unisex. Choose ready-to-wear pieces or personalise selected designs to suit you.
+            Explore bespoke fashion across Men, Women and Unisex. Choose your details, share your measurements and make each design your own.
           </p>
         </div>
 
@@ -262,15 +261,14 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
           {productsLoading ? <p className="home-products-state">Loading products from the store…</p> : productsError ? <p className="home-products-state" role="status">{productsError}</p> : homepageProducts.length === 0 ? <p className="home-products-state">Our products will appear here as soon as they are published in the store.</p> : homepageProducts.map((product) => {
             const slug = product.slug;
             return <article className="home-featured-card" key={product.id}>
-              <ProductImageViewer src={product.image} alt={product.name} className="home-featured-image" sizes="(max-width: 800px) 100vw, 33vw" tag={product.tag} customisableLabel={product.supportsMadeToMeasure ? "CUSTOMISE YOUR FIT" : (product.supportsMadeToOrder || product.supportsBespoke) ? "CUSTOMISE THIS DESIGN" : null} />
+              <ProductImageViewer src={product.image} alt={product.name} className="home-featured-image" sizes="(max-width: 800px) 100vw, 33vw" tag={product.tag} customisableLabel="CUSTOMISE THIS DESIGN" />
               <div className="home-featured-meta">
                 <p className="home-product-category">{product.audience} / {product.category}</p>
                 <h3><Link href={"/shop/" + slug}>{product.name}</Link></h3>
-                <span className="home-product-tone">{product.tone} · {product.supportsMadeToMeasure ? "Made-to-measure available" : product.supportsMadeToOrder ? "Made to order available" : product.supportsBespoke ? "Bespoke requests welcome" : "Ready to wear"}</span>
-                <div className="home-product-price-row"><span>PRICE</span><ProductPrice amount={product.price} className="home-price" /></div>
+                <span className="home-product-tone">{product.tone} · Bespoke design</span>
+                <div className="home-product-price-row"><span>BESPOKE</span><span className="home-price">PRICE ON REQUEST</span></div>
               </div>
-              {product.supportsReadyMade && product.variants?.length > 0 && <ProductAddButton product={{ ...product, slug }} />}
-              {(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) && <Link className="home-card-tailor-link" href={"/shop/" + slug + "/tailor"}>CUSTOMISE YOUR FIT <ArrowUpRight size={14}/></Link>}
+              <Link className="home-card-tailor-link" href={"/shop/" + slug + "/tailor"}>CUSTOMISE THIS DESIGN <ArrowUpRight size={14}/></Link>}
             </article>;
           })}
         </div>
