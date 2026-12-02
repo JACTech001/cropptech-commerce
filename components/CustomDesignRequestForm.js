@@ -81,12 +81,12 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
       {product.customizationOptions?.length > 0 && <section className="custom-form-section">
         <p className="eyebrow">OPTIONS FOR THIS DESIGN</p>
         <div className="custom-form-fields">
-          {product.customizationOptions.map(option => <label key={option.id} className="custom-product-option">
-            {option.label}{option.isRequired && <span> · REQUIRED</span>}
-            {option.type === "SINGLE_SELECT" ? <select required={option.isRequired} value={customValues[option.key] || ""} onChange={event => setCustomValues(current => ({ ...current, [option.key]: event.target.value }))}><option value="">Choose an option</option>{(option.configuration?.choices || []).map(choice => <option key={choice} value={choice}>{choice}</option>)}</select> :
+          {product.customizationOptions.map(option => <div key={option.id} className="custom-product-option">
+            <span className="custom-product-option-label">{option.label}{option.isRequired && <span> · REQUIRED</span>}</span>
+            {option.type === "SINGLE_SELECT" ? <select aria-label={option.label} required={option.isRequired} value={customValues[option.key] || ""} onChange={event => setCustomValues(current => ({ ...current, [option.key]: event.target.value }))}><option value="">Choose an option</option>{(option.configuration?.choices || []).map(choice => <option key={choice} value={choice}>{choice}</option>)}</select> :
              option.type === "MULTI_SELECT" ? <div className="custom-multi-choice">{(option.configuration?.choices || []).map(choice => <label key={choice}><input type="checkbox" checked={(customValues[option.key] || []).includes(choice)} onChange={event => setCustomValues(current => ({ ...current, [option.key]: event.target.checked ? [...(current[option.key] || []), choice] : (current[option.key] || []).filter(value => value !== choice) }))}/>{choice}</label>)}</div> :
-             <input required={option.isRequired} type={option.type === "NUMBER" ? "number" : "text"} value={customValues[option.key] ?? ""} onChange={event => setCustomValues(current => ({ ...current, [option.key]: event.target.value }))} placeholder={option.type === "NUMBER" ? "Enter a number" : "Enter your preference"}/>}
-          </label>)}
+             <input aria-label={option.label} required={option.isRequired} type={option.type === "NUMBER" ? "number" : "text"} value={customValues[option.key] ?? ""} onChange={event => setCustomValues(current => ({ ...current, [option.key]: event.target.value }))} placeholder={option.type === "NUMBER" ? "Enter a number" : "Enter your preference"}/>}
+          </div>)}
         </div>
       </section>}
       {method === "MADE_TO_MEASURE" && <section className="custom-form-section">
