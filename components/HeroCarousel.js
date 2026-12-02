@@ -46,11 +46,11 @@ export default function HeroCarousel({ homepageMedia = {} }) {
       {hasImage && <div className="hero-shade" />}
       <div className="hero-content">
         <p className="eyebrow hero-eyebrow">CROPPTECH FASHION</p>
-        <h1>Find your style.<br /><em>Make it yours.</em></h1>
-        <p className="hero-copy">Discover clothing and accessories, with selected designs available to personalise.</p>
-        <Link className="light-button" href="/shop">SHOP THE COLLECTION <ArrowUpRight size={16} /></Link>
+        <h1>Fashion, made to<br /><em>reflect you.</em></h1>
+        <p className="hero-copy">Discover distinctive designs. Choose your style, personalise the details and make each look your own.</p>
+        <Link className="light-button" href="/shop">EXPLORE COLLECTIONS <ArrowUpRight size={16} /></Link>
       </div>
-      <p className="hero-side-note">A NEW PERSPECTIVE ON EVERYDAY STYLE</p>
+      <p className="hero-side-note">DESIGNED AROUND YOUR STYLE</p>
       {slides.length > 1 && <>
         <div className="hero-carousel-controls" aria-label="Hero image navigation">
           <button type="button" onClick={() => goTo(activeIndex - 1)} aria-label="Previous hero image"><ChevronLeft size={19} /></button>
