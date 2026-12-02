@@ -213,7 +213,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
             return (
               <article className="collection-card" key={item.title}>
                 <div className="collection-image">
-                  {media?.url && <ProductImageViewer src={media.url} alt={media.altText || item.title} className="homepage-media-viewer" sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 33vw" imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref={designHref} />}
+                  {media?.url && <ProductImageViewer src={media.url} alt={media.altText || item.title} className="homepage-media-viewer" sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 33vw" imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref={linkedHomepageProduct(slotKey)?.slug ? designHref : ""} />}
                   <Link className="round-arrow" href={designHref} aria-label={`View ${item.title}`}><ArrowUpRight size={20} /></Link>
                 </div>
                 <Link className="collection-card-copy" href={designHref}>
@@ -227,7 +227,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
       </section>
 
       <section className="linen-section" id="linen">
-        <ProductImageViewer src={homepageMedia.linen_feature?.url} alt={homepageMedia.linen_feature?.altText || "Featured bespoke linen design"} className="linen-photo" sizes="(max-width: 760px) 100vw, 55vw" imageFit={homepageMedia.linen_feature?.fitMode === "contain" ? "contain" : "cover"} productHref={homepageSlotHref("linen_feature", "/shop?collection=linen")} />
+        <ProductImageViewer src={homepageMedia.linen_feature?.url} alt={homepageMedia.linen_feature?.altText || "Featured bespoke linen design"} className="linen-photo" sizes="(max-width: 760px) 100vw, 55vw" imageFit={homepageMedia.linen_feature?.fitMode === "contain" ? "contain" : "cover"} productHref={linkedHomepageProduct("linen_feature")?.slug ? homepageSlotHref("linen_feature", "/shop?collection=linen") : ""} />
         <div className="linen-copy">
           <p className="eyebrow">BESPOKE LINEN WEAR</p>
           <h2>Exclusively tailored<br /><em>to your style.</em></h2>
@@ -275,7 +275,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
             const media = homepageMedia[tile.key];
             const designHref = homepageSlotHref(tile.key, "/shop?collection=linen");
             return <div key={tile.key} className={`moodboard-tile${tile.tall ? " moodboard-tile-tall" : ""}${media?.url ? " has-image" : ""}`}>
-              {media?.url && <ProductImageViewer src={media.url} alt={media.altText || tile.alt} className="homepage-media-viewer" sizes={tile.sizes} imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref={designHref} />}
+              {media?.url && <ProductImageViewer src={media.url} alt={media.altText || tile.alt} className="homepage-media-viewer" sizes={tile.sizes} imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref={linkedHomepageProduct(tile.key)?.slug ? designHref : ""} />}
               <Link href={designHref} className="moodboard-tile-link">{tile.label}</Link>
             </div>;
           })}
@@ -298,7 +298,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
             const designHref = homepageSlotHref(slotKey, category.href);
             return <article className="category-card" key={category.name}>
               <div className="category-image">
-                {media?.url && <ProductImageViewer src={media.url} alt={media.altText || category.name} className="homepage-media-viewer" sizes="(max-width: 760px) 80vw, 33vw" imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref={designHref} />}
+                {media?.url && <ProductImageViewer src={media.url} alt={media.altText || category.name} className="homepage-media-viewer" sizes="(max-width: 760px) 80vw, 33vw" imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref={linkedHomepageProduct(slotKey)?.slug ? designHref : ""} />}
               </div>
               <Link href={designHref} className="category-meta">
                 <div><h3>{category.name}</h3><p>{category.detail}</p></div>
