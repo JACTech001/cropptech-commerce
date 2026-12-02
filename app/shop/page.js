@@ -4,11 +4,10 @@ import { startTransition, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, ArrowUpRight, Search, SlidersHorizontal, UserRound } from "lucide-react";
-import ProductAddButton from "../../components/ProductAddButton";
 import ProductImageViewer from "../../components/ProductImageViewer";
 import { CartLink } from "../../components/CartProvider";
 import { productSlug } from "../../data/products";
-import { CurrencySelector, ProductPrice } from "../../components/CurrencyProvider";
+import { CurrencySelector } from "../../components/CurrencyProvider";
 import { ProductGridSkeleton } from "../../components/PageSkeleton";
 
 const audiences = ["All", "Men", "Women", "Unisex"];
@@ -85,7 +84,7 @@ export default function ShopPage() {
         <div>
           <p className="eyebrow">{collectionMode === "linen" ? "CROPPTECH / BESPOKE LINEN WEAR" : "CROPPTECH / FASHION COLLECTIONS"}</p>
           <h1>{collectionMode === "linen" ? <>Bespoke linen.<br /><em>Made personal.</em></> : audience === "All" ? <>Fashion, made to<br /><em>reflect you.</em></> : <>{audience === "Unisex" ? "Unisex" : "The " + audience.toLowerCase() + "'s"}<br /><em>fashion edit.</em></>}</h1>
-          <p>{collectionMode === "linen" ? "Discover linen designs and make them personal with considered details and a fit that feels right." : "Explore distinctive clothing and accessories. Shop ready-to-wear pieces or personalise selected designs to suit your style."}</p>
+          <p>{collectionMode === "linen" ? "Discover linen designs and make them personal with considered details and a fit that feels right." : "Explore bespoke clothing and accessories. Choose your preferred details, share your measurements and make each design your own."}</p>
         </div>
         <span className="shop-hero-index">CLOTHING / ACCESSORIES / YOUR STYLE</span>
       </section>
@@ -118,11 +117,10 @@ export default function ShopPage() {
               <div className="shop-product-info">
                 <p className="shop-product-category">{product.audience} / {product.category}</p>
                 <h3><Link href={`/shop/${product.slug || productSlug(product.name)}`}>{product.name}</Link></h3>
-                <span className="shop-product-tone">{product.tone} · {product.supportsMadeToMeasure ? "Made-to-measure" : product.supportsMadeToOrder ? "Made to order" : product.supportsBespoke ? "Bespoke available" : "Ready to wear"}</span>
-                <div className="shop-product-price-row"><span className="shop-product-price-label">PRICE</span><ProductPrice amount={product.price} className="product-price-note" /></div>
+                <span className="shop-product-tone">{product.tone} · Bespoke design</span>
+                <div className="shop-product-price-row"><span className="shop-product-price-label">BESPOKE</span><span className="product-price-note">PRICE ON REQUEST</span></div>
               </div>
-              {product.supportsReadyMade !== false && product.variants?.length > 0 && <ProductAddButton product={{ ...product, slug: product.slug || productSlug(product.name) }} />}
-              {(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) && <Link className="shop-tailor-link" href={`/shop/${product.slug || productSlug(product.name)}/tailor`}>{product.supportsMadeToMeasure ? "CUSTOMISE YOUR FIT" : "CUSTOMISE THIS DESIGN"} <ArrowUpRight size={14}/></Link>}
+              <Link className="shop-tailor-link" href={`/shop/${product.slug || productSlug(product.name)}/tailor`}>CUSTOMISE THIS DESIGN <ArrowUpRight size={14}/></Link>
 
             </article>
           ))}
