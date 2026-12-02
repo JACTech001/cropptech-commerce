@@ -72,9 +72,10 @@ export default async function ProductDetailPage({ params }) {
       </header>
 
       <div className="product-detail-wrap">
-        <ProductGallery images={product.images} name={product.name} tag={product.tag} />
+        <ProductGallery images={product.images} name={product.name} tag={product.tag} customizeHref={"/shop/" + product.slug + "/tailor"} />
         <section className="product-detail-copy">
           <p className="eyebrow">CROPPTECH FASHION / {product.audience.toUpperCase()} / {product.category.toUpperCase()}</p>
+          <p className="product-detail-kicker">THE BESPOKE COLLECTION</p>
           <h1>{product.name}</h1>
           {product.colours.length > 0 && <p className="product-detail-tone">{product.colours.join(" · ")} colour options</p>}
           {product.price !== null ? <ProductPrice amount={product.price} className="product-detail-price" /> : <p className="product-detail-price">PRICE ON REQUEST</p>}
@@ -92,9 +93,9 @@ export default async function ProductDetailPage({ params }) {
           </div>
 
           
-          <div className="product-tailor-panel"><p className="eyebrow">MAKE THIS DESIGN YOURS</p><p>Choose your preferred details, share your measurements if you have them, and tell us how you would like this design made for you.</p><Link href={"/shop/" + product.slug + "/tailor"} className="product-tailor-link">CUSTOMISE THIS DESIGN <ArrowUpRight size={16}/></Link><small>We will confirm the details, quotation and production timing with you before production begins.</small></div>
+          <div className="product-tailor-panel"><p className="eyebrow">MAKE THIS DESIGN YOURS</p><h2>Made around your preferences.</h2><p>Choose the details you love, share your measurements if you have them, and tell us how you want this design made.</p><Link href={"/shop/" + product.slug + "/tailor"} className="product-tailor-link">CUSTOMISE THIS DESIGN <ArrowUpRight size={16}/></Link><small>We will review your request and confirm the quotation and production timing before anything begins.</small></div>
 
-          <p className="product-detail-note"><Check size={15} /> Made to your preferences · Bespoke</p>
+          <p className="product-detail-note"><Check size={15} /> A bespoke design, made around you.</p>
           
           <Link href="/shop" className="product-back-link"><ArrowLeft size={14} /> CONTINUE SHOPPING</Link>
         </section>
