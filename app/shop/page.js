@@ -47,7 +47,7 @@ export default function ShopPage() {
     let list = products.filter((product) => {
       const searchable = [product.name, product.description, product.tone, product.category].filter(Boolean).join(" ").toLowerCase();
       const collectionMatch = collectionMode === "linen"
-        ? /\\blinen\\b/.test(searchable)
+        ? /\blinen\b/.test(searchable)
         : audience === "All" || product.audience === audience;
       const categoryMatch = category === "All categories" || product.category === category;
       const searchMatch = !search.trim() || searchable.includes(search.toLowerCase());
@@ -122,7 +122,7 @@ export default function ShopPage() {
 
             </article>
           ))}
-          {!catalogueLoading && visibleProducts.length === 0 && <div className="shop-empty"><h3>No styles found.</h3><p>Try another search or clear your filters.</p><button onClick={() => { setAudience("All"); setCategory("All categories"); setSearch(""); }}>CLEAR FILTERS</button></div>}
+          {!catalogueLoading && visibleProducts.length === 0 && <div className="shop-empty"><h3>No styles found.</h3><p>Try another search or clear your filters.</p><button onClick={() => { setAudience("All"); setCollectionMode("all"); setCategory("All categories"); setSearch(""); window.history.replaceState({}, "", "/shop"); }}>VIEW ALL FASHION</button></div>}
         </div>
       </section>
       <footer className="shop-footer"><span>© {new Date().getFullYear()} CROPPTECH COMMERCE STORE</span><Link href="/contact">CONTACT</Link></footer>
