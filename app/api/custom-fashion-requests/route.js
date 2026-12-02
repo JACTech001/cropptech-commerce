@@ -239,8 +239,13 @@ export async function POST(request) {
   const safeOptions = {};
   for (const [key, value] of entries) {
     const label = clean(key, 60);
-    if (!label || !["string", "number", "boolean"].includes(typeof value)) return reply({ error: "One of your customisation choices is invalid." }, 400);
-    safeOptions[label] = typeof value === "string" ? clean(value, 250) : value;
+    if (!label) return reply({ error: "One of your customisation choices is invalid." }, 400);
+    if (Array.isArray(value)) {
+      if (value.length > 30 || value.some(item => typeof item !== "string")) return reply({ error: "One of your customisation choices is invalid." }, 400);
+      safeOptions[label] = value.map(item => clean(item, 250)).filter(Boolean);
+    } else if (["string", "number", "boolean"].includes(typeof value)) {
+      safeOptions[label] = typeof value === "string" ? clean(value, 250) : value;
+    } else return reply({ error: "One of your customisation choices is invalid." }, 400);
   }
   if (!productId) return reply({ error: "The selected design could not be identified. Return to the product and try again." }, 400);
   if (!Object.keys(safeOptions).length && !note && !measurements) return reply({ error: "Tell us at least one change or preference for this design." }, 400);
