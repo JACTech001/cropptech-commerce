@@ -1,3 +1,4 @@
+import "./admin-motion.css";
 import { redirect } from "next/navigation";
 import { getCurrentAppUser } from "../../lib/auth/user";
 
