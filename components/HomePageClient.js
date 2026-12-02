@@ -247,7 +247,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
       </section>
 
       <section className="linen-section" id="linen">
-        <div className="linen-photo" style={homepageBackgroundStyle(homepageMedia.linen_feature)} />
+        <Link href={homepageSlotHref("linen_feature", "/shop?collection=linen")} className="linen-photo" aria-label="View the featured bespoke linen design" style={homepageBackgroundStyle(homepageMedia.linen_feature)} />
         <div className="linen-copy">
           <p className="eyebrow">BESPOKE LINEN WEAR</p>
           <h2>Exclusively tailored<br /><em>to your style.</em></h2>
@@ -291,7 +291,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
           <Link href={homepageSlotHref("moodboard_details", "/shop?collection=linen")} className={`moodboard-tile${homepageMedia.moodboard_details?.url ? " has-image" : ""}`}>{homepageMedia.moodboard_details?.url && <Image src={homepageMedia.moodboard_details.url} alt={homepageMedia.moodboard_details.altText || "Neutral linen garments on wooden hangers"} fill style={{ objectFit: homepageMedia.moodboard_details?.fitMode === "contain" ? "contain" : "cover", objectPosition: homepageMedia.moodboard_details?.position || "center center" }} sizes="(max-width: 640px) 50vw, 30vw" />}<span>THE DETAILS</span></Link>
           <Link href={homepageSlotHref("moodboard_everyday", "/shop?collection=linen")} className={`moodboard-tile${homepageMedia.moodboard_everyday?.url ? " has-image" : ""}`}>{homepageMedia.moodboard_everyday?.url && <Image src={homepageMedia.moodboard_everyday.url} alt={homepageMedia.moodboard_everyday.altText || "Men's white linen outfit"} fill style={{ objectFit: homepageMedia.moodboard_everyday?.fitMode === "contain" ? "contain" : "cover", objectPosition: homepageMedia.moodboard_everyday?.position || "center center" }} sizes="(max-width: 640px) 50vw, 30vw" />}<span>MADE FOR EVERYDAY</span></Link>
         </div>
-        <p className="moodboard-note">A visual style edit for inspiration. Product fabrics, styles and availability will be confirmed in the store catalogue.</p>
+        <p className="moodboard-note">Select an outfit to view its design, explore the gallery and customise it to your preferences.</p>
       </section>
 
       <section className="category-section section-pad" id="categories">
