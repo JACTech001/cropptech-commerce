@@ -19,13 +19,13 @@ import AuthAccountControl from "../components/AuthAccountControl";
 import HeroCarousel from "./HeroCarousel";
 
 const collections = [
-  { title: "The Men's Edit", description: "Clothing and accessories, selected for men.", href: "/shop?collection=men" },
-  { title: "The Women's Edit", description: "Distinctive pieces for every side of your style.", href: "/shop?collection=women" },
-  { title: "The Unisex Edit", description: "Considered styles made to be worn your way.", href: "/shop?collection=unisex" },
+  { title: "The Men's Edit", description: "Distinctive styles and considered details.", href: "/shop?collection=men" },
+  { title: "The Women's Edit", description: "Expressive designs, made to feel like you.", href: "/shop?collection=women" },
+  { title: "The Unisex Edit", description: "Versatile designs, styled your way.", href: "/shop?collection=unisex" },
 ];
 
 const categories = [
-  { name: "Linen Wear", detail: "Bespoke linen, made personal", href: "/shop?collection=linen" },
+  { name: "Linen Wear", detail: "Linen designs, made personal", href: "/shop?collection=linen" },
   { name: "Linen Sets", detail: "A considered matching look", href: "/shop?collection=linen&category=Co-ord%20sets" },
   { name: "Linen Dresses", detail: "Easy, expressive linen shapes", href: "/shop?collection=linen&category=Dresses" }
 ];
@@ -177,7 +177,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
 
       <section className="intro-strip" id="story">
         <p>BUSINESS MOVES WITH COMMERCE.</p>
-        <span>Fashion that feels like you. Selected designs, made yours.</span>
+        <span>Discover your style. Make it your own.</span>
       </section>
 
       <nav className="mobile-home-shortcuts" aria-label="Shop shortcuts">
@@ -191,11 +191,11 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
       <section className="collection-section section-pad">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">FIND YOUR EDIT</p>
-            <h2>Discover your style.<br /><em>Make it yours.</em></h2>
+            <p className="eyebrow">THE CROPPTECH COLLECTION</p>
+            <h2>Fashion, made to reflect you.<br /><em>Find your own expression.</em></h2>
           </div>
           <p className="section-aside">
-            Explore styles for men, women and everyone in between. Find a design you love, then choose how you want to wear it.
+            Explore distinctive fashion across Men, Women and Unisex. Choose ready-to-wear pieces or personalise selected designs to suit you.
           </p>
         </div>
 
@@ -222,7 +222,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         <div className="linen-copy">
           <p className="eyebrow">BESPOKE LINEN WEAR</p>
           <h2>Exclusively tailored<br /><em>to your style.</em></h2>
-          <p>Discover linen designs you love. Personalise the details, choose your fit and let us bring your look to life.</p>
+          <p>Choose a linen design, personalise its details and make it yours. For selected pieces, add your measurements for a more personal fit.</p>
           <Link href="/shop?collection=linen" className="text-link">EXPLORE BESPOKE LINEN <ArrowUpRight size={16} /></Link>
           <span className="linen-caption">TEXTURE · MOVEMENT · SIMPLICITY</span>
         </div>
@@ -230,8 +230,8 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
 
       {(!featuredSelectionConfigured || homepageProducts.length > 0 || productsLoading || productsError) && <section className="home-featured-section section-pad" id="featured">
         <div className="section-heading">
-          <div><p className="eyebrow">SHOP THE EDIT</p><h2>Pieces to<br /><em>make yours.</em></h2></div>
-          <p className="section-aside">Shop the look. Personalise selected designs.</p>
+          <div><p className="eyebrow">SHOP THE EDIT</p><h2>Designed for you.<br /><em>Styled by you.</em></h2></div>
+          <p className="section-aside">Discover the design. Choose how you want it made.</p>
         </div>
         <div className="home-featured-grid">
           {productsLoading ? <p className="home-products-state">Loading products from the store…</p> : productsError ? <p className="home-products-state" role="status">{productsError}</p> : homepageProducts.length === 0 ? <p className="home-products-state">Our products will appear here as soon as they are published in the store.</p> : homepageProducts.map((product) => {
@@ -294,7 +294,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
       <section className="brand-note">
         <p className="eyebrow">THE CROPPTECH POINT OF VIEW</p>
         <h2>Less noise.<br /><em>More feeling.</em></h2>
-        <p>Good style is not complicated. It is the confidence to keep things simple.</p>
+        <p>We bring distinctive fashion and personal design choices together, so your style stays yours.</p>
         <Link href="#story" className="light-button">GET TO KNOW US <ArrowUpRight size={16} /></Link>
       </section>
 
@@ -304,7 +304,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
           <h2>Stay in the<br /><em>know.</em></h2>
         </div>
         <form className="newsletter-form" onSubmit={requestUpdates}>
-          <label htmlFor="newsletter-email">Want to hear about new collections, selected designs and CroppTech updates? Leave your email and send us an update request.</label>
+          <label htmlFor="newsletter-email">Be first to hear about new collections, fresh designs and ways to make your style personal. Leave your email to get in touch.</label>
           <div className="email-field">
             <input
               id="newsletter-email"
