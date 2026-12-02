@@ -107,8 +107,8 @@ export default function ShopPage() {
                 className="shop-product-image"
                 sizes="(max-width: 640px) 50vw, (max-width: 900px) 33vw, 25vw"
                 tag={product.hasVideo ? "VIDEO AVAILABLE" : product.tag}
-                customisableLabel="CUSTOMISE THIS DESIGN"
-                metaLabel={product.audience.toUpperCase() + " / " + product.category.toUpperCase()}
+                productHref={`/shop/${product.slug || productSlug(product.name)}`}
+                customizeHref={`/shop/${product.slug || productSlug(product.name)}/tailor`}
               />
               <div className="shop-product-info">
                 <p className="shop-product-category">{product.audience} / {product.category}</p>
