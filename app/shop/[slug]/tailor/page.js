@@ -32,9 +32,9 @@ export default async function TailorProductPage({ params }) {
       </header>
       <div className="custom-design-wrap">
         <div className="custom-design-intro">
-          <p className="eyebrow">CROPPTECH / PERSONAL DESIGN STUDIO</p>
-          <h1>Made around<br/><em>your style.</em></h1>
-          <p>Keep the design you love. Choose the details that matter to you and our team will guide your piece from idea to finished look.</p>
+          <p className="eyebrow">CROPPTECH / YOUR DESIGN, YOUR WAY</p>
+          <h1>Your design.<br/><em>Your decisions.</em></h1>
+          <p>Start with the design you love. Choose its available details, tell us what matters to you and we will guide you through the next steps.</p>
           <div className="custom-design-image"><Image src={product.images[0].secureUrl} alt={product.images[0].altText || product.name} fill sizes="(max-width: 900px) 100vw, 42vw" priority style={{objectFit:"cover"}}/></div>
         </div>
         <CustomDesignRequestForm product={{
@@ -49,7 +49,7 @@ export default async function TailorProductPage({ params }) {
           customizationOptions: product.customizationOptions.map(option => ({ id: option.id, key: option.key, label: option.label, type: option.type, configuration: option.configuration, isRequired: option.isRequired })),
         }} customerSignedIn={customerSignedIn}/>
       </div>
-      <footer className="shop-footer"><span>© {new Date().getFullYear()} CROPPTECH COMMERCE STORE</span><span>FASHION, MADE MORE PERSONAL.</span><Link href="/contact">CONTACT</Link></footer>
+      <footer className="shop-footer"><span>© {new Date().getFullYear()} CROPPTECH COMMERCE STORE</span><span>FASHION, MADE TO REFLECT YOU.</span><Link href="/contact">CONTACT</Link></footer>
     </main>
   );
 }
