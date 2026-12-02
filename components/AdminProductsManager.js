@@ -129,7 +129,7 @@ export default function AdminProductsManager() {
     const files = Array.from(event.target.files || []);
     event.target.value = "";
     if (!files.length) return;
-    if (draft.images.length + files.length > 30) { setError("A product can have up to 30 gallery images."); return; }
+    if (draft.images.length + files.length > 30) { setError("A product can have up to 30 gallery items."); return; }
     setUploading(true); setError(""); setMessage("");
     try {
       const signResponse = await fetch("/api/admin/products/upload-signature", { method: "POST" });
@@ -137,8 +137,11 @@ export default function AdminProductsManager() {
       if (!signResponse.ok) throw new Error(signed.error || "Image upload is not available.");
       const uploaded = [];
       for (const file of files) {
-        if (!file.type.startsWith("image/") || file.size > 10 * 1024 * 1024) {
-          throw new Error("Choose image files no larger than 10 MB each.");
+        const isImage = file.type.startsWith("image/");
+        const isVideo = file.type.startsWith("video/") && /\.(mp4|mov|webm)$/i.test(file.name);
+        const maxBytes = isVideo ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
+        if ((!isImage && !isVideo) || file.size > maxBytes) {
+          throw new Error("Choose JPG, PNG or WebP photos (up to 10 MB), or MP4, MOV or WebM clips (up to 50 MB).");
         }
         const form = new FormData();
         form.append("file", file);
@@ -147,7 +150,8 @@ export default function AdminProductsManager() {
         form.append("folder", signed.folder);
         form.append("allowed_formats", signed.allowed_formats);
         form.append("signature", signed.signature);
-        const response = await fetch("https://api.cloudinary.com/v1_1/" + encodeURIComponent(signed.cloudName) + "/image/upload", { method: "POST", body: form });
+        const resourceType = isVideo ? "video" : "image";
+        const response = await fetch("https://api.cloudinary.com/v1_1/" + encodeURIComponent(signed.cloudName) + "/" + resourceType + "/upload", { method: "POST", body: form });
         const asset = await response.json();
         if (!response.ok) throw new Error(asset.error?.message || "Cloudinary could not upload an image.");
         uploaded.push({
@@ -157,10 +161,11 @@ export default function AdminProductsManager() {
           width: asset.width,
           height: asset.height,
           format: asset.format,
+          resourceType,
         });
       }
       update("images", [...draft.images, ...uploaded]);
-      setMessage(uploaded.length + " image(s) uploaded. Save the product to attach them to its gallery.");
+      setMessage(uploaded.length + " product media item(s) uploaded. Save the design to attach them to its gallery.");
     } catch (cause) { setError(cause.message); }
     finally { setUploading(false); }
   }
@@ -171,12 +176,12 @@ export default function AdminProductsManager() {
     const availableSlots = Math.max(0, 30 - draft.images.length);
     const selected = uniqueAssets.slice(0, availableSlots);
     if (!selected.length) {
-      setError("These images are already in the gallery, or the 30-image limit has been reached.");
+      setError("These media items are already in the gallery, or the 30-item limit has been reached.");
       return;
     }
     update("images", [...draft.images, ...selected]);
     setError("");
-    setMessage(selected.length + " image(s) selected from Cloudinary. Save the product to attach them to its gallery.");
+    setMessage(selected.length + " image(s) selected from Cloudinary. Save the design to attach them to its gallery.");
     if (selected.length < assets.length) {
       setError("Some images were skipped because they were duplicates or the 30-image gallery limit was reached.");
     }
@@ -263,8 +268,8 @@ export default function AdminProductsManager() {
             {loading ? <p className="admin-muted">Loading catalogue…</p> : visibleProducts.length === 0 ? <p className="admin-muted">No products match this filter.</p> : visibleProducts.map((product) => (
               <article className={"admin-catalogue-item " + (draft.id === product.id ? "selected" : "")} key={product.id}>
                 <button type="button" className="admin-catalogue-item-main" onClick={() => editProduct(product)}>
-                  <span className="admin-catalogue-thumb">{product.images[0] ? <Image src={product.images[0].secureUrl} alt="" fill sizes="64px" /> : <ImagePlus size={20}/>}</span>
-                  <span className="admin-catalogue-item-copy"><strong>{product.name}</strong><small>{product.category} · {product.variants.length} design option(s)</small><small>{product.images.length} image(s) · {product.status}</small></span>
+                  <span className="admin-catalogue-thumb">{product.images[0] ? (product.images[0].secureUrl.includes("/video/upload/") ? <video src={product.images[0].secureUrl} muted playsInline preload="metadata"/> : <Image src={product.images[0].secureUrl} alt="" fill sizes="64px" />) : <ImagePlus size={20}/>}</span>
+                  <span className="admin-catalogue-item-copy"><strong>{product.name}</strong><small>{product.category} · {product.variants.length} design option(s)</small><small>{product.images.length} media item(s) · {product.status}</small></span>
                 </button>
                 <button type="button" className="admin-catalogue-edit" onClick={() => editProduct(product)}>EDIT</button>
               </article>
@@ -324,15 +329,15 @@ export default function AdminProductsManager() {
             </div>
 
             <div className="admin-editor-section">
-              <div className="admin-editor-section-head"><div><p className="eyebrow">CLOUDINARY</p><h3>Product image gallery</h3></div><div className="admin-editor-image-actions"><CloudinaryMediaLibraryPicker onSelect={addCloudinaryImages} onError={setError} disabled={uploading || saving} remaining={30 - draft.images.length}/><label className="admin-outline-button admin-upload-label"><ImagePlus size={14}/> {uploading ? "UPLOADING…" : "UPLOAD FROM COMPUTER"}<input type="file" accept="image/*" multiple disabled={uploading || saving || draft.images.length >= 30} onChange={uploadImages}/></label></div></div>
-              <p className="admin-muted">Choose existing images directly from your Cloudinary Media Library or upload new images from your computer (up to 10 MB each). Add different angles of the product. The first image is used as the primary image. You can add up to 30 images per product.</p>
+              <div className="admin-editor-section-head"><div><p className="eyebrow">CLOUDINARY</p><h3>Design photos & video</h3></div><div className="admin-editor-image-actions"><CloudinaryMediaLibraryPicker onSelect={addCloudinaryImages} onError={setError} disabled={uploading || saving} remaining={30 - draft.images.length}/><label className="admin-outline-button admin-upload-label"><ImagePlus size={14}/> {uploading ? "UPLOADING…" : "UPLOAD PHOTOS / CLIPS"}<input type="file" accept="image/*,video/mp4,video/quicktime,video/webm" multiple disabled={uploading || saving || draft.images.length >= 30} onChange={uploadImages}/></label></div></div>
+              <p className="admin-muted">Choose product photos from Cloudinary, or upload photos and short video clips from your computer. Photos: up to 10 MB. Video clips: up to 50 MB. Add front, back, detail and movement views. The first item is the main storefront preview. You can add up to 30 media items per design.</p>
               <div className="admin-product-image-grid">
                 {draft.images.map((image, index) => <div className="admin-product-image-tile" key={image.cloudinaryPublicId}>
-                  <Image src={image.secureUrl} alt={image.altText || "Product gallery image"} fill sizes="120px"/>
-                  <span>{index === 0 ? "PRIMARY" : "GALLERY " + (index + 1)}</span>
+                  {image.resourceType === "video" || /\/video\/upload\//.test(image.secureUrl) ? <video src={image.secureUrl} muted playsInline preload="metadata"/> : <Image src={image.secureUrl} alt={image.altText || "Product gallery image"} fill sizes="120px"/>}
+                  <span>{index === 0 ? "MAIN PREVIEW" : (image.resourceType === "video" || /\/video\/upload\//.test(image.secureUrl) ? "VIDEO CLIP " : "PHOTO ") + (index + 1)}</span>
                   <button type="button" aria-label="Remove image from this draft" onClick={() => { if (image.id) setRemovedImageIds((current) => [...current, image.id]); update("images", draft.images.filter((_, i) => i !== index)); }}><Trash2 size={13}/></button>
                 </div>)}
-                {!draft.images.length && <div className="admin-gallery-empty"><ImagePlus size={22}/><span>No product images added</span></div>}
+                {!draft.images.length && <div className="admin-gallery-empty"><ImagePlus size={22}/><span>No design photos or clips added</span></div>}
               </div>
             </div>
 

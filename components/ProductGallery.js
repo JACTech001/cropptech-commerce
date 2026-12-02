@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import ProductImageViewer from "./ProductImageViewer";
 
 export default function ProductGallery({ images, name, tag }) {
@@ -18,8 +19,8 @@ export default function ProductGallery({ images, name, tag }) {
         tag={tag}
       />
       {images.length > 1 && <div className="product-gallery-thumbnails" aria-label="Product gallery">
-        {images.map((image, index) => <button type="button" key={image.id || image.secureUrl} className={active === index ? "active" : ""} onClick={() => setActive(index)} aria-label={"View product image " + (index + 1)} aria-pressed={active === index}>
-          <Image src={image.secureUrl} alt={image.altText || name + " view " + (index + 1)} fill sizes="90px" />
+        {images.map((image, index) => <button type="button" key={image.id || image.secureUrl} className={active === index ? "active" : ""} onClick={() => setActive(index)} aria-label={"View product media " + (index + 1)} aria-pressed={active === index}>
+          {image.resourceType === "video" || /\/video\/upload\//.test(image.secureUrl) ? <video src={image.secureUrl} muted playsInline preload="metadata"/> : <Image src={image.secureUrl} alt={image.altText || name + " view " + (index + 1)} fill sizes="90px" />}
         </button>)}
       </div>}
     </div>
