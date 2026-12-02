@@ -319,6 +319,12 @@ export default function AdminHomepageMediaManager() {
                     </div><button type="button" className="admin-outline-button" onClick={() => updateHeroSlide(index, { desktopUrl: "", desktopPublicId: "", desktopWidth: 0, desktopHeight: 0 })}>USE MOBILE IMAGE INSTEAD</button></>}
                   </div>
                 </div>
+                <label className="admin-home-media-product-link">Link this hero outfit to a bespoke design
+                  <select value={slide.productId || ""} onChange={(event) => updateHeroSlide(index, { productId: event.target.value || "" })}>
+                    <option value="">No linked design — explore collections</option>
+                    {catalogueProducts.map((product) => <option key={product.id} value={product.id}>{product.name} · {product.audience}</option>)}
+                  </select>
+                </label>
                 {!slide.url && <p className="admin-hero-slide-warning">Choose the mobile/original image before saving this slide. The desktop image is optional.</p>}
               </article>
             ))}
@@ -336,12 +342,12 @@ export default function AdminHomepageMediaManager() {
             <article className="admin-home-media-card" key={slot.key}>
               <div className="admin-home-media-card-heading"><span>{slot.title}</span><small>{slot.ratio}</small></div>
               <div className="admin-home-media-location">{slot.location}</div>
-              {slot.key !== "hero_main" && <label className="admin-home-media-product-link">Link this outfit to a bespoke design
+              <label className="admin-home-media-product-link">Link this outfit to a bespoke design
                 <select value={item?.productId || ""} onChange={(event) => setMedia((current) => ({ ...current, [slot.key]: { ...current[slot.key], productId: event.target.value || "" } }))}>
                   <option value="">No linked design — open collection</option>
                   {catalogueProducts.map((product) => <option key={product.id} value={product.id}>{product.name} · {product.audience}</option>)}
                 </select>
-              </label>}
+              </label>
               <div className="admin-home-media-preview">
                 {item?.url ? <Image src={item.url} alt={item.altText || slot.title} fill sizes="(max-width: 700px) 100vw, 33vw" style={{ objectFit: item.fitMode === "contain" ? "contain" : "cover", objectPosition: item.position || (slot.key === "hero_main" ? (item.positionDesktop || "center center") : "center center") }} unoptimized /> : <div className="admin-home-media-empty"><ImagePlus size={25}/><span>Not assigned to the homepage yet</span><small>Choose an image above to display this position.</small></div>}
               </div>
