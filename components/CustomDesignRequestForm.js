@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowLeft, ArrowUpRight, Ruler } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 
 const measurementFields = [
   ["chest", "Chest / bust"], ["waist", "Waist"], ["hip", "Hip"],
@@ -86,7 +86,7 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
           </div>)}
         </div>
       </section>}
-      {<section className="custom-form-section">
+      <section className="custom-form-section">
         <div className="custom-measurement-heading"><div><p className="eyebrow">YOUR MEASUREMENTS · OPTIONAL</p><h3>A fit that feels like yours.</h3><p>Add any measurements you know. You can also submit your request without them and our team will guide you.</p></div>
           <select value={unit} onChange={e => setUnit(e.target.value)} aria-label="Measurement unit"><option value="CM">Centimetres</option><option value="IN">Inches</option></select>
         </div>
@@ -94,7 +94,7 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
           {measurementFields.map(([key, label]) => <label key={key}>{label}<input type="number" min="1" max="500" step="0.1" value={measurements[key] || ""} onChange={e => setMeasurements(current => ({ ...current, [key]: e.target.value }))} placeholder={unit}/></label>)}
         </div>
         <p className="custom-private-note">Measurements are only shared with authorised CroppTech staff involved in fulfilling this request.</p>
-      </section>}
+      </section>
 
       <section className="custom-form-section">
         <p className="eyebrow">YOUR DESIGN NOTES</p>
