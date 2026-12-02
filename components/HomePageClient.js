@@ -19,14 +19,15 @@ import AuthAccountControl from "../components/AuthAccountControl";
 import HeroCarousel from "./HeroCarousel";
 
 const collections = [
-  { title: "The Men's Edit", description: "Explore clothing and accessories selected for men.", href: "/shop?collection=men" },
-  { title: "The Women's Edit", description: "Discover expressive styles, everyday pieces and accessories.", href: "/shop?collection=women" },
+  { title: "The Men's Edit", description: "Clothing and accessories, selected for men.", href: "/shop?collection=men" },
+  { title: "The Women's Edit", description: "Distinctive pieces for every side of your style.", href: "/shop?collection=women" },
+  { title: "The Unisex Edit", description: "Considered styles made to be worn your way.", href: "/shop?collection=unisex" },
 ];
 
 const categories = [
-  { name: "Linen Wear", detail: "Light layers, all day", href: "/shop?collection=linen" },
-  { name: "Linen Sets", detail: "A considered matching look", href: "/shop?collection=linen&category=Sets" },
-  { name: "Linen Dresses", detail: "Easy, expressive linen shapes", href: "/shop?collection=women&category=Dresses" }
+  { name: "Linen Wear", detail: "Bespoke linen, made personal", href: "/shop?collection=linen" },
+  { name: "Shirts & Sets", detail: "Everyday pieces with presence", href: "/shop?category=Shirts" },
+  { name: "Accessories", detail: "The finishing touch", href: "/shop?category=Accessories" }
 ];
 
 export default function HomePage({ firstName, initialHomepageMedia = {} }) {
@@ -201,7 +202,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         <div className="collection-grid">
           {collections.map((item, index) => (
             <Link className="collection-card" href={item.href} key={item.title}>
-              <div className="collection-image" style={homepageMedia[index === 0 ? "collection_men" : "collection_women"]?.url ? { backgroundImage: `url("${homepageMedia[index === 0 ? "collection_men" : "collection_women"].url}")` } : undefined}>
+              <div className="collection-image" style={homepageMedia[["collection_men", "collection_women", "collection_unisex"][index]]?.url ? { backgroundImage: `url("${homepageMedia[["collection_men", "collection_women", "collection_unisex"][index]].url}")` } : undefined}>
                 <span className="round-arrow"><ArrowUpRight size={20} /></span>
               </div>
               <div className="collection-card-copy">
@@ -219,12 +220,10 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
       <section className="linen-section" id="linen">
         <div className="linen-photo" style={homepageMedia.linen_feature?.url ? { backgroundImage: `url("${homepageMedia.linen_feature.url}")` } : undefined} />
         <div className="linen-copy">
-          <p className="eyebrow">LINEN, YOUR WAY</p>
-          <h2>Made for<br /><em>the everyday.</em></h2>
-          <p>
-            Discover linen favourites. Shop ready-to-wear or personalise selected styles for your fit and finish.
-          </p>
-          <Link href="/shop?collection=linen" className="text-link">SHOP LINEN WEAR <ArrowUpRight size={16} /></Link>
+          <p className="eyebrow">BESPOKE LINEN WEAR</p>
+          <h2>Exclusively tailored<br /><em>to your style.</em></h2>
+          <p>Discover linen designs you love. Personalise the details, choose your fit and let us bring your look to life.</p>
+          <Link href="/shop?collection=linen" className="text-link">EXPLORE BESPOKE LINEN <ArrowUpRight size={16} /></Link>
           <span className="linen-caption">TEXTURE · MOVEMENT · SIMPLICITY</span>
         </div>
       </section>
