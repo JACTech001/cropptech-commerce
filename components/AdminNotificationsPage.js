@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Bell, CheckCheck, Clock3, RefreshCw, ArrowUpRight } from "lucide-react";
 
 const dateTime = (value) => new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
-const categoryLabel = (value) => String(value || "update").replaceAll("_", " ").replace(/\\b\\w/g, (letter) => letter.toUpperCase());
+const categoryLabel = (value) => String(value || "update").replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 
 export default function AdminNotificationsPage() {
   const [notifications, setNotifications] = useState([]);
