@@ -268,7 +268,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
                 <span className="home-product-tone">{product.tone} · Bespoke design</span>
                 <div className="home-product-price-row"><span>BESPOKE</span><span className="home-price">PRICE ON REQUEST</span></div>
               </div>
-              <Link className="home-card-tailor-link" href={"/shop/" + slug + "/tailor"}>CUSTOMISE THIS DESIGN <ArrowUpRight size={14}/></Link>}
+              <Link className="home-card-tailor-link" href={"/shop/" + slug + "/tailor"}>CUSTOMISE THIS DESIGN <ArrowUpRight size={14}/></Link>
             </article>;
           })}
         </div>
