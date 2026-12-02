@@ -68,7 +68,7 @@ export async function PUT(request) {
       altText: typeof item.altText === "string" ? item.altText.trim().slice(0, 250) : "",
       width: Number.isFinite(Number(item.width)) ? Math.max(0, Math.min(20000, Math.round(Number(item.width)))) : 0,
       height: Number.isFinite(Number(item.height)) ? Math.max(0, Math.min(20000, Math.round(Number(item.height)))) : 0,
-      ...(key !== "hero_main" && item.productId ? { productId: item.productId } : {}),
+      ...(item.productId && activeProductIds.has(item.productId) ? { productId: item.productId } : {}),
       ...(key !== "hero_main" ? {
         fitMode: item.fitMode === "contain" ? "contain" : "cover",
         position: ["center center", "center top", "center bottom", "left center", "right center"].includes(item.position) ? item.position : "center center",
