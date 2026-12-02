@@ -7,6 +7,7 @@ const SLOT_KEYS = [
   "hero_main",
   "collection_men",
   "collection_women",
+  "collection_unisex",
   "linen_feature",
   "moodboard_men",
   "moodboard_women",
