@@ -83,14 +83,14 @@ export default function ShopPage() {
       <section className="shop-hero">
         <div>
           <p className="eyebrow">{collectionMode === "linen" ? "CROPPTECH / BESPOKE LINEN WEAR" : "CROPPTECH / FASHION COLLECTIONS"}</p>
-          <h1>{collectionMode === "linen" ? <>Bespoke linen.<br /><em>Made personal.</em></> : audience === "All" ? <>Discover<br /><em>your style.</em></> : <>{audience === "Unisex" ? "Unisex" : "The " + audience.toLowerCase() + "'s"}<br /><em>fashion edit.</em></>}</h1>
-          <p>{collectionMode === "linen" ? "Explore linen designs. Choose your details, personalise your fit and make the look yours." : "Clothing and accessories for your style. Shop ready-to-wear or personalise selected designs."}</p>
+          <h1>{collectionMode === "linen" ? <>Bespoke linen.<br /><em>Made personal.</em></> : audience === "All" ? <>Fashion, made to<br /><em>reflect you.</em></> : <>{audience === "Unisex" ? "Unisex" : "The " + audience.toLowerCase() + "'s"}<br /><em>fashion edit.</em></>}</h1>
+          <p>{collectionMode === "linen" ? "Discover linen designs and make them personal with considered details and a fit that feels right." : "Explore distinctive clothing and accessories. Shop ready-to-wear pieces or personalise selected designs to suit your style."}</p>
         </div>
         <span className="shop-hero-index">CLOTHING / ACCESSORIES / YOUR STYLE</span>
       </section>
       <section className="shop-catalogue">
         <div className="catalogue-heading">
-          <div><p className="eyebrow">THE CROPPTECH CATALOGUE</p><h2>{collectionMode === "linen" ? "Bespoke linen wear" : audience === "All" ? "Shop fashion" : "Shop " + audience.toLowerCase()} <span>({visibleProducts.length})</span></h2></div>
+          <div><p className="eyebrow">THE CROPPTECH COLLECTIONS</p><h2>{collectionMode === "linen" ? "Bespoke linen wear" : audience === "All" ? "Explore fashion" : "Shop " + audience.toLowerCase()} <span>({visibleProducts.length})</span></h2></div>
           <label className="shop-search"><Search size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search products, styles or colours" aria-label="Search products, styles or colours" /></label>
         </div>
         <div className="shop-controls">
@@ -118,11 +118,11 @@ export default function ShopPage() {
                 <div className="shop-product-price-row"><span className="shop-product-price-label">PRICE</span><ProductPrice amount={product.price} className="product-price-note" /></div>
               </div>
               {product.supportsReadyMade !== false && product.variants?.length > 0 && <ProductAddButton product={{ ...product, slug: product.slug || productSlug(product.name) }} />}
-              {(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) && <Link className="shop-tailor-link" href={`/shop/${product.slug || productSlug(product.name)}`}>PERSONALISE THIS DESIGN <ArrowUpRight size={14}/></Link>}
+              {(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) && <Link className="shop-tailor-link" href={`/shop/${product.slug || productSlug(product.name)}`}>MAKE THIS DESIGN YOURS <ArrowUpRight size={14}/></Link>}
 
             </article>
           ))}
-          {!catalogueLoading && visibleProducts.length === 0 && <div className="shop-empty"><h3>No styles found.</h3><p>Try another search or clear your filters.</p><button onClick={() => { setAudience("All"); setCollectionMode("all"); setCategory("All categories"); setSearch(""); window.history.replaceState({}, "", "/shop"); }}>VIEW ALL FASHION</button></div>}
+          {!catalogueLoading && visibleProducts.length === 0 && <div className="shop-empty"><h3>No styles found.</h3><p>Try another search or clear your filters.</p><button onClick={() => { setAudience("All"); setCollectionMode("all"); setCategory("All categories"); setSearch(""); window.history.replaceState({}, "", "/shop"); }}>EXPLORE ALL DESIGNS</button></div>}
         </div>
       </section>
       <footer className="shop-footer"><span>© {new Date().getFullYear()} CROPPTECH COMMERCE STORE</span><Link href="/contact">CONTACT</Link></footer>
