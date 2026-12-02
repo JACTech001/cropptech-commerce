@@ -22,7 +22,7 @@ export default async function ProductDetailPage({ params }) {
     },
   });
 
-  const hasReadyMadeVariant = record?.variants?.some(variant => variant.isActive) === true;
+  const hasReadyMadeVariant = Boolean(record?.supportsReadyMade && record?.variants?.some(variant => variant.stockQuantity > 0));
   const hasCustomRoute = Boolean(record?.supportsMadeToOrder || record?.supportsMadeToMeasure || record?.supportsBespoke);
   if (!record || !record.images.length || (!hasReadyMadeVariant && !hasCustomRoute)) {
     return (
