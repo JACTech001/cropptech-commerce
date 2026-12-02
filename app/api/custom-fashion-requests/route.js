@@ -253,10 +253,9 @@ export async function POST(request) {
   try {
     const product = await prisma.product.findFirst({
       where: { id: productId, status: "ACTIVE" },
-      select: { id: true, name: true, slug: true, supportsBespoke: true, customizationOptions: { where: { isActive: true }, select: { key: true, label: true, type: true, configuration: true, isRequired: true } } },
+      select: { id: true, name: true, slug: true, customizationOptions: { where: { isActive: true }, select: { key: true, label: true, type: true, configuration: true, isRequired: true } } },
     });
     if (!product) return reply({ error: "This design is no longer available." }, 404);
-    if (!product.supportsBespoke) return reply({ error: "Bespoke requests are not available for this design." }, 400);
     const configured = new Map(product.customizationOptions.map(option => [option.key, option]));
     for (const option of product.customizationOptions) {
       const value = safeOptions[option.key];
