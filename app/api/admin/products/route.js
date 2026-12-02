@@ -111,8 +111,8 @@ export async function POST(request) {
       new Set(variants.map((v) => v.size.toLowerCase() + "|" + v.colour.toLowerCase())).size !== variants.length) {
     return error("Each size and colour combination and each SKU must be unique.");
   }
-  if (status === "ACTIVE" && ((body.supportsReadyMade !== false && !variants.some((variant) => variant.isActive)) || !images.length)) {
-    return error("A published ready-made product needs at least one active priced variant and every published product needs an image.");
+  if (status === "ACTIVE" && !images.length) {
+    return error("A published bespoke design needs at least one product image.");
   }
 
   try {
@@ -121,10 +121,10 @@ export async function POST(request) {
         data: {
           name, slug, description, category, productType, status,
           isFeatured: body.isFeatured === true,
-          supportsReadyMade: body.supportsReadyMade !== false,
-          supportsMadeToOrder: body.supportsMadeToOrder === true,
-          supportsMadeToMeasure: body.supportsMadeToMeasure === true,
-          supportsBespoke: body.supportsBespoke === true,
+          supportsReadyMade: false,
+          supportsMadeToOrder: false,
+          supportsMadeToMeasure: true,
+          supportsBespoke: true,
           quoteRequiredForCustomRequest: body.quoteRequiredForCustomRequest !== false,
           productionLeadTimeMinDays: optionalDays(body.productionLeadTimeMinDays),
           productionLeadTimeMaxDays: optionalDays(body.productionLeadTimeMaxDays),
@@ -196,8 +196,8 @@ export async function PATCH(request) {
   const removeVariantIds = Array.isArray(body.removeVariantIds) ? body.removeVariantIds.filter((value) => typeof value === "string") : [];
   const removeImageIds = Array.isArray(body.removeImageIds) ? body.removeImageIds.filter((value) => typeof value === "string") : [];
   const resultingImages = images.length ? images : current.images.filter((image) => !removeImageIds.includes(image.id));
-  if (status === "ACTIVE" && ((body.supportsReadyMade !== false && !variants.some((variant) => variant.isActive)) || !resultingImages.length)) {
-    return error("A published ready-made product needs at least one active priced variant and every published product needs an image.");
+  if (status === "ACTIVE" && !resultingImages.length) {
+    return error("A published bespoke design needs at least one product image.");
   }
 
   try {
@@ -207,10 +207,10 @@ export async function PATCH(request) {
         data: {
           name, slug, description, category, productType, status,
           isFeatured: body.isFeatured === true,
-          supportsReadyMade: body.supportsReadyMade !== false,
-          supportsMadeToOrder: body.supportsMadeToOrder === true,
-          supportsMadeToMeasure: body.supportsMadeToMeasure === true,
-          supportsBespoke: body.supportsBespoke === true,
+          supportsReadyMade: false,
+          supportsMadeToOrder: false,
+          supportsMadeToMeasure: true,
+          supportsBespoke: true,
           quoteRequiredForCustomRequest: body.quoteRequiredForCustomRequest !== false,
           productionLeadTimeMinDays: Number.isInteger(Number(body.productionLeadTimeMinDays)) && Number(body.productionLeadTimeMinDays) >= 0 ? Number(body.productionLeadTimeMinDays) : null,
           productionLeadTimeMaxDays: Number.isInteger(Number(body.productionLeadTimeMaxDays)) && Number(body.productionLeadTimeMaxDays) >= 0 ? Number(body.productionLeadTimeMaxDays) : null,
