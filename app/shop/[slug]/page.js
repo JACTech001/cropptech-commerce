@@ -22,7 +22,9 @@ export default async function ProductDetailPage({ params }) {
     },
   });
 
-  if (!record || !record.images.length || (record.supportsReadyMade && !record.variants.some(variant => variant.isActive))) {
+  const hasReadyMadeVariant = record?.variants?.some(variant => variant.isActive) === true;
+  const hasCustomRoute = Boolean(record?.supportsMadeToOrder || record?.supportsMadeToMeasure || record?.supportsBespoke);
+  if (!record || !record.images.length || (!hasReadyMadeVariant && !hasCustomRoute)) {
     return (
       <StorePageShell eyebrow="CROPPTECH COMMERCE STORE / PRODUCT" title={<>Piece not <em>found.</em></>} intro="This product may have moved or is no longer in this collection.">
         <Link href="/shop" className="text-link">RETURN TO SHOP <ArrowUpRight size={16} /></Link>
@@ -39,6 +41,7 @@ export default async function ProductDetailPage({ params }) {
     description: record.description,
     audience: record.category === "MEN" ? "Men" : record.category === "WOMEN" ? "Women" : "Unisex",
     category: titleCase(record.productType),
+    supportsReadyMade: record.supportsReadyMade,
     supportsMadeToMeasure: record.supportsMadeToMeasure,
     supportsBespoke: record.supportsBespoke,
     supportsMadeToOrder: record.supportsMadeToOrder,
@@ -46,7 +49,7 @@ export default async function ProductDetailPage({ params }) {
     image: record.images[0].secureUrl,
     images: record.images,
     tag: record.isFeatured ? "FEATURED" : "FASHION COLLECTION",
-    price: record.variants.length ? Math.min(...record.variants.map((variant) => Number(variant.price))) : null,
+    price: record.supportsReadyMade && record.variants.length ? Math.min(...record.variants.map((variant) => Number(variant.price))) : null,
     colours,
     availableSizes: [...new Set(record.variants.map((variant) => variant.size))],
     variants: record.variants.map((variant) => ({
