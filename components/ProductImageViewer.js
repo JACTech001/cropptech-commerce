@@ -28,6 +28,7 @@ export default function ProductImageViewer({ src, alt, className = "", sizes = "
       <div className={`product-image-viewer ${className}`}>
         <button type="button" className="product-image-trigger" onClick={() => setOpen(true)} aria-label={`View full image of ${alt}`}>
           {isVideo ? <video src={src} className="product-image-video" muted autoPlay loop playsInline preload="metadata" aria-label={alt}/> : <Image src={src} alt={alt} fill sizes={sizes} style={{ objectFit: imageFit }} />}
+          <span className="product-image-view-label" aria-hidden="true">VIEW FULL IMAGE</span>
         </button>
       </div>
       {open && <div className="product-image-lightbox" role="dialog" aria-modal="true" aria-label={`Full image of ${alt}`} onClick={() => setOpen(false)}>
