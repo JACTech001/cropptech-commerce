@@ -6,18 +6,18 @@ import { Check, ChevronDown, ChevronUp, ImagePlus, LoaderCircle, Plus, RotateCcw
 import CloudinaryMediaLibraryPicker from "./CloudinaryMediaLibraryPicker";
 
 const SLOTS = [
-  { key: "hero_main", title: "Main homepage hero", location: "The large first image at the very top of the homepage. Adjust its focal point separately for desktop and mobile.", ratio: "Landscape · 16:9", frame: "16 / 9", fallback: "No image assigned" } },
-  { key: "collection_men", title: "Men's collection card", location: "First image in the fashion collections section.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" } },
-  { key: "collection_women", title: "Women's collection card", location: "Second image in the fashion collections section.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" } },
-  { key: "collection_unisex", title: "Unisex collection card", location: "Third image in the fashion collections section.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" } },
-  { key: "linen_feature", title: "Bespoke linen feature image", location: "Large image beside the Bespoke Linen Wear feature.", ratio: "Landscape · 4:3", frame: "4 / 3", fallback: "No image assigned" } },
-  { key: "moodboard_men", title: "Moodboard – men's look", location: "First tall image in the “Natural texture” visual grid.", ratio: "Portrait · 4:5", frame: "4 / 5", fallback: "No image assigned" } },
-  { key: "moodboard_women", title: "Moodboard – women's look", location: "Second image in the “Natural texture” visual grid.", ratio: "Square · 1:1", frame: "1 / 1", fallback: "No image assigned" } },
-  { key: "moodboard_details", title: "Moodboard – garment details", location: "Third image in the “Natural texture” visual grid.", ratio: "Square · 1:1", frame: "1 / 1", fallback: "No image assigned" } },
-  { key: "moodboard_everyday", title: "Moodboard – everyday style", location: "Fourth image in the “Natural texture” visual grid.", ratio: "Square · 1:1", frame: "1 / 1", fallback: "No image assigned" } },
-  { key: "category_linen_wear", title: "Category – Linen Wear", location: "First card under “More ways to wear linen”.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" } },
-  { key: "category_linen_sets", title: "Category – Linen Sets", location: "Second card under “More ways to wear linen”.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" } },
-  { key: "category_linen_dresses", title: "Category – Linen Dresses", location: "Third card under “More ways to wear linen”.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" } },
+  { key: "hero_main", title: "Main homepage hero", location: "The large first image at the very top of the homepage. Adjust its focal point separately for desktop and mobile.", ratio: "Landscape · 16:9", frame: "16 / 9", fallback: "No image assigned" },
+  { key: "collection_men", title: "Men's collection card", location: "First image in the fashion collections section.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" },
+  { key: "collection_women", title: "Women's collection card", location: "Second image in the fashion collections section.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" },
+  { key: "collection_unisex", title: "Unisex collection card", location: "Third image in the fashion collections section.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" },
+  { key: "linen_feature", title: "Bespoke linen feature image", location: "Large image beside the Bespoke Linen Wear feature.", ratio: "Landscape · 4:3", frame: "4 / 3", fallback: "No image assigned" },
+  { key: "moodboard_men", title: "Moodboard – men's look", location: "First tall image in the “Natural texture” visual grid.", ratio: "Portrait · 4:5", frame: "4 / 5", fallback: "No image assigned" },
+  { key: "moodboard_women", title: "Moodboard – women's look", location: "Second image in the “Natural texture” visual grid.", ratio: "Square · 1:1", frame: "1 / 1", fallback: "No image assigned" },
+  { key: "moodboard_details", title: "Moodboard – garment details", location: "Third image in the “Natural texture” visual grid.", ratio: "Square · 1:1", frame: "1 / 1", fallback: "No image assigned" },
+  { key: "moodboard_everyday", title: "Moodboard – everyday style", location: "Fourth image in the “Natural texture” visual grid.", ratio: "Square · 1:1", frame: "1 / 1", fallback: "No image assigned" },
+  { key: "category_linen_wear", title: "Category – Linen Wear", location: "First card under “More ways to wear linen”.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" },
+  { key: "category_linen_sets", title: "Category – Linen Sets", location: "Second card under “More ways to wear linen”.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" },
+  { key: "category_linen_dresses", title: "Category – Linen Dresses", location: "Third card under “More ways to wear linen”.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" },
 ];
 
 export default function AdminHomepageMediaManager() {
