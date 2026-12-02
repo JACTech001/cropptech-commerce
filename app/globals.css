@@ -6409,22 +6409,25 @@ html[data-admin-theme="dark"] .admin-home-media-display-controls select { backgr
 }
 
 
-/* Clear image-to-details separation and a quiet full-image prompt. */
+/* Plain text image-view hint and clear image-to-details separation. */
 .product-image-view-label {
-  right:12px;
-  bottom:12px;
-  padding:9px 12px;
-  border:1px solid rgba(255,255,255,.34);
-  background:rgba(0,0,0,.76);
+  right:14px;
+  bottom:14px;
+  padding:0;
+  border:0;
+  background:transparent;
   color:#fff;
-  font-size:8px;
+  font-size:9px;
+  font-weight:700;
   letter-spacing:1px;
-  opacity:1;
+  line-height:1.2;
+  opacity:.82;
   pointer-events:none;
+  text-shadow:0 1px 5px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.9);
   animation:product-image-hint-pulse 2.8s ease-in-out infinite;
 }
 @keyframes product-image-hint-pulse {
-  0%,100% { opacity:.78; }
+  0%,100% { opacity:.72; }
   50% { opacity:1; }
 }
 .shop-product-info,
@@ -6434,10 +6437,9 @@ html[data-admin-theme="dark"] .admin-home-media-display-controls select { backgr
 }
 @media(max-width:760px) {
   .product-image-view-label {
-    right:9px;
-    bottom:9px;
-    padding:7px 9px;
-    font-size:7px;
+    right:11px;
+    bottom:11px;
+    font-size:8px;
     letter-spacing:.8px;
   }
   .shop-product-info,
