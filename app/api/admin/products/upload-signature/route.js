@@ -7,7 +7,7 @@ function jsonError(message, status = 400) {
 
 export async function POST() {
   const access = await requireAppRole(["ADMIN", "SUPER_ADMIN"]);
-  if (access.status !== 200) return jsonError("You are not authorised to upload catalogue images.", access.status);
+  if (access.status !== 200) return jsonError("You are not authorised to upload catalogue media.", access.status);
 
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
   const apiKey = process.env.CLOUDINARY_API_KEY;
@@ -18,7 +18,7 @@ export async function POST() {
 
   const timestamp = Math.floor(Date.now() / 1000);
   const folder = "cropptech store linen";
-  const allowed_formats = "jpg,jpeg,png,webp,avif";
+  const allowed_formats = "jpg,jpeg,png,webp,avif,mp4,mov,webm";
   const signature = cloudinary.utils.api_sign_request({ timestamp, folder, allowed_formats }, apiSecret);
 
   return Response.json({ cloudName, apiKey, timestamp, folder, allowed_formats, signature }, {
