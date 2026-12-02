@@ -213,7 +213,20 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         <div className="collection-grid">
           {collections.map((item, index) => (
             <Link className="collection-card" href={item.href} key={item.title}>
-              <div className="collection-image" style={homepageBackgroundStyle(homepageMedia[["collection_men", "collection_women", "collection_unisex"][index]])}>
+              <div className="collection-image">
+                {homepageMedia[["collection_men", "collection_women", "collection_unisex"][index]]?.url && (
+                  <Image
+                    src={homepageMedia[["collection_men", "collection_women", "collection_unisex"][index]].url}
+                    alt={homepageMedia[["collection_men", "collection_women", "collection_unisex"][index]].altText || item.title}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 33vw"
+                    style={{
+                      objectFit: homepageMedia[["collection_men", "collection_women", "collection_unisex"][index]].fitMode === "contain" ? "contain" : "cover",
+                      objectPosition: homepageMedia[["collection_men", "collection_women", "collection_unisex"][index]].position || "center center",
+                    }}
+                    unoptimized
+                  />
+                )}
                 <span className="round-arrow"><ArrowUpRight size={20} /></span>
               </div>
               <div className="collection-card-copy">
