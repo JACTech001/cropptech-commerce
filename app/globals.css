@@ -6584,3 +6584,32 @@ html[data-admin-theme="dark"] .admin-home-media-display-controls select { backgr
   .product-detail-copy h1 { font-size:clamp(31px,9vw,38px); letter-spacing:-1px; }
   .product-detail-wrap { padding-left:4%; padding-right:4%; }
 }
+
+
+/* Give every bespoke design its own rounded frame, keeping image and details together. */
+.shop-product-card,
+.home-featured-card {
+  min-width:0;
+  max-width:100%;
+  overflow:hidden;
+  border:1px solid #e7e7e7;
+  border-radius:14px;
+  background:#fff;
+}
+.shop-product-card .shop-product-image,
+.home-featured-card .home-featured-image,
+.home-featured-card .product-image-viewer {
+  border-radius:0;
+}
+.shop-product-card .shop-product-info,
+.home-featured-card .home-featured-meta {
+  margin:0;
+  padding:14px;
+  border-top:1px solid #e7e7e7;
+}
+@media(max-width:760px) {
+  .shop-product-card,
+  .home-featured-card { border-radius:12px; }
+  .shop-product-card .shop-product-info,
+  .home-featured-card .home-featured-meta { padding:11px; }
+}
