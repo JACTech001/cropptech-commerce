@@ -88,18 +88,6 @@ export default async function AdminPage() {
             </div>
           </section>
 
-          <section className="admin-studio-banner" aria-label="Bespoke studio shortcuts">
-            <div className="admin-studio-banner-copy">
-              <span className="admin-studio-kicker">CROPPTECH / BESPOKE STUDIO</span>
-              <h2>Make every design <em>personal.</em></h2>
-              <p>Manage custom requests, quotations and the journey from approved design to finished piece.</p>
-            </div>
-            <div className="admin-studio-banner-actions">
-              <Link href="/admin/custom-requests">REVIEW REQUESTS <ArrowUpRight size={15}/></Link>
-              <Link href="/admin/production">VIEW PRODUCTION <ArrowUpRight size={15}/></Link>
-            </div>
-          </section>
-
           <AdminSectionTabs sections={[
             {
               id: "summary",
