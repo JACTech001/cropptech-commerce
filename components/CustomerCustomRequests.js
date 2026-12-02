@@ -38,7 +38,7 @@ export default function CustomerCustomRequests({ initialRequests = [] }) {
           <p className="eyebrow">YOUR QUOTATION</p><strong>{money(item.quoteAmount)}</strong>
           {item.quoteNote && <p>{item.quoteNote}</p>}
           <div><button type="button" disabled={busy === item.id} onClick={() => respond(item, "ACCEPT_QUOTE")}><Check size={15}/> ACCEPT QUOTE</button><button type="button" disabled={busy === item.id} onClick={() => respond(item, "DECLINE_QUOTE")}>DECLINE</button></div>
-          <small>Accepting confirms that you agree to the quotation. CroppTech will contact you to finalise order, payment and production details.</small>
+          <small>Once accepted, your order is created and appears in Order history, ready for bank-transfer payment. No payment is taken automatically.</small>
         </div>}
         {item.status === "ACCEPTED" && <div className="customer-custom-followup"><Clock3 size={15}/> Quote accepted. {item.orderNumber ? <Link href={"/orders/" + encodeURIComponent(item.orderNumber)}>View order {item.orderNumber}</Link> : "Your order is in your order history."}</div>}
       </article>)
