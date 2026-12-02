@@ -110,7 +110,7 @@ export default function ShopPage() {
                 alt={product.name}
                 className="shop-product-image"
                 sizes="(max-width: 640px) 50vw, (max-width: 900px) 33vw, 25vw"
-                tag={product.tag}
+                tag={product.hasVideo ? "VIDEO AVAILABLE" : product.tag}
                 customisableLabel="CUSTOMISE THIS DESIGN"
                 metaLabel={product.audience.toUpperCase() + " / " + product.category.toUpperCase()}
               />
