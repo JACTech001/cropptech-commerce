@@ -39,7 +39,10 @@ export async function PUT(request) {
   try { body = await request.json(); } catch { return error("Invalid homepage image settings."); }
   if (!body || typeof body.media !== "object" || Array.isArray(body.media)) return error("Provide valid homepage image settings.");
 
-  const requestedProductIds = [...new Set(SLOT_KEYS.map((key) => body.media[key]?.productId).filter((id) => typeof id === "string" && id.trim()))];
+  const requestedProductIds = [...new Set([
+    ...SLOT_KEYS.map((key) => body.media[key]?.productId),
+    ...(Array.isArray(body.media.hero_slides) ? body.media.hero_slides.map((slide) => slide?.productId) : []),
+  ].filter((id) => typeof id === "string" && id.trim()))];
   const linkedProducts = requestedProductIds.length
     ? await prisma.product.findMany({ where: { id: { in: requestedProductIds }, status: "ACTIVE" }, select: { id: true } })
     : [];
@@ -108,6 +111,7 @@ export async function PUT(request) {
       desktopWidth: Number.isFinite(Number(item.desktopWidth)) ? Math.max(0, Math.min(20000, Math.round(Number(item.desktopWidth)))) : 0,
       desktopHeight: Number.isFinite(Number(item.desktopHeight)) ? Math.max(0, Math.min(20000, Math.round(Number(item.desktopHeight)))) : 0,
       active: item.active !== false,
+      ...(typeof item.productId === "string" && activeProductIds.has(item.productId) ? { productId: item.productId } : {}),
     });
   }
   if (slides.length) media.hero_slides = slides;
