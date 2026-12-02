@@ -35,6 +35,7 @@ export async function GET() {
       tone: colours[0] || "Natural",
       image: product.images[0].secureUrl,
       images: product.images.map((image) => ({ id: image.id, url: image.secureUrl, altText: image.altText, resourceType: image.secureUrl.includes("/video/upload/") ? "video" : "image" })),
+      hasVideo: product.images.some((image) => image.secureUrl.includes("/video/upload/")),
       tag: featured ? "FEATURED" : "FASHION COLLECTION",
       featured,
       featuredOrder: featured && configured ? selectedOrder.get(product.id) : null,
