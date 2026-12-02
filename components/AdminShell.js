@@ -4,27 +4,31 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { ChevronLeft, ChevronRight, Bell, Command, ImagePlus, LayoutDashboard, Package, Boxes, BarChart3, RotateCcw, Search, Settings2, ShoppingBag, Truck, UserRound, Users, X, Star, Headset, Scissors } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronDown, Bell, Command, ImagePlus, LayoutDashboard, Package, Boxes, BarChart3, RotateCcw, Search, Settings2, ShoppingBag, Truck, UserRound, Users, X, Star, Headset, Scissors } from "lucide-react";
 import AdminNotificationBell from "./AdminNotificationBell";
 import AccountSignOutButton from "./AccountSignOutButton";
 
 const sections = [
-  { items: [
+  { id: "commerce", label: "COMMERCE", items: [
     { href: "/admin", title: "Overview", icon: LayoutDashboard },
     { href: "/admin/orders", title: "Orders", icon: ShoppingBag },
-    { href: "/admin/custom-requests", title: "Custom Requests", icon: Scissors },
-    { href: "/admin/production", title: "Production", icon: Package },
-    { href: "/admin/products", title: "Products", icon: Package },
+    { href: "/admin/products", title: "Product Catalogue", icon: Package },
     { href: "/admin/inventory", title: "Inventory", icon: Boxes },
     { href: "/admin/reports", title: "Reports", icon: BarChart3 },
+  ]},
+  { id: "bespoke", label: "BESPOKE STUDIO", items: [
+    { href: "/admin/custom-requests", title: "Custom Requests", icon: Scissors },
+    { href: "/admin/production", title: "Production", icon: Package },
+  ]},
+  { id: "storefront", label: "STOREFRONT", items: [
     { href: "/admin/homepage-media", title: "Store Front Studio", icon: ImagePlus },
     { href: "/admin/featured-products", title: "Featured Products", icon: Star },
-    { href: "/admin/support", title: "Customer Support", icon: Headset },
   ]},
-  { label: "STORE OPERATIONS", items: [
-    { href: "/admin/payments", title: "Payment reviews", icon: Bell },
+  { id: "operations", label: "OPERATIONS", items: [
+    { href: "/admin/payments", title: "Payment Reviews", icon: Bell },
     { href: "/admin/delivery", title: "Delivery", icon: Truck },
-    { href: "/admin/returns", title: "Returns & refunds", icon: RotateCcw },
+    { href: "/admin/returns", title: "Returns & Refunds", icon: RotateCcw },
+    { href: "/admin/support", title: "Customer Support", icon: Headset },
     { href: "/admin/settings", title: "Settings", icon: Settings2 },
   ]},
 ];
@@ -32,6 +36,7 @@ const sections = [
 export default function AdminShell({ children, email, adminName, isSuperAdmin = false }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
+  const [openSections, setOpenSections] = useState({ commerce: true, bespoke: true, storefront: false, operations: false });
   const [mobileOpen, setMobileOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -96,14 +101,20 @@ export default function AdminShell({ children, email, adminName, isSuperAdmin = 
     <div className={"admin-shell " + (collapsed ? "is-collapsed " : "") + (mobileOpen ? "mobile-nav-open" : "")} data-theme={darkMode ? "dark" : "light"}>
       <aside className="admin-sidebar">
         <Link href="/admin" className="admin-shell-brand"><Image src="/brand/cropplogotextcommerce-transparent.png" alt="CROPPTECH COMMERCE STORE" width={190} height={54} priority className="admin-shell-logo"/></Link>
-        {sections.map((section) => <nav className="admin-nav-group" aria-label={section.label || "Main navigation"} key={section.items[0]?.href || "admin-navigation"}>
-          {section.label && <p>{section.label}</p>}
-          {section.items.map((item) => { const Icon = item.icon; const active = item.href === "/admin" ? pathname === "/admin" : pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href + "/")); return (
-            <Link href={item.href} key={item.href} className={"admin-nav-link " + (active ? "active" : "")} onClick={() => setMobileOpen(false)} title={item.title}>
-              <Icon size={17}/><span>{item.title}</span>
-            </Link>
-          ); })}
-        </nav>)}
+        {sections.map((section) => {
+          const sectionActive = section.items.some((item) => item.href === "/admin" ? pathname === "/admin" : pathname === item.href || pathname.startsWith(item.href + "/"));
+          const expanded = Boolean(openSections[section.id]) || sectionActive;
+          return <nav className={"admin-nav-group " + (expanded ? "is-expanded" : "")} aria-label={section.label} key={section.id}>
+            <button type="button" className="admin-nav-section-toggle" aria-expanded={expanded} onClick={() => setOpenSections((current) => ({ ...current, [section.id]: !current[section.id] }))}>
+              <span>{section.label}</span><ChevronDown size={14}/>
+            </button>
+            {expanded && <div className="admin-nav-section-items">{section.items.map((item) => { const Icon = item.icon; const active = item.href === "/admin" ? pathname === "/admin" : pathname === item.href || pathname.startsWith(item.href + "/"); return (
+              <Link href={item.href} key={item.href} className={"admin-nav-link " + (active ? "active" : "")} onClick={() => setMobileOpen(false)} title={item.title}>
+                <Icon size={17}/><span>{item.title}</span>
+              </Link>
+            ); })}</div>}
+          </nav>;
+        })}
         <nav className="admin-nav-group" aria-label="Personal account">
           <p>PERSONAL</p>
           <Link href="/admin/account" className={"admin-nav-link " + (pathname === "/admin/account" ? "active" : "")} onClick={() => setMobileOpen(false)}><UserRound size={17}/><span>Admin Account</span></Link>

@@ -73,8 +73,20 @@ export default async function AdminPage() {
           <div className="admin-heading">
             <p className="eyebrow">STORE MANAGEMENT / OVERVIEW</p>
             <h1>Store <em>overview.</em></h1>
-            <p>A focused view of order activity, payments that need review and fulfilment in progress.</p>
+            <p>Track store performance, customer orders, payment reviews and the progress of personalised designs.</p>
           </div>
+
+          <section className="admin-studio-banner" aria-label="Bespoke studio shortcuts">
+            <div className="admin-studio-banner-copy">
+              <span className="admin-studio-kicker">CROPPTECH / PERSONAL DESIGN STUDIO</span>
+              <h2>Make every design <em>personal.</em></h2>
+              <p>Review personal design requests, prepare quotations and follow approved pieces through production.</p>
+            </div>
+            <div className="admin-studio-banner-actions">
+              <Link href="/admin/custom-requests">REVIEW DESIGN REQUESTS <ArrowUpRight size={15}/></Link>
+              <Link href="/admin/production">MANAGE PRODUCTION <ArrowUpRight size={15}/></Link>
+            </div>
+          </section>
 
           <AdminSectionTabs sections={[
             {

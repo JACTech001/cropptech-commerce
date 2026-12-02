@@ -20,12 +20,16 @@ export async function GET() {
     ? featuredSetting.value.productIds.filter((id) => typeof id === "string")
     : [];
   const selectedOrder = new Map(selectedIds.map((id, index) => [id, index]));
-  const sellableRecords = records.filter((product) => product.images.length > 0 && (product.variants.length > 0 || product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke));
+  const sellableRecords = records.filter((product) => product.images.length > 0 && (
+    (product.supportsReadyMade && product.variants.length > 0) ||
+    product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke
+  ));
 
   const products = sellableRecords.map((product) => {
     const prices = product.variants.map((variant) => Number(variant.price));
     const colours = [...new Set(product.variants.map((variant) => variant.colour))];
-    const hasStock = product.variants.some((variant) => variant.stockQuantity > 0);
+    const hasStock = (product.supportsReadyMade && product.variants.some((variant) => variant.stockQuantity > 0)) ||
+      product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke;
     const featured = configured ? selectedOrder.has(product.id) && hasStock : product.isFeatured;
     return {
       id: product.id,

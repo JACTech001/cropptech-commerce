@@ -15,23 +15,18 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
   const [method, setMethod] = useState(product.supportsMadeToMeasure ? "MADE_TO_MEASURE" : product.supportsMadeToOrder ? "MADE_TO_ORDER" : "BESPOKE_REQUEST");
   const [unit, setUnit] = useState("CM");
   const [measurements, setMeasurements] = useState({});
-  const [preferences, setPreferences] = useState({ colour: "", fabric: "", fit: "", changes: "" });
   const [customValues, setCustomValues] = useState({});
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(null);
 
-  function updatePreference(key, value) {
-    setPreferences(current => ({ ...current, [key]: value }));
-  }
-
   async function submit(event) {
     event.preventDefault();
     if (!customerSignedIn) return;
     setSubmitting(true);
     setError("");
-    const selectedOptions = { ...Object.fromEntries(Object.entries(preferences).filter(([, value]) => value.trim())), ...Object.fromEntries(Object.entries(customValues).filter(([, value]) => Array.isArray(value) ? value.length : String(value ?? "").trim())) };
+    const selectedOptions = Object.fromEntries(Object.entries(customValues).filter(([, value]) => Array.isArray(value) ? value.length : String(value ?? "").trim()));
     const cleanMeasurements = Object.fromEntries(Object.entries(measurements).filter(([, value]) => value !== ""));
     try {
       const response = await fetch("/api/custom-fashion-requests", {
@@ -75,37 +70,27 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
       </div>
 
       <section className="custom-form-section">
-        <p className="eyebrow">HOW WOULD YOU LIKE IT MADE?</p>
+        <p className="eyebrow">CHOOSE YOUR MAKING OPTION</p>
         <div className="custom-method-options">
-          {product.supportsMadeToMeasure && <button type="button" className={method === "MADE_TO_MEASURE" ? "selected" : ""} onClick={() => setMethod("MADE_TO_MEASURE")}><Ruler size={18}/><strong>Made to measure</strong><span>Keep this design and adjust the fit to your measurements.</span></button>}
-          {product.supportsMadeToOrder && <button type="button" className={method === "MADE_TO_ORDER" ? "selected" : ""} onClick={() => setMethod("MADE_TO_ORDER")}><Scissors size={18}/><strong>Made to order</strong><span>Have this selected design produced after you place your request.</span></button>}
-          {product.supportsBespoke && <button type="button" className={method === "BESPOKE_REQUEST" ? "selected" : ""} onClick={() => setMethod("BESPOKE_REQUEST")}><Scissors size={18}/><strong>Bespoke request</strong><span>Request a more individual change or a personalised version.</span></button>}
+          {product.supportsMadeToMeasure && <button type="button" className={method === "MADE_TO_MEASURE" ? "selected" : ""} onClick={() => setMethod("MADE_TO_MEASURE")}><Ruler size={18}/><strong>Made to measure</strong><span>Keep this design and have the fit made to your measurements.</span></button>}
+          {product.supportsMadeToOrder && <button type="button" className={method === "MADE_TO_ORDER" ? "selected" : ""} onClick={() => setMethod("MADE_TO_ORDER")}><Scissors size={18}/><strong>Made to order</strong><span>Have this design made for you after your request is reviewed.</span></button>}
+          {product.supportsBespoke && <button type="button" className={method === "BESPOKE_REQUEST" ? "selected" : ""} onClick={() => setMethod("BESPOKE_REQUEST")}><Scissors size={18}/><strong>Bespoke request</strong><span>Tell us how you would like to make this design more individual.</span></button>}
         </div>
       </section>
 
       {product.customizationOptions?.length > 0 && <section className="custom-form-section">
-        <p className="eyebrow">OPTIONS FOR THIS DESIGN</p>
+        <p className="eyebrow">PERSONALISE THIS DESIGN</p>
         <div className="custom-form-fields">
-          {product.customizationOptions.map(option => <label key={option.id} className="custom-product-option">
-            {option.label}{option.isRequired && <span> · REQUIRED</span>}
-            {option.type === "SINGLE_SELECT" ? <select required={option.isRequired} value={customValues[option.key] || ""} onChange={event => setCustomValues(current => ({ ...current, [option.key]: event.target.value }))}><option value="">Choose an option</option>{(option.configuration?.choices || []).map(choice => <option key={choice} value={choice}>{choice}</option>)}</select> :
+          {product.customizationOptions.map(option => <div key={option.id} className="custom-product-option">
+            <span className="custom-product-option-label">{option.label}{option.isRequired && <span> · REQUIRED</span>}</span>
+            {option.type === "SINGLE_SELECT" ? <select aria-label={option.label} required={option.isRequired} value={customValues[option.key] || ""} onChange={event => setCustomValues(current => ({ ...current, [option.key]: event.target.value }))}><option value="">Choose an option</option>{(option.configuration?.choices || []).map(choice => <option key={choice} value={choice}>{choice}</option>)}</select> :
              option.type === "MULTI_SELECT" ? <div className="custom-multi-choice">{(option.configuration?.choices || []).map(choice => <label key={choice}><input type="checkbox" checked={(customValues[option.key] || []).includes(choice)} onChange={event => setCustomValues(current => ({ ...current, [option.key]: event.target.checked ? [...(current[option.key] || []), choice] : (current[option.key] || []).filter(value => value !== choice) }))}/>{choice}</label>)}</div> :
-             <input required={option.isRequired} type={option.type === "NUMBER" ? "number" : "text"} value={customValues[option.key] ?? ""} onChange={event => setCustomValues(current => ({ ...current, [option.key]: event.target.value }))} placeholder={option.type === "NUMBER" ? "Enter a number" : "Enter your preference"}/>}
-          </label>)}
+             <input aria-label={option.label} required={option.isRequired} type={option.type === "NUMBER" ? "number" : "text"} value={customValues[option.key] ?? ""} onChange={event => setCustomValues(current => ({ ...current, [option.key]: event.target.value }))} placeholder={option.type === "NUMBER" ? "Enter a number" : "Enter your preference"}/>}
+          </div>)}
         </div>
       </section>}
-      <section className="custom-form-section">
-        <p className="eyebrow">MAKE THIS DESIGN YOURS</p>
-        <div className="custom-form-fields">
-          <label>Preferred colour<input value={preferences.colour} onChange={e => updatePreference("colour", e.target.value)} placeholder="e.g. Deep olive, natural, black"/></label>
-          <label>Fabric or material preference<input value={preferences.fabric} onChange={e => updatePreference("fabric", e.target.value)} placeholder="e.g. Linen, cotton, preferred texture"/></label>
-          <label>Fit or finish preference<input value={preferences.fit} onChange={e => updatePreference("fit", e.target.value)} placeholder="e.g. Relaxed fit, tapered, longer length"/></label>
-          <label className="custom-field-wide">Changes to the selected design<textarea value={preferences.changes} onChange={e => updatePreference("changes", e.target.value)} rows={3} placeholder="Describe any design details you would like changed."/></label>
-        </div>
-      </section>
-
       {method === "MADE_TO_MEASURE" && <section className="custom-form-section">
-        <div className="custom-measurement-heading"><div><p className="eyebrow">OPTIONAL MEASUREMENTS</p><h3>Help us get the fit right.</h3><p>Enter the measurements you know. Our team can guide you if you need help taking them.</p></div>
+        <div className="custom-measurement-heading"><div><p className="eyebrow">OPTIONAL MEASUREMENTS</p><h3>A fit that feels like yours.</h3><p>Add the measurements you know. Our team can guide you if you need help taking them.</p></div>
           <select value={unit} onChange={e => setUnit(e.target.value)} aria-label="Measurement unit"><option value="CM">Centimetres</option><option value="IN">Inches</option></select>
         </div>
         <div className="custom-form-fields custom-measurement-grid">
@@ -115,14 +100,14 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
       </section>}
 
       <section className="custom-form-section">
-        <p className="eyebrow">ANYTHING ELSE?</p>
-        <label className="custom-field-wide">Additional details<textarea value={note} onChange={e => setNote(e.target.value)} rows={4} placeholder="Tell us about the occasion, preferred details, or anything else we should consider."/></label>
+        <p className="eyebrow">YOUR DESIGN NOTES</p>
+        <label className="custom-field-wide">Tell us how you want your design.<textarea value={note} onChange={e => setNote(e.target.value)} rows={4} placeholder="Share the details you would like us to keep, change or create."/></label>
       </section>
 
       {!customerSignedIn && <p className="custom-signin-note">Please <Link href={"/auth/sign-in?redirectTo=" + encodeURIComponent("/shop/" + product.slug + "/tailor")}>sign in</Link> to submit your request. Your selected design will remain linked to this form.</p>}
       {error && <p className="checkout-error" role="alert">{error}</p>}
-      <button className="checkout-primary custom-submit" type="submit" disabled={submitting || !customerSignedIn}>{submitting ? "SENDING REQUEST…" : "SUBMIT CUSTOM REQUEST"} <ArrowUpRight size={17}/></button>
-      <p className="custom-request-disclaimer">Submitting a request does not place an order or take payment. CroppTech will review your requirements and confirm availability, pricing and production timing before you decide whether to proceed.</p>
+      <button className="checkout-primary custom-submit" type="submit" disabled={submitting || !customerSignedIn}>{submitting ? "SENDING REQUEST…" : "SEND DESIGN REQUEST"} <ArrowUpRight size={17}/></button>
+      <p className="custom-request-disclaimer">Your request is not an order and no payment is taken now. We will review your choices and confirm availability, pricing and production timing before you decide whether to proceed.</p>
       <Link href={"/shop/" + product.slug} className="product-back-link"><ArrowLeft size={14}/> BACK TO SELECTED DESIGN</Link>
     </form>
   );

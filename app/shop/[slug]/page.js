@@ -22,9 +22,11 @@ export default async function ProductDetailPage({ params }) {
     },
   });
 
-  if (!record || !record.images.length || (record.supportsReadyMade && !record.variants.some(variant => variant.isActive))) {
+  const hasReadyMadeVariant = Boolean(record?.supportsReadyMade && record?.variants?.some(variant => variant.isActive));
+  const hasCustomRoute = Boolean(record?.supportsMadeToOrder || record?.supportsMadeToMeasure || record?.supportsBespoke);
+  if (!record || !record.images.length || (!hasReadyMadeVariant && !hasCustomRoute)) {
     return (
-      <StorePageShell eyebrow="CROPPTECH COMMERCE STORE / PRODUCT" title={<>Piece not <em>found.</em></>} intro="This product may have moved or is no longer in this collection.">
+      <StorePageShell eyebrow="CROPPTECH FASHION / DESIGN" title={<>Piece not <em>found.</em></>} intro="This design may have moved or is no longer available.">
         <Link href="/shop" className="text-link">RETURN TO SHOP <ArrowUpRight size={16} /></Link>
       </StorePageShell>
     );
@@ -39,6 +41,7 @@ export default async function ProductDetailPage({ params }) {
     description: record.description,
     audience: record.category === "MEN" ? "Men" : record.category === "WOMEN" ? "Women" : "Unisex",
     category: titleCase(record.productType),
+    supportsReadyMade: record.supportsReadyMade,
     supportsMadeToMeasure: record.supportsMadeToMeasure,
     supportsBespoke: record.supportsBespoke,
     supportsMadeToOrder: record.supportsMadeToOrder,
@@ -46,7 +49,7 @@ export default async function ProductDetailPage({ params }) {
     image: record.images[0].secureUrl,
     images: record.images,
     tag: record.isFeatured ? "FEATURED" : "FASHION COLLECTION",
-    price: record.variants.length ? Math.min(...record.variants.map((variant) => Number(variant.price))) : null,
+    price: record.supportsReadyMade && record.variants.length ? Math.min(...record.variants.map((variant) => Number(variant.price))) : null,
     colours,
     availableSizes: [...new Set(record.variants.map((variant) => variant.size))],
     variants: record.variants.map((variant) => ({
@@ -79,7 +82,7 @@ export default async function ProductDetailPage({ params }) {
           <div className="product-detail-rule" />
 
           <div className="product-detail-description-block">
-            <p className="eyebrow">THE DETAILS</p>
+            <p className="eyebrow">ABOUT THIS DESIGN</p>
             <p className="product-detail-description">{product.description}</p>
           </div>
 
@@ -90,9 +93,9 @@ export default async function ProductDetailPage({ params }) {
           </div>
 
           {product.supportsReadyMade && product.variants.length > 0 && <ProductAddButton compact product={product} />}
-          {(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) && <div className="product-tailor-panel"><p className="eyebrow">MAKE THIS DESIGN YOURS</p><p>{product.supportsMadeToMeasure ? "Choose your preferred details and add your measurements for a made-to-measure fit." : product.supportsMadeToOrder ? "Choose the available details and have this design made for you." : "Have a variation in mind? Send us your bespoke request."}</p><Link href={"/shop/" + product.slug + "/tailor"} className="product-tailor-link">PERSONALISE THIS DESIGN <ArrowUpRight size={16}/></Link><small>Any required quotation is shared for your approval before production.</small></div>}
+          {(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) && <div className="product-tailor-panel"><p className="eyebrow">MAKE THIS DESIGN YOURS</p><p>{product.supportsMadeToMeasure ? "Personalise the available details and add your measurements for a made-to-measure fit." : product.supportsMadeToOrder ? "Choose the available details and have this design made to order." : "Have something more individual in mind? Share your bespoke request."}</p><Link href={"/shop/" + product.slug + "/tailor"} className="product-tailor-link">PERSONALISE THIS DESIGN <ArrowUpRight size={16}/></Link><small>We will confirm any quotation with you before production begins.</small></div>}
 
-          <p className="product-detail-note"><Check size={15} /> {product.supportsReadyMade && product.variants.length ? "Available to shop now" : "Made for your request"}{(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) ? " · Personalisation available" : ""}</p>
+          <p className="product-detail-note"><Check size={15} /> {product.supportsReadyMade && product.variants.length ? "Available to shop now" : "Made to your preferences"}{(product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke) ? " · Personalisation available" : ""}</p>
           
           <Link href="/shop" className="product-back-link"><ArrowLeft size={14} /> CONTINUE SHOPPING</Link>
         </section>

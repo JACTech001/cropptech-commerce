@@ -8,7 +8,7 @@ import CustomerThemeProvider from "../components/CustomerThemeProvider";
 export const metadata = {
   title: "CroppTech Commerce Store | Business Moves With Commerce",
   description:
-    "Discover considered linen wear for men and women at CroppTech Commerce Store.",
+    "Discover fashion for men, women and unisex. Shop ready-to-wear pieces or personalise selected designs with CroppTech.",
   applicationName: "CroppTech Commerce Store",
   icons: { icon: "/brand/cropplogo.jpeg" }
 };

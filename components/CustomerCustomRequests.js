@@ -28,7 +28,7 @@ export default function CustomerCustomRequests({ initialRequests = [] }) {
 
   return <div className="customer-custom-requests">
     {error && <p className="checkout-error" role="alert">{error}</p>}
-    {!requests.length ? <div className="account-empty-orders"><Scissors size={24}/><h3>No custom design requests yet</h3><p>When you choose “Tailor This Design”, your request and any quotation will appear here.</p><Link href="/shop" className="text-link">DISCOVER DESIGNS <ArrowUpRight size={15}/></Link></div> :
+    {!requests.length ? <div className="account-empty-orders"><Scissors size={24}/><h3>No custom design requests yet</h3><p>When you send us a design request, its progress and any quotation will appear here.</p><Link href="/shop" className="text-link">EXPLORE DESIGNS <ArrowUpRight size={15}/></Link></div> :
       requests.map(item => <article className="customer-custom-request-card" key={item.id}>
         <div className="customer-custom-request-main">
           {item.product.images?.[0]?.secureUrl && <img src={item.product.images[0].secureUrl} alt={item.product.name}/>}
@@ -38,9 +38,9 @@ export default function CustomerCustomRequests({ initialRequests = [] }) {
           <p className="eyebrow">YOUR QUOTATION</p><strong>{money(item.quoteAmount)}</strong>
           {item.quoteNote && <p>{item.quoteNote}</p>}
           <div><button type="button" disabled={busy === item.id} onClick={() => respond(item, "ACCEPT_QUOTE")}><Check size={15}/> ACCEPT QUOTE</button><button type="button" disabled={busy === item.id} onClick={() => respond(item, "DECLINE_QUOTE")}>DECLINE</button></div>
-          <small>Accepting confirms that you agree to the quotation. CroppTech will contact you to finalise order, payment and production details.</small>
+          <small>Once accepted, your order is created and appears in Order history, ready for bank-transfer payment. No payment is taken automatically.</small>
         </div>}
-        {item.status === "ACCEPTED" && <div className="customer-custom-followup"><Clock3 size={15}/> Quote accepted. {item.orderNumber ? <Link href={"/orders/" + encodeURIComponent(item.orderNumber)}>View order {item.orderNumber}</Link> : "Your order is in your order history."}</div>}
+        {item.status === "ACCEPTED" && <div className="customer-custom-followup"><Clock3 size={15}/> Your quotation has been accepted. {item.orderNumber ? <Link href={"/orders/" + encodeURIComponent(item.orderNumber)}>View order {item.orderNumber}</Link> : "Your order is in your order history."}</div>}
       </article>)
     }
   </div>;

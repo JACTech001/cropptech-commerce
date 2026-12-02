@@ -19,15 +19,27 @@ import AuthAccountControl from "../components/AuthAccountControl";
 import HeroCarousel from "./HeroCarousel";
 
 const collections = [
-  { title: "The Men's Edit", description: "Explore clothing and accessories selected for men.", href: "/shop?collection=men" },
-  { title: "The Women's Edit", description: "Discover expressive styles, everyday pieces and accessories.", href: "/shop?collection=women" },
+  { title: "The Men's Edit", description: "Distinctive styles and considered details.", href: "/shop?collection=men" },
+  { title: "The Women's Edit", description: "Expressive designs, made to feel like you.", href: "/shop?collection=women" },
+  { title: "The Unisex Edit", description: "Versatile designs, styled your way.", href: "/shop?collection=unisex" },
 ];
 
 const categories = [
-  { name: "Linen Wear", detail: "Light layers, all day", href: "/shop?collection=linen" },
-  { name: "Linen Sets", detail: "A considered matching look", href: "/shop?collection=linen&category=Sets" },
-  { name: "Linen Dresses", detail: "Easy, expressive linen shapes", href: "/shop?collection=women&category=Dresses" }
+  { name: "Linen Wear", detail: "Linen designs, made personal", href: "/shop?collection=linen" },
+  { name: "Linen Sets", detail: "A considered matching look", href: "/shop?collection=linen&category=Co-ord%20sets" },
+  { name: "Linen Dresses", detail: "Easy, expressive linen shapes", href: "/shop?collection=linen&category=Dresses" }
 ];
+
+
+function homepageBackgroundStyle(item) {
+  if (!item?.url) return undefined;
+  return {
+    backgroundImage: `url("${item.url}")`,
+    backgroundSize: item.fitMode === "contain" ? "contain" : "cover",
+    backgroundPosition: item.position || "center center",
+    backgroundRepeat: "no-repeat",
+  };
+}
 
 export default function HomePage({ firstName, initialHomepageMedia = {} }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -176,7 +188,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
 
       <section className="intro-strip" id="story">
         <p>BUSINESS MOVES WITH COMMERCE.</p>
-        <span>Fashion that feels like you. Selected designs, made yours.</span>
+        <span>Discover your style. Make it your own.</span>
       </section>
 
       <nav className="mobile-home-shortcuts" aria-label="Shop shortcuts">
@@ -190,18 +202,18 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
       <section className="collection-section section-pad">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">FIND YOUR EDIT</p>
-            <h2>Discover your style.<br /><em>Make it yours.</em></h2>
+            <p className="eyebrow">THE CROPPTECH COLLECTION</p>
+            <h2>Fashion, made to reflect you.<br /><em>Find your own expression.</em></h2>
           </div>
           <p className="section-aside">
-            Explore styles for men, women and everyone in between. Find a design you love, then choose how you want to wear it.
+            Explore distinctive fashion across Men, Women and Unisex. Choose ready-to-wear pieces or personalise selected designs to suit you.
           </p>
         </div>
 
         <div className="collection-grid">
           {collections.map((item, index) => (
             <Link className="collection-card" href={item.href} key={item.title}>
-              <div className="collection-image" style={homepageMedia[index === 0 ? "collection_men" : "collection_women"]?.url ? { backgroundImage: `url("${homepageMedia[index === 0 ? "collection_men" : "collection_women"].url}")` } : undefined}>
+              <div className="collection-image" style={homepageBackgroundStyle(homepageMedia[["collection_men", "collection_women", "collection_unisex"][index]])}>
                 <span className="round-arrow"><ArrowUpRight size={20} /></span>
               </div>
               <div className="collection-card-copy">
@@ -217,22 +229,20 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
       </section>
 
       <section className="linen-section" id="linen">
-        <div className="linen-photo" style={homepageMedia.linen_feature?.url ? { backgroundImage: `url("${homepageMedia.linen_feature.url}")` } : undefined} />
+        <div className="linen-photo" style={homepageBackgroundStyle(homepageMedia.linen_feature)} />
         <div className="linen-copy">
-          <p className="eyebrow">LINEN, YOUR WAY</p>
-          <h2>Made for<br /><em>the everyday.</em></h2>
-          <p>
-            Discover linen favourites. Shop ready-to-wear or personalise selected styles for your fit and finish.
-          </p>
-          <Link href="/shop?collection=linen" className="text-link">SHOP LINEN WEAR <ArrowUpRight size={16} /></Link>
+          <p className="eyebrow">BESPOKE LINEN WEAR</p>
+          <h2>Exclusively tailored<br /><em>to your style.</em></h2>
+          <p>Choose a linen design, personalise its details and make it yours. For selected pieces, add your measurements for a more personal fit.</p>
+          <Link href="/shop?collection=linen" className="text-link">EXPLORE BESPOKE LINEN <ArrowUpRight size={16} /></Link>
           <span className="linen-caption">TEXTURE · MOVEMENT · SIMPLICITY</span>
         </div>
       </section>
 
       {(!featuredSelectionConfigured || homepageProducts.length > 0 || productsLoading || productsError) && <section className="home-featured-section section-pad" id="featured">
         <div className="section-heading">
-          <div><p className="eyebrow">SHOP THE EDIT</p><h2>Pieces to<br /><em>make yours.</em></h2></div>
-          <p className="section-aside">Shop the look. Personalise selected designs.</p>
+          <div><p className="eyebrow">SHOP THE EDIT</p><h2>Designed for you.<br /><em>Styled by you.</em></h2></div>
+          <p className="section-aside">Discover the design. Choose how you want it made.</p>
         </div>
         <div className="home-featured-grid">
           {productsLoading ? <p className="home-products-state">Loading products from the store…</p> : productsError ? <p className="home-products-state" role="status">{productsError}</p> : homepageProducts.length === 0 ? <p className="home-products-state">Our products will appear here as soon as they are published in the store.</p> : homepageProducts.map((product) => {
@@ -259,10 +269,10 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
           <Link href="/shop?collection=linen" className="text-link">EXPLORE LINEN WEAR <ArrowUpRight size={16} /></Link>
         </div>
         <div className="moodboard-grid">
-          <Link href="/shop?collection=linen" className={`moodboard-tile moodboard-tile-tall${homepageMedia.moodboard_men?.url ? " has-image" : ""}`}>{homepageMedia.moodboard_men?.url && <Image src={homepageMedia.moodboard_men.url} alt={homepageMedia.moodboard_men.altText || "Men's beige linen outfit"} fill style={{ objectFit: "cover" }} sizes="(max-width: 640px) 100vw, 40vw" />}<span>THE MEN&apos;S LINEN EDIT</span></Link>
-          <Link href="/shop?collection=linen" className={`moodboard-tile${homepageMedia.moodboard_women?.url ? " has-image" : ""}`}>{homepageMedia.moodboard_women?.url && <Image src={homepageMedia.moodboard_women.url} alt={homepageMedia.moodboard_women.altText || "Woman wearing a relaxed linen outfit"} fill style={{ objectFit: "cover" }} sizes="(max-width: 640px) 50vw, 30vw" />}<span>SOFT, RELAXED SILHOUETTES</span></Link>
-          <Link href="/shop?collection=linen" className={`moodboard-tile${homepageMedia.moodboard_details?.url ? " has-image" : ""}`}>{homepageMedia.moodboard_details?.url && <Image src={homepageMedia.moodboard_details.url} alt={homepageMedia.moodboard_details.altText || "Neutral linen garments on wooden hangers"} fill style={{ objectFit: "cover" }} sizes="(max-width: 640px) 50vw, 30vw" />}<span>THE DETAILS</span></Link>
-          <Link href="/shop?collection=linen" className={`moodboard-tile${homepageMedia.moodboard_everyday?.url ? " has-image" : ""}`}>{homepageMedia.moodboard_everyday?.url && <Image src={homepageMedia.moodboard_everyday.url} alt={homepageMedia.moodboard_everyday.altText || "Men's white linen outfit"} fill style={{ objectFit: "cover" }} sizes="(max-width: 640px) 50vw, 30vw" />}<span>MADE FOR EVERYDAY</span></Link>
+          <Link href="/shop?collection=linen" className={`moodboard-tile moodboard-tile-tall${homepageMedia.moodboard_men?.url ? " has-image" : ""}`}>{homepageMedia.moodboard_men?.url && <Image src={homepageMedia.moodboard_men.url} alt={homepageMedia.moodboard_men.altText || "Men's beige linen outfit"} fill style={{ objectFit: homepageMedia.moodboard_men?.fitMode === "contain" ? "contain" : "cover", objectPosition: homepageMedia.moodboard_men?.position || "center center" }} sizes="(max-width: 640px) 100vw, 40vw" />}<span>THE MEN&apos;S LINEN EDIT</span></Link>
+          <Link href="/shop?collection=linen" className={`moodboard-tile${homepageMedia.moodboard_women?.url ? " has-image" : ""}`}>{homepageMedia.moodboard_women?.url && <Image src={homepageMedia.moodboard_women.url} alt={homepageMedia.moodboard_women.altText || "Woman wearing a relaxed linen outfit"} fill style={{ objectFit: homepageMedia.moodboard_women?.fitMode === "contain" ? "contain" : "cover", objectPosition: homepageMedia.moodboard_women?.position || "center center" }} sizes="(max-width: 640px) 50vw, 30vw" />}<span>SOFT, RELAXED SILHOUETTES</span></Link>
+          <Link href="/shop?collection=linen" className={`moodboard-tile${homepageMedia.moodboard_details?.url ? " has-image" : ""}`}>{homepageMedia.moodboard_details?.url && <Image src={homepageMedia.moodboard_details.url} alt={homepageMedia.moodboard_details.altText || "Neutral linen garments on wooden hangers"} fill style={{ objectFit: homepageMedia.moodboard_details?.fitMode === "contain" ? "contain" : "cover", objectPosition: homepageMedia.moodboard_details?.position || "center center" }} sizes="(max-width: 640px) 50vw, 30vw" />}<span>THE DETAILS</span></Link>
+          <Link href="/shop?collection=linen" className={`moodboard-tile${homepageMedia.moodboard_everyday?.url ? " has-image" : ""}`}>{homepageMedia.moodboard_everyday?.url && <Image src={homepageMedia.moodboard_everyday.url} alt={homepageMedia.moodboard_everyday.altText || "Men's white linen outfit"} fill style={{ objectFit: homepageMedia.moodboard_everyday?.fitMode === "contain" ? "contain" : "cover", objectPosition: homepageMedia.moodboard_everyday?.position || "center center" }} sizes="(max-width: 640px) 50vw, 30vw" />}<span>MADE FOR EVERYDAY</span></Link>
         </div>
         <p className="moodboard-note">A visual style edit for inspiration. Product fabrics, styles and availability will be confirmed in the store catalogue.</p>
       </section>
@@ -278,7 +288,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         <div className="category-grid">
           {categories.map((category, index) => (
             <Link href={category.href} className="category-card" key={category.name}>
-              <div className="category-image" style={homepageMedia[["category_linen_wear", "category_linen_sets", "category_linen_dresses"][index]]?.url ? { backgroundImage: `url("${homepageMedia[["category_linen_wear", "category_linen_sets", "category_linen_dresses"][index]].url}")` } : undefined}>
+              <div className="category-image" style={homepageBackgroundStyle(homepageMedia[["category_linen_wear", "category_linen_sets", "category_linen_dresses"][index]])}>
               </div>
               <div className="category-meta">
                 <div><h3>{category.name}</h3><p>{category.detail}</p></div>
@@ -295,7 +305,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
       <section className="brand-note">
         <p className="eyebrow">THE CROPPTECH POINT OF VIEW</p>
         <h2>Less noise.<br /><em>More feeling.</em></h2>
-        <p>Good style is not complicated. It is the confidence to keep things simple.</p>
+        <p>We bring distinctive fashion and personal design choices together, so your style stays yours.</p>
         <Link href="#story" className="light-button">GET TO KNOW US <ArrowUpRight size={16} /></Link>
       </section>
 
@@ -305,7 +315,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
           <h2>Stay in the<br /><em>know.</em></h2>
         </div>
         <form className="newsletter-form" onSubmit={requestUpdates}>
-          <label htmlFor="newsletter-email">Want to hear about new collections, selected designs and CroppTech updates? Leave your email and send us an update request.</label>
+          <label htmlFor="newsletter-email">Be first to hear about new collections, fresh designs and ways to make your style personal. Leave your email to get in touch.</label>
           <div className="email-field">
             <input
               id="newsletter-email"
