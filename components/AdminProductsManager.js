@@ -103,7 +103,7 @@ export default function AdminProductsManager() {
       quoteRequiredForCustomRequest: product.quoteRequiredForCustomRequest !== false,
       productionLeadTimeMinDays: product.productionLeadTimeMinDays ?? "",
       productionLeadTimeMaxDays: product.productionLeadTimeMaxDays ?? "",
-      variants: product.variants.map((variant) => ({ ...variant, price: String(variant.price), stockQuantity: String(variant.stockQuantity) })),
+      variants: product.variants.map((variant) => ({ ...variant, price: String(variant.price), stockQuantity: String(variant.stockQuantity), isActive: true })),
       customizationOptions: (product.customizationOptions || []).map(option => ({ ...option, choices: (option.configuration?.choices || []).join(", ") })),
       images: product.images.map((image) => ({ ...image })),
     });
@@ -255,7 +255,7 @@ export default function AdminProductsManager() {
           <select value={filter} onChange={(event) => setFilter(event.target.value)} aria-label="Filter products">
             <option value="ALL">All products</option><option value="DRAFT">Draft</option><option value="ACTIVE">Active</option><option value="ARCHIVED">Archived</option>
           </select>
-          <CsvExportButton filename="cropptech-products-inventory" label="EXPORT CSV" columns={[{ key: "product", label: "Product" }, { key: "slug", label: "Slug" }, { key: "category", label: "Category" }, { key: "type", label: "Product type" }, { key: "status", label: "Status" }, { key: "featured", label: "Featured" }, { key: "sku", label: "SKU" }, { key: "size", label: "Size" }, { key: "colour", label: "Colour" }, { key: "priceNgn", label: "Price (NGN)" }, { key: "images", label: "Image count" }]} rows={exportRows} disabled={loading || !exportRows.length}/>
+          <CsvExportButton filename="cropptech-bespoke-catalogue" label="EXPORT CSV" columns={[{ key: "product", label: "Product" }, { key: "slug", label: "Slug" }, { key: "category", label: "Category" }, { key: "type", label: "Product type" }, { key: "status", label: "Status" }, { key: "featured", label: "Featured" }, { key: "sku", label: "SKU" }, { key: "size", label: "Size" }, { key: "colour", label: "Colour" }, { key: "priceNgn", label: "Price (NGN)" }, { key: "images", label: "Image count" }]} rows={exportRows} disabled={loading || !exportRows.length}/>
           <Link href="/admin/products/bulk-import" className="admin-outline-button admin-bulk-import-link"><ImagePlus size={15}/> BULK IMPORT</Link>
         </div>
         <section className="admin-catalogue-list">
