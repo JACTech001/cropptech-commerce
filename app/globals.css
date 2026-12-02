@@ -5996,3 +5996,166 @@ html[data-admin-theme="dark"] .admin-home-media-display-controls select { backgr
   .home-featured-meta { min-height:170px; }
   .customer-support-ticket-top { flex-direction:column; }
 }
+
+
+/* Homepage collection: keep the introduction together and the collection
+   cards clearly below it, with a stable three-column editorial layout. */
+.collection-section .section-heading {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  justify-items:start;
+  align-items:start;
+  gap:0;
+  max-width:100%;
+  margin:0 0 30px;
+  padding:0 0 24px;
+  border-bottom:1px solid var(--line);
+}
+.collection-section .section-heading > div { max-width:760px; }
+.collection-section .section-heading .eyebrow { margin-bottom:13px; }
+.collection-section .section-heading h2 {
+  max-width:760px;
+  font-size:clamp(38px,4.6vw,58px);
+  line-height:1.06;
+  letter-spacing:-1.8px;
+}
+.collection-section .section-aside {
+  max-width:620px;
+  margin:14px 0 0;
+  font-size:12px;
+  line-height:1.75;
+}
+.collection-section .collection-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-auto-flow:row;
+  grid-auto-columns:auto;
+  align-items:stretch;
+  gap:22px;
+  margin:0;
+  padding:0;
+  overflow:visible;
+}
+.collection-section .collection-card {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  height:100%;
+}
+.collection-section .collection-image {
+  width:100%;
+  height:auto;
+  aspect-ratio:4 / 5;
+  flex:0 0 auto;
+}
+.collection-section .collection-card-copy {
+  display:flex;
+  flex:1 1 auto;
+  align-items:center;
+  justify-content:space-between;
+  min-height:104px;
+  padding:15px 0;
+  gap:12px;
+  border-bottom:1px solid var(--line);
+}
+.collection-section .collection-card-copy > div {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+.collection-section .collection-card-copy h3 {
+  min-height:0;
+  margin:0 0 7px;
+  font-size:17px;
+  line-height:1.25;
+}
+.collection-section .collection-card-copy p {
+  min-height:0;
+  max-width:270px;
+  font-size:11px;
+  line-height:1.55;
+}
+.collection-section .collection-card-copy > svg { flex:0 0 auto; }
+@media (max-width: 900px) and (min-width: 641px) {
+  .collection-section .collection-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 640px) {
+  .collection-section { padding-top:48px; padding-bottom:48px; }
+  .collection-section .section-heading {
+    display:block;
+    margin-bottom:20px;
+    padding-bottom:18px;
+  }
+  .collection-section .section-heading .eyebrow { margin-bottom:10px; }
+  .collection-section .section-heading h2 {
+    max-width:100%;
+    font-size:clamp(34px,9.5vw,46px);
+    line-height:1.04;
+    letter-spacing:-1.5px;
+  }
+  .collection-section .section-aside {
+    max-width:100%;
+    margin-top:12px;
+    font-size:11px;
+    line-height:1.65;
+  }
+  .collection-section .collection-grid {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-auto-flow:row;
+    grid-auto-columns:auto;
+    gap:16px;
+    margin:0;
+    padding:0;
+    overflow:visible;
+  }
+  .collection-section .collection-card {
+    display:grid;
+    grid-template-columns:minmax(112px,38%) minmax(0,1fr);
+    align-items:stretch;
+    gap:14px;
+    min-width:0;
+    height:auto;
+  }
+  .collection-section .collection-image {
+    width:100%;
+    height:auto;
+    min-height:0;
+    max-height:none;
+    aspect-ratio:3 / 4;
+  }
+  .collection-section .collection-card-copy {
+    min-width:0;
+    min-height:0;
+    padding:9px 0;
+    align-self:stretch;
+    gap:8px;
+  }
+  .collection-section .collection-card-copy h3 {
+    margin:0 0 6px;
+    font-size:clamp(13px,3.8vw,16px);
+    line-height:1.25;
+  }
+  .collection-section .collection-card-copy p {
+    max-width:100%;
+    font-size:10px;
+    line-height:1.5;
+  }
+  .collection-section .collection-card-copy > svg {
+    width:16px;
+    min-width:16px;
+    align-self:center;
+  }
+  .collection-section .collection-image .round-arrow {
+    right:8px;
+    bottom:8px;
+    width:32px;
+    height:32px;
+  }
+  .collection-section .collection-image .round-arrow svg { width:16px; height:16px; }
+}
+@media (max-width: 360px) {
+  .collection-section .collection-card { grid-template-columns:minmax(104px,36%) minmax(0,1fr); gap:12px; }
+  .collection-section .collection-card-copy h3 { font-size:13px; }
+  .collection-section .collection-card-copy p { font-size:9px; }
+}
