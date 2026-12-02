@@ -1,0 +1,86 @@
+/* Compact, image-led collection cards on small screens. */
+@media (max-width: 640px) {
+  .collection-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .collection-card {
+    display: grid;
+    grid-template-columns: minmax(112px, 38%) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 15px;
+    min-width: 0;
+  }
+
+  .collection-image {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: 3 / 4;
+    background-size: cover;
+    background-position: center;
+  }
+
+  .collection-card:nth-child(1) .collection-image,
+  .collection-card:nth-child(2) .collection-image {
+    background-position: center;
+  }
+
+  .collection-card-copy {
+    min-width: 0;
+    padding: 12px 0;
+    align-self: stretch;
+    gap: 8px;
+  }
+
+  .collection-card-copy > div {
+    min-width: 0;
+  }
+
+  .collection-card-copy h3 {
+    margin: 0 0 7px;
+    font-size: clamp(13px, 3.8vw, 16px);
+    line-height: 1.25;
+  }
+
+  .collection-card-copy p {
+    max-width: 190px;
+    font-size: 10px;
+    line-height: 1.55;
+  }
+
+  .collection-card-copy > svg {
+    width: 16px;
+    min-width: 16px;
+    align-self: center;
+  }
+
+  .collection-image .round-arrow {
+    right: 8px;
+    bottom: 8px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .collection-image .round-arrow svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+@media (max-width: 360px) {
+  .collection-card {
+    grid-template-columns: minmax(104px, 36%) minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .collection-card-copy h3 {
+    font-size: 13px;
+  }
+
+  .collection-card-copy p {
+    font-size: 9px;
+  }
+}
