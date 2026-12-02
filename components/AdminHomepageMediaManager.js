@@ -24,6 +24,7 @@ export default function AdminHomepageMediaManager() {
   const [activeStudioView, setActiveStudioView] = useState("storefront");
   const [media, setMedia] = useState({});
   const [savedMedia, setSavedMedia] = useState({});
+  const [catalogueProducts, setCatalogueProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -37,13 +38,18 @@ export default function AdminHomepageMediaManager() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/admin/homepage-media", { cache: "no-store" })
-      .then(async (response) => {
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "Store Front Studio content could not be loaded.");
+    Promise.all([
+      fetch("/api/admin/homepage-media", { cache: "no-store" }),
+      fetch("/api/products", { cache: "no-store" }),
+    ])
+      .then(async ([mediaResponse, productsResponse]) => {
+        const [data, catalogue] = await Promise.all([mediaResponse.json(), productsResponse.json()]);
+        if (!mediaResponse.ok) throw new Error(data.error || "Store Front Studio content could not be loaded.");
+        if (!productsResponse.ok) throw new Error(catalogue.error || "The bespoke catalogue could not be loaded.");
         if (active) {
           setMedia(data.media || {});
           setSavedMedia(data.media || {});
+          setCatalogueProducts(Array.isArray(catalogue.products) ? catalogue.products : []);
         }
       })
       .catch((cause) => { if (active) setError(cause.message); })
@@ -330,6 +336,12 @@ export default function AdminHomepageMediaManager() {
             <article className="admin-home-media-card" key={slot.key}>
               <div className="admin-home-media-card-heading"><span>{slot.title}</span><small>{slot.ratio}</small></div>
               <div className="admin-home-media-location">{slot.location}</div>
+              {slot.key !== "hero_main" && <label className="admin-home-media-product-link">Link this outfit to a bespoke design
+                <select value={item?.productId || ""} onChange={(event) => setMedia((current) => ({ ...current, [slot.key]: { ...current[slot.key], productId: event.target.value || "" } }))}>
+                  <option value="">No linked design — open collection</option>
+                  {catalogueProducts.map((product) => <option key={product.id} value={product.id}>{product.name} · {product.audience}</option>)}
+                </select>
+              </label>}
               <div className="admin-home-media-preview">
                 {item?.url ? <Image src={item.url} alt={item.altText || slot.title} fill sizes="(max-width: 700px) 100vw, 33vw" style={{ objectFit: item.fitMode === "contain" ? "contain" : "cover", objectPosition: item.position || (slot.key === "hero_main" ? (item.positionDesktop || "center center") : "center center") }} unoptimized /> : <div className="admin-home-media-empty"><ImagePlus size={25}/><span>Not assigned to the homepage yet</span><small>Choose an image above to display this position.</small></div>}
               </div>
@@ -380,7 +392,7 @@ export default function AdminHomepageMediaManager() {
         })}
       </div>
       </>}
-      <p className="admin-home-media-footnote">Images are stored in Cloudinary. Changes only appear on the customer storefront after you save them. This does not change product catalogue photos.</p>
+      <p className="admin-home-media-footnote">Link each outfit image to its published bespoke design. Customers can then open the real product gallery and customise that design. Images remain managed here; product details and videos stay in Product Catalogue.</p>
     </section>
   );
 }
