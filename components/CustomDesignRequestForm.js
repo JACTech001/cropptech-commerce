@@ -15,23 +15,18 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
   const [method, setMethod] = useState(product.supportsMadeToMeasure ? "MADE_TO_MEASURE" : product.supportsMadeToOrder ? "MADE_TO_ORDER" : "BESPOKE_REQUEST");
   const [unit, setUnit] = useState("CM");
   const [measurements, setMeasurements] = useState({});
-  const [preferences, setPreferences] = useState({ colour: "", fabric: "", fit: "", changes: "" });
   const [customValues, setCustomValues] = useState({});
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(null);
 
-  function updatePreference(key, value) {
-    setPreferences(current => ({ ...current, [key]: value }));
-  }
-
   async function submit(event) {
     event.preventDefault();
     if (!customerSignedIn) return;
     setSubmitting(true);
     setError("");
-    const selectedOptions = { ...Object.fromEntries(Object.entries(preferences).filter(([, value]) => value.trim())), ...Object.fromEntries(Object.entries(customValues).filter(([, value]) => Array.isArray(value) ? value.length : String(value ?? "").trim())) };
+    const selectedOptions = Object.fromEntries(Object.entries(customValues).filter(([, value]) => Array.isArray(value) ? value.length : String(value ?? "").trim()));
     const cleanMeasurements = Object.fromEntries(Object.entries(measurements).filter(([, value]) => value !== ""));
     try {
       const response = await fetch("/api/custom-fashion-requests", {
@@ -94,16 +89,6 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
           </label>)}
         </div>
       </section>}
-      <section className="custom-form-section">
-        <p className="eyebrow">MAKE THIS DESIGN YOURS</p>
-        <div className="custom-form-fields">
-          <label>Preferred colour<input value={preferences.colour} onChange={e => updatePreference("colour", e.target.value)} placeholder="e.g. Deep olive, natural, black"/></label>
-          <label>Fabric or material preference<input value={preferences.fabric} onChange={e => updatePreference("fabric", e.target.value)} placeholder="e.g. Linen, cotton, preferred texture"/></label>
-          <label>Fit or finish preference<input value={preferences.fit} onChange={e => updatePreference("fit", e.target.value)} placeholder="e.g. Relaxed fit, tapered, longer length"/></label>
-          <label className="custom-field-wide">Changes to the selected design<textarea value={preferences.changes} onChange={e => updatePreference("changes", e.target.value)} rows={3} placeholder="Describe any design details you would like changed."/></label>
-        </div>
-      </section>
-
       {method === "MADE_TO_MEASURE" && <section className="custom-form-section">
         <div className="custom-measurement-heading"><div><p className="eyebrow">OPTIONAL MEASUREMENTS</p><h3>Help us get the fit right.</h3><p>Enter the measurements you know. Our team can guide you if you need help taking them.</p></div>
           <select value={unit} onChange={e => setUnit(e.target.value)} aria-label="Measurement unit"><option value="CM">Centimetres</option><option value="IN">Inches</option></select>
@@ -115,8 +100,8 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
       </section>}
 
       <section className="custom-form-section">
-        <p className="eyebrow">ANYTHING ELSE?</p>
-        <label className="custom-field-wide">Additional details<textarea value={note} onChange={e => setNote(e.target.value)} rows={4} placeholder="Tell us about the occasion, preferred details, or anything else we should consider."/></label>
+        <p className="eyebrow">YOUR DESIGN NOTES</p>
+        <label className="custom-field-wide">What would you like us to know?<textarea value={note} onChange={e => setNote(e.target.value)} rows={4} placeholder="Tell our design team what you would like to keep, change or create."/></label>
       </section>
 
       {!customerSignedIn && <p className="custom-signin-note">Please <Link href={"/auth/sign-in?redirectTo=" + encodeURIComponent("/shop/" + product.slug + "/tailor")}>sign in</Link> to submit your request. Your selected design will remain linked to this form.</p>}
