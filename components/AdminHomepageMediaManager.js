@@ -7,9 +7,10 @@ import CloudinaryMediaLibraryPicker from "./CloudinaryMediaLibraryPicker";
 
 const SLOTS = [
   { key: "hero_main", title: "Main homepage hero", location: "The large first image at the very top of the homepage. Adjust its focal point separately for desktop and mobile.", ratio: "Responsive framing", fallback: "No image assigned" },
-  { key: "collection_men", title: "Men's collection card", location: "First image under “Two ways to wear your day”.", ratio: "Portrait / tall", fallback: "No image assigned" },
-  { key: "collection_women", title: "Women's collection card", location: "Second image under “Two ways to wear your day”.", ratio: "Portrait / tall", fallback: "No image assigned" },
-  { key: "linen_feature", title: "Linen feature image", location: "Large image beside “Made for the everyday”.", ratio: "Landscape", fallback: "No image assigned" },
+  { key: "collection_men", title: "Men's collection card", location: "First image in the fashion collections section.", ratio: "Portrait / tall", fallback: "No image assigned" },
+  { key: "collection_women", title: "Women's collection card", location: "Second image in the fashion collections section.", ratio: "Portrait / tall", fallback: "No image assigned" },
+  { key: "collection_unisex", title: "Unisex collection card", location: "Third image in the fashion collections section.", ratio: "Portrait / tall", fallback: "No image assigned" },
+  { key: "linen_feature", title: "Bespoke linen feature image", location: "Large image beside the Bespoke Linen Wear feature.", ratio: "Landscape", fallback: "No image assigned" },
   { key: "moodboard_men", title: "Moodboard – men's look", location: "First tall image in the “Natural texture” visual grid.", ratio: "Portrait / tall", fallback: "No image assigned" },
   { key: "moodboard_women", title: "Moodboard – women's look", location: "Second image in the “Natural texture” visual grid.", ratio: "Square / landscape", fallback: "No image assigned" },
   { key: "moodboard_details", title: "Moodboard – garment details", location: "Third image in the “Natural texture” visual grid.", ratio: "Square / landscape", fallback: "No image assigned" },
