@@ -20,16 +20,12 @@ export async function GET() {
     ? featuredSetting.value.productIds.filter((id) => typeof id === "string")
     : [];
   const selectedOrder = new Map(selectedIds.map((id, index) => [id, index]));
-  const sellableRecords = records.filter((product) => product.images.length > 0 && (
-    (product.supportsReadyMade && product.variants.length > 0) ||
-    product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke
-  ));
+  const sellableRecords = records.filter((product) => product.images.length > 0);
 
   const products = sellableRecords.map((product) => {
     const prices = product.variants.map((variant) => Number(variant.price));
     const colours = [...new Set(product.variants.map((variant) => variant.colour))];
-    const hasStock = (product.supportsReadyMade && product.variants.some((variant) => variant.stockQuantity > 0)) ||
-      product.supportsMadeToOrder || product.supportsMadeToMeasure || product.supportsBespoke;
+    const hasStock = true;
     const featured = configured ? selectedOrder.has(product.id) && hasStock : product.isFeatured;
     return {
       id: product.id,
@@ -44,14 +40,14 @@ export async function GET() {
       tag: featured ? "FEATURED" : "FASHION COLLECTION",
       featured,
       featuredOrder: featured && configured ? selectedOrder.get(product.id) : null,
-      supportsReadyMade: product.supportsReadyMade,
-      supportsMadeToOrder: product.supportsMadeToOrder,
-      supportsMadeToMeasure: product.supportsMadeToMeasure,
-      supportsBespoke: product.supportsBespoke,
+      supportsReadyMade: false,
+      supportsMadeToOrder: false,
+      supportsMadeToMeasure: false,
+      supportsBespoke: true,
       quoteRequiredForCustomRequest: product.quoteRequiredForCustomRequest,
       productionLeadTimeMinDays: product.productionLeadTimeMinDays,
       productionLeadTimeMaxDays: product.productionLeadTimeMaxDays,
-      price: prices.length ? Math.min(...prices) : null,
+      price: null,
       availableSizes: [...new Set(product.variants.map((variant) => variant.size))],
       colours,
       variants: product.variants.map((variant) => ({
