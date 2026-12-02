@@ -7,17 +7,18 @@ import { ArrowLeft, ArrowRightLeft, ImagePlus, Plus, Save, Trash2, UploadCloud }
 import CloudinaryMediaLibraryPicker from "./CloudinaryMediaLibraryPicker";
 
 const MAX_IMAGES = 120;
-const newGroup = (number) => ({
+const newGroup = (number, name = "") => ({
   id: "bulk-group-" + number,
-  name: "",
+  name,
   description: "",
   category: "MEN",
   productType: "OTHER",
 });
+const suggestedProductName = (value) => (value || "").replace(/\.[a-z0-9]{2,5}$/i, "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim().replace(/\b\w/g, (letter) => letter.toUpperCase());
 const slugify = (value) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export default function AdminBulkProductImport() {
-  const [groups, setGroups] = useState([newGroup(1)]);
+  const [groups, setGroups] = useState([]);
   const [images, setImages] = useState([]);
   const [selected, setSelected] = useState([]);
   const [uploading, setUploading] = useState(false);
@@ -35,14 +36,16 @@ export default function AdminBulkProductImport() {
     const additions = assets
       .filter((asset) => !known.has(asset.cloudinaryPublicId))
       .slice(0, Math.max(0, MAX_IMAGES - images.length))
-      .map((asset) => ({ ...asset, groupId: groups[0].id }));
+      .map((asset, index) => ({ ...asset, groupId: "bulk-group-" + Date.now() + "-" + index }));
+    const newGroups = additions.map((asset, index) => newGroup(Date.now() + index, suggestedProductName(asset.altText)));
     if (!additions.length) {
       setError("No new images were added. They may already be selected, or the 120-image import limit has been reached.");
       return;
     }
+    setGroups((current) => [...current, ...newGroups.map((group, index) => ({ ...group, id: additions[index].groupId }))]);
     setImages((current) => [...current, ...additions]);
     setError("");
-    setMessage(additions.length + " image(s) added. Assign them to the correct product groups below.");
+    setMessage(additions.length + " image(s) added as separate draft designs. Select photos and move them into one group when they belong to the same design.");
   }
 
   async function uploadFromComputer(event) {
@@ -61,6 +64,7 @@ export default function AdminBulkProductImport() {
       const signed = await signResponse.json();
       if (!signResponse.ok) throw new Error(signed.error || "Image upload is not available.");
       const uploaded = [];
+      const uploadedGroups = [];
       for (const file of files) {
         if (!file.type.startsWith("image/") || file.size > 10 * 1024 * 1024) {
           throw new Error("Choose image files no larger than 10 MB each.");
@@ -75,6 +79,8 @@ export default function AdminBulkProductImport() {
         const response = await fetch("https://api.cloudinary.com/v1_1/" + encodeURIComponent(signed.cloudName) + "/image/upload", { method: "POST", body: form });
         const asset = await response.json();
         if (!response.ok) throw new Error(asset.error?.message || "Cloudinary could not upload an image.");
+        const groupId = "bulk-group-" + Date.now() + "-" + uploaded.length;
+        uploadedGroups.push(newGroup(Date.now() + uploaded.length, suggestedProductName(asset.original_filename)));
         uploaded.push({
           cloudinaryPublicId: asset.public_id,
           secureUrl: asset.secure_url,
@@ -82,11 +88,12 @@ export default function AdminBulkProductImport() {
           width: asset.width,
           height: asset.height,
           format: asset.format,
-          groupId: groups[0].id,
+          groupId,
         });
       }
+      setGroups((current) => [...current, ...uploadedGroups.map((group, index) => ({ ...group, id: uploaded[index].groupId }))]);
       setImages((current) => [...current, ...uploaded]);
-      setMessage(uploaded.length + " image(s) uploaded. Assign them to product groups before saving.");
+      setMessage(uploaded.length + " image(s) uploaded as separate draft designs. Select photos and move them into one group when they belong to the same design.");
     } catch (cause) {
       setError(cause.message || "The selected images could not be uploaded.");
     } finally {
@@ -104,7 +111,10 @@ export default function AdminBulkProductImport() {
 
   function moveSelected(groupId) {
     if (!selected.length) return;
-    setImages((current) => current.map((image) => selected.includes(image.cloudinaryPublicId) ? { ...image, groupId } : image));
+    const moving = new Set(selected);
+    const sourceGroupIds = new Set(images.filter((image) => moving.has(image.cloudinaryPublicId)).map((image) => image.groupId));
+    setImages((current) => current.map((image) => moving.has(image.cloudinaryPublicId) ? { ...image, groupId } : image));
+    setGroups((current) => current.filter((group) => group.id === groupId || !sourceGroupIds.has(group.id) || images.some((image) => image.groupId === group.id && !moving.has(image.cloudinaryPublicId))));
     setSelected([]);
   }
 
@@ -203,7 +213,7 @@ export default function AdminBulkProductImport() {
           <p className="eyebrow">STORE MANAGEMENT / CATALOGUE / BULK IMPORT</p>
           <Link href="/admin/products" className="admin-bulk-back"><ArrowLeft size={15}/> BACK TO PRODUCT CATALOGUE</Link>
           <h1>Bulk product <em>import.</em></h1>
-          <p>Select a batch of product photos, organise them into separate products, add each product&apos;s details, then create draft listings in one pass.</p>
+          <p>Select a batch of design photos. Each image starts as a separate bespoke design; combine photos when they show the same design, then add the details.</p>
         </div>
 
         <section className="admin-bulk-source">
@@ -221,7 +231,7 @@ export default function AdminBulkProductImport() {
 
         <section className="admin-bulk-assignment">
           <div className="admin-bulk-section-heading">
-            <div><p className="eyebrow">STEP 02 / IMAGE ORGANISATION</p><h2>Assign photos to products</h2><p>New images start in Product 1. Select images and move them into the right group.</p></div>
+            <div><p className="eyebrow">STEP 02 / IMAGE ORGANISATION</p><h2>Assign photos to products</h2><p>Each image starts as its own design. Select photos that belong together and move them into one product group.</p></div>
             <button type="button" className="admin-outline-button" onClick={addGroup} disabled={saving}><Plus size={15}/> ADD PRODUCT GROUP</button>
           </div>
           {images.length > 0 && (
@@ -235,7 +245,7 @@ export default function AdminBulkProductImport() {
               <button type="button" onClick={() => setSelected([])}>CLEAR</button>
             </div>
           )}
-          {images.length === 0 ? <div className="admin-bulk-empty"><ImagePlus size={25}/><strong>No images selected yet</strong><span>Choose images above to begin grouping your products.</span></div> : (
+          {images.length === 0 ? <div className="admin-bulk-empty"><ImagePlus size={25}/><strong>No images selected yet</strong><span>Choose images above. Each one will appear as a separate design you can combine with other photos.</span></div> : (
             <div className="admin-bulk-image-grid">
               {images.map((image) => (
                 <label className={"admin-bulk-image " + (selected.includes(image.cloudinaryPublicId) ? "is-selected" : "")} key={image.cloudinaryPublicId}>
