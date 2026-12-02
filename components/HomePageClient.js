@@ -189,7 +189,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         </section>
       )}
 
-      <HeroCarousel homepageMedia={homepageMedia} />
+      <HeroCarousel homepageMedia={homepageMedia} products={products} />
 
       <section className="intro-strip" id="story">
         <p>BUSINESS MOVES WITH COMMERCE.</p>
