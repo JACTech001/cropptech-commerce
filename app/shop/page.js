@@ -111,7 +111,7 @@ export default function ShopPage() {
                 className="shop-product-image"
                 sizes="(max-width: 640px) 50vw, (max-width: 900px) 33vw, 25vw"
                 tag={product.tag}
-                customisableLabel={product.supportsMadeToMeasure ? "CUSTOMISE YOUR FIT" : (product.supportsMadeToOrder || product.supportsBespoke) ? "CUSTOMISE THIS DESIGN" : null}
+                customisableLabel="CUSTOMISE THIS DESIGN"
                 metaLabel={product.audience.toUpperCase() + " / " + product.category.toUpperCase()}
               />
               <div className="shop-product-info">
