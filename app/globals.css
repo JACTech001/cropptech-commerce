@@ -6492,3 +6492,95 @@ html[data-admin-theme="dark"] .admin-home-media-display-controls select { backgr
   .product-detail-specs { margin-top:4px; }
   .product-tailor-panel { padding:20px 0; }
 }
+
+
+
+/* Responsive protection for long bespoke design names and content */
+.product-detail-wrap {
+  grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);
+  min-width:0;
+}
+.product-detail-wrap > *,
+.product-detail-copy,
+.product-gallery,
+.product-gallery-main,
+.product-image-viewer,
+.shop-product-card,
+.home-featured-card,
+.shop-product-info,
+.home-featured-meta {
+  min-width:0;
+  max-width:100%;
+}
+.product-detail-copy h1 {
+  width:100%;
+  max-width:100%;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  hyphens:auto;
+}
+.shop-product-info h3,
+.shop-product-info h3 a,
+.home-featured-meta h3,
+.home-featured-meta h3 a,
+.home-search-result-copy strong,
+.cart-item-details h2,
+.custom-design-selected h2 {
+  min-width:0;
+  max-width:100%;
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+.shop-product-info h3 a,
+.home-featured-meta h3 a { display:block; }
+.home-search-result-copy,
+.custom-design-selected > div,
+.cart-item-details { min-width:0; }
+.home-search-result-copy strong { line-height:1.45; }
+.custom-design-selected { min-width:0; }
+.custom-design-selected > div { flex:1 1 auto; }
+.custom-design-selected h2 { line-height:1.2; }
+.product-detail-description,
+.product-detail-tone,
+.product-detail-specs strong,
+.custom-design-selected p {
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+@media(max-width:900px) {
+  .product-detail-wrap {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:clamp(20px,4vw,38px);
+    padding-left:5%;
+    padding-right:5%;
+  }
+}
+@media(max-width:760px) {
+  .product-detail-wrap {
+    grid-template-columns:minmax(0,1fr);
+    width:100%;
+    max-width:100%;
+  }
+  .product-detail-copy,
+  .product-detail-copy h1,
+  .product-detail-kicker { max-width:100%; }
+  .product-detail-copy h1 {
+    font-size:clamp(34px,9.5vw,48px);
+    letter-spacing:-1.3px;
+    line-height:1.08;
+  }
+  .product-detail-specs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .shop-product-info h3,
+  .home-featured-meta h3 {
+    min-height:2.7em;
+    line-height:1.35;
+    -webkit-line-clamp:2;
+    overflow-wrap:anywhere;
+  }
+  .home-search-result { min-width:0; }
+  .home-search-result-copy strong { font-size:10px; }
+}
+@media(max-width:380px) {
+  .product-detail-copy h1 { font-size:clamp(31px,9vw,38px); letter-spacing:-1px; }
+  .product-detail-wrap { padding-left:4%; padding-right:4%; }
+}
