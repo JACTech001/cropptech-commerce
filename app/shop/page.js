@@ -121,6 +121,36 @@ export default function ShopPage() {
           <p>{collectionMode === "linen" ? "Explore linen designs. Customise your look. Wear it your way." : "Explore designs. Customise your look. Wear it your way."}</p>
         </div>
       </section>
+      {!studioLoading && studioImages.length > 0 && (
+        <section className="shop-studio-gallery" aria-label="Store Front Studio collection images">
+          <div className="shop-studio-heading">
+            <p className="eyebrow">CROPPTECH / THE EDIT</p>
+            <h2>Explore the <em>collection.</em></h2>
+            <p>Discover the looks and visual stories curated for our storefront.</p>
+          </div>
+          <div className="shop-studio-grid">
+            {studioImages.map((item) => {
+              const linked = studioProduct(item);
+              const href = linked?.slug ? `/shop/${linked.slug}` : "/shop";
+              return (
+                <article className="shop-studio-card" key={item.id}>
+                  <Link href={href} className="shop-studio-image" aria-label={linked ? `View ${linked.name}` : `Explore ${item.title}`}>
+                    <Image src={item.url} alt={item.altText || item.title} fill sizes="(max-width: 640px) 50vw, (max-width: 900px) 33vw, 25vw" style={{ objectFit: "cover" }} />
+                    <span className="shop-studio-view-label">VIEW COLLECTION</span>
+                  </Link>
+                  <div className="shop-studio-card-info">
+                    <h3>{linked ? linked.name : item.title}</h3>
+                    {linked ? (
+                      <div className="shop-product-price-row"><span className="shop-product-price-label">FROM</span>{Number(linked.price) > 0 ? <ProductPrice amount={linked.price} className="product-price-note" /> : <span className="product-price-note">PRICE ON REQUEST</span>}</div>
+                    ) : <span className="shop-studio-editorial-label">STOREFRONT EDITORIAL</span>}
+                    <Link href={href} className="shop-tailor-link">{linked ? "VIEW DESIGN" : "EXPLORE SHOP"} <ArrowUpRight size={14}/></Link>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
       <section className="shop-catalogue">
         <div className="shop-controls">
           <div className="audience-tabs" aria-label="Filter by collection">
