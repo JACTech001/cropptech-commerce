@@ -12,20 +12,21 @@ export function CartProvider({ children }) {
     startTransition(() => setReady(true));
   }, []);
   useEffect(() => { if (ready) localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); }, [items, ready]);
-  const addItem = (product, size, selectedColour = product.tone || "Natural", customization = null, variantId = null, selectedPrice = null) => setItems(current => {
+  const addItem = (product, size, selectedColour = product.tone || "Natural", customization = null, variantId = null, selectedPrice = null) => {
     const slug = product.slug || makeSlug(product.name);
     const key = product.id + "-" + (variantId || size) + "-" + String(selectedColour).toLowerCase() + "-" + (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));
     const availableSizes = product.variants?.length
       ? [...new Set(product.variants.filter(variant => variant.colour === selectedColour && variant.isActive).map(variant => variant.size))]
       : (product.availableSizes || [size]);
-    return [...current, {
+    const item = {
       key, id: product.id, variantId, name: product.name, slug, image: product.image,
-      audience: product.audience, category: product.category, tone: selectedColour,
+      audience: product.audience, category: product.category, productType: product.productType, tone: selectedColour,
       price: Number(selectedPrice ?? product.variants?.find(variant => variant.id === variantId)?.price ?? product.price),
       variants: product.variants || [], availableSizes, size, quantity: 1, selected: true,
       customization: customization ? JSON.parse(JSON.stringify(customization)) : null,
-    }];
-  });
+    };
+    setItems(current => [...current, item]);
+  };
   const changeQuantity = (key, quantity) => setItems(current => current.map(item => item.key === key ? { ...item, quantity: Math.max(1, Math.min(10, quantity)) } : item));
   const removeItem = key => setItems(current => current.filter(item => item.key !== key));
   const clearSelectedItems = () => setItems(current => current.filter(item => item.selected === false));
