@@ -6909,5 +6909,6 @@ html[data-customer-theme="dark"] .product-image-lightbox .product-image-lightbox
 html[data-customer-theme="dark"] .product-purchase-panel { border-color:#4a5563; }
 html[data-customer-theme="dark"] .product-purchase-field { color:#d0d5dc; }
 html[data-customer-theme="dark"] .product-purchase-field select { background:#11161d; color:#f4f4f5; border-color:#46515f; }
-html[data-customer-theme="dark"] .product-purchase-availability,.product-price-note { color:#b7bec8; }
+html[data-customer-theme="dark"] .product-purchase-availability,
+html[data-customer-theme="dark"] .product-price-note { color:#b7bec8; }
 html[data-customer-theme="dark"] .product-purchase-add { background:#000; border-color:#000; color:#fff; }
