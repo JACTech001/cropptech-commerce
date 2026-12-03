@@ -6,7 +6,6 @@ import ProductGallery from "../../../components/ProductGallery";
 import { CartLink } from "../../../components/CartProvider";
 import { CurrencySelector, ProductPrice } from "../../../components/CurrencyProvider";
 import { prisma } from "../../../lib/db";
-import ProductPurchasePanel from "../../../components/ProductPurchasePanel";
 
 export const dynamic = "force-dynamic";
 
@@ -83,8 +82,8 @@ export default async function ProductDetailPage({ params }) {
           <h1>{product.name}</h1>
           {product.colours.length > 0 && <p className="product-detail-tone">{product.colours.join(" · ")} colour options</p>}
           {product.price !== null ? <><p className="product-detail-price"><ProductPrice amount={product.price} /></p><p className="product-price-note">Starting price · final amount depends on the selected size and options</p></> : <p className="product-detail-price">PRICE ON REQUEST</p>}
-          <ProductPurchasePanel product={product} />
           <div className="product-detail-rule" />
+          <div className="product-tailor-panel"><p className="eyebrow">BESPOKE ORDER</p><h2>Make this design yours.</h2><p>Choose your design details and enter your measurements before adding it to your cart. Your selected price and bespoke specifications will be carried into checkout.</p><Link href={"/shop/" + product.slug + "/tailor"} className="product-tailor-link">CUSTOMISE & ORDER <ArrowUpRight size={16}/></Link></div>
 
           <div className="product-detail-description-block">
             <p className="eyebrow">ABOUT THIS DESIGN</p>
@@ -98,7 +97,7 @@ export default async function ProductDetailPage({ params }) {
           </div>
 
           
-          <div className="product-tailor-panel"><p className="eyebrow">WANT SOMETHING DIFFERENT?</p><h2>Personalise this design.</h2><p>Need a different fabric, special detail or a more individual fit? Send us your preferences. This step is optional — you can order the listed design directly above.</p><Link href={"/shop/" + product.slug + "/tailor"} className="product-tailor-link">REQUEST A CUSTOM DESIGN <ArrowUpRight size={16}/></Link></div>
+
 
           <p className="product-detail-note"><Check size={15} /> A bespoke design, made around you.</p>
           
