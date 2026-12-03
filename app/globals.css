@@ -7014,7 +7014,7 @@ html[data-customer-theme="dark"] :is(
   [role="dialog"], [class*="card"], [class*="panel"], [class*="box"],
   [class*="workspace"], [class*="accordion"], [class*="summary"],
   [class*="empty"], [class*="entry"], [class*="details"], [class*="tile"],
-  [class*="modal"], [class*="drawer"], [class*="toolbar"], [class*="content"]
+  [class*="modal"], [class*="drawer"], [class*="toolbar"], [class*="content"],\n  [class*="grid"], [class*="list"], [class*="item"], [class*="row"],\n  [class*="wrap"], [class*="group"]
 ) {
   background-color:#000000 !important;
   border-color:#333333 !important;
@@ -7085,7 +7085,7 @@ html[data-customer-theme="dark"] .product-image-lightbox .product-image-lightbox
   .admin-notifications-empty, .admin-notifications-filters,
   [class*="card"], [class*="panel"], [class*="workspace"], [class*="drawer"],
   [class*="modal"], [class*="table"], [class*="empty"], [class*="section"],
-  [class*="toolbar"], [class*="summary"], [class*="details"], [class*="dialog"]
+  [class*="toolbar"], [class*="summary"], [class*="details"], [class*="dialog"],\n  [class*="grid"], [class*="list"], [class*="item"], [class*="row"],\n  [class*="wrap"], [class*="group"]
 ) {
   background-color:#000000 !important;
   border-color:#333333 !important;
@@ -7100,7 +7100,7 @@ html[data-customer-theme="dark"] .product-image-lightbox .product-image-lightbox
 .admin-shell[data-theme="dark"] .admin-nav-link.active,
 .admin-shell[data-theme="dark"] .admin-nav-link:hover,
 .admin-shell[data-theme="dark"] .admin-theme-options button.selected,
-.admin-shell[data-theme="dark"] .admin-shell .admin-primary-button {
+.admin-shell[data-theme="dark"] .admin-primary-button {
   background:#A40000 !important;
   color:#ffffff !important;
   border-color:#A40000 !important;
