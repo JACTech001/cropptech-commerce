@@ -25,7 +25,7 @@ const measurementSets = {
 
 export default function CustomDesignRequestForm({ product, customerSignedIn }) {
   const fields = measurementSets[product.productType] || measurementSets.OTHER;
-  const isGarment = !["BAGS","SCARVES","HATS","BELTS","JEWELLERY","ACCESSORIES"].includes(product.productType);
+  const isGarment = ["SHIRTS","TROUSERS","SHORTS","SETS","JACKETS","DRESSES","SKIRTS"].includes(product.productType);
   const variants = useMemo(() => (product.variants || []).filter(variant => variant.isActive), [product.variants]);
   const colours = useMemo(() => [...new Set(variants.map(variant => variant.colour))], [variants]);
   const [colour, setColour] = useState(colours[0] || "");
