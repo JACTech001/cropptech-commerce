@@ -122,23 +122,23 @@ export default function ShopPage() {
         </div>
       </section>
       {!studioLoading && studioImages.length > 0 && (
-        <section className="shop-studio-gallery" aria-label="Store Front Studio collection images">
-          <div className="shop-studio-heading">
+        <section className="shop-studio-gallery" aria-label="Store Front Studio collection images" style={{ padding: "48px 5%", borderBottom: "1px solid #dedede" }}>
+          <div className="shop-studio-heading" style={{ maxWidth: 680, marginBottom: 24 }}>
             <p className="eyebrow">CROPPTECH / THE EDIT</p>
             <h2>Explore the <em>collection.</em></h2>
             <p>Discover the looks and visual stories curated for our storefront.</p>
           </div>
-          <div className="shop-studio-grid">
+          <div className="shop-studio-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: 18 }}>
             {studioImages.map((item) => {
               const linked = studioProduct(item);
               const href = linked?.slug ? `/shop/${linked.slug}` : "/shop";
               return (
-                <article className="shop-studio-card" key={item.id}>
-                  <Link href={href} className="shop-studio-image" aria-label={linked ? `View ${linked.name}` : `Explore ${item.title}`}>
+                <article className="shop-studio-card" key={item.id} style={{ border: "1px solid #d8d8d8", borderRadius: 8, overflow: "hidden", background: "#fff" }}>
+                  <Link href={href} className="shop-studio-image" aria-label={linked ? `View ${linked.name}` : `Explore ${item.title}`} style={{ display: "block", position: "relative", aspectRatio: "3 / 4", overflow: "hidden" }}>
                     <Image src={item.url} alt={item.altText || item.title} fill sizes="(max-width: 640px) 50vw, (max-width: 900px) 33vw, 25vw" style={{ objectFit: "cover" }} />
                     <span className="shop-studio-view-label">VIEW COLLECTION</span>
                   </Link>
-                  <div className="shop-studio-card-info">
+                  <div className="shop-studio-card-info" style={{ display: "grid", gap: 10, padding: 14 }}>
                     <h3>{linked ? linked.name : item.title}</h3>
                     {linked ? (
                       <div className="shop-product-price-row"><span className="shop-product-price-label">FROM</span>{Number(linked.price) > 0 ? <ProductPrice amount={linked.price} className="product-price-note" /> : <span className="product-price-note">PRICE ON REQUEST</span>}</div>
