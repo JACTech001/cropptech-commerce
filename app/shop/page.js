@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowUpRight, Search, SlidersHorizontal, UserRound } from "l
 import ProductImageViewer from "../../components/ProductImageViewer";
 import { CartLink } from "../../components/CartProvider";
 import { productSlug } from "../../data/products";
-import { CurrencySelector } from "../../components/CurrencyProvider";
+import { CurrencySelector, ProductPrice } from "../../components/CurrencyProvider";
 import { ProductGridSkeleton } from "../../components/PageSkeleton";
 
 const audiences = ["All", "Men", "Women", "Unisex"];
@@ -114,7 +114,7 @@ export default function ShopPage() {
                 <p className="shop-product-category">{product.audience} / {product.category}</p>
                 <h3><Link href={`/shop/${product.slug || productSlug(product.name)}`}>{product.name}</Link></h3>
                 <span className="shop-product-tone">{product.tone} · Bespoke design</span>
-                <div className="shop-product-price-row"><span className="shop-product-price-label">BESPOKE</span><span className="product-price-note">PRICE ON REQUEST</span></div>
+                <div className="shop-product-price-row"><span className="shop-product-price-label">FROM</span>{Number(product.price) > 0 ? <ProductPrice amount={product.price} className="product-price-note" /> : <span className="product-price-note">PRICE ON REQUEST</span>}</div>
               </div>
               <Link className="shop-tailor-link" href={`/shop/${product.slug || productSlug(product.name)}/tailor`}>CUSTOMISE THIS DESIGN <ArrowUpRight size={14}/></Link>
 
