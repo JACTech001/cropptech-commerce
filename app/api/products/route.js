@@ -46,7 +46,10 @@ export async function GET() {
       quoteRequiredForCustomRequest: product.quoteRequiredForCustomRequest,
       productionLeadTimeMinDays: product.productionLeadTimeMinDays,
       productionLeadTimeMaxDays: product.productionLeadTimeMaxDays,
-      price: null,
+      price: product.variants.reduce((lowest, variant) => {
+        const amount = Number(variant.price);
+        return Number.isFinite(amount) && amount > 0 ? (lowest === null ? amount : Math.min(lowest, amount)) : lowest;
+      }, null),
       availableSizes: [...new Set(product.variants.map((variant) => variant.size))],
       colours,
       variants: product.variants.map((variant) => ({
