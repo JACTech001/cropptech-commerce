@@ -259,6 +259,24 @@ export async function POST(request) {
         },
       });
 
+      const admins = await tx.user.findMany({
+        where: { role: { in: ["ADMIN", "SUPER_ADMIN"] }, isActive: true },
+        select: { id: true },
+      });
+      if (admins.length) {
+        await tx.adminNotification.createMany({
+          data: admins.map(admin => ({
+            userId: admin.id,
+            eventKey: "BESPOKE_ORDER_PLACED:" + order.id,
+            category: "orders",
+            title: "New bespoke order received",
+            message: orderNumber + " · " + resolved.length + " bespoke design(s)",
+            href: "/admin/production",
+          })),
+          skipDuplicates: true,
+        });
+      }
+
       const responsePayload = { order: { orderNumber: order.orderNumber, status: order.status, paymentStatus: order.paymentStatus, subtotal: order.subtotal.toString(), shippingFee: order.shippingFee.toString(), total: order.total.toString(), currency: order.currency, items: order.items.map((item) => ({ name: item.productName, size: item.size, colour: item.colour, quantity: item.quantity, lineTotal: item.lineTotal.toString() })) } };
       await tx.idempotencyRecord.update({ where: { customerId_scope_key: { customerId: access.user.id, scope, key: idempotencyKey } }, data: { response: responsePayload } });
       return { responsePayload };
