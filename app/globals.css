@@ -6995,3 +6995,113 @@ html[data-customer-theme="dark"] .product-purchase-add { background:#000; border
   margin-top: 5px;
   overflow-wrap: anywhere;
 }
+
+
+/* CroppTech theme lock: only explicit Light and Dark modes are supported.
+   Light is the browser default; OS appearance must never select a theme. */
+html:not([data-customer-theme="dark"]) { color-scheme:light !important; }
+
+/* Customer Dark mode uses true black on every structural surface. */
+html[data-customer-theme="dark"],
+html[data-customer-theme="dark"] body,
+html[data-customer-theme="dark"] #__next {
+  color-scheme:dark !important;
+  background:#000000 !important;
+  color:#ffffff !important;
+}
+html[data-customer-theme="dark"] :is(
+  main, section, article, aside, nav, header, footer, form, details, dialog,
+  [role="dialog"], [class*="card"], [class*="panel"], [class*="box"],
+  [class*="workspace"], [class*="accordion"], [class*="summary"],
+  [class*="empty"], [class*="entry"], [class*="details"], [class*="tile"],
+  [class*="modal"], [class*="drawer"], [class*="toolbar"], [class*="content"],\n  [class*="grid"], [class*="list"], [class*="item"], [class*="row"],\n  [class*="wrap"], [class*="group"]
+) {
+  background-color:#000000 !important;
+  border-color:#333333 !important;
+  color:#ffffff;
+}
+html[data-customer-theme="dark"] :is(
+  .site-header, .main-nav, .shop-topbar, .shop-footer, .site-footer,
+  .account-accordion, .account-accordion-content, .account-accordion[open] > summary,
+  .account-order-card, .account-empty-orders, .account-support-entry,
+  .customer-appearance, .customer-support-workspace, .customer-support-form,
+  .customer-support-ticket-card, .cart-item, .cart-summary, .checkout-form-section,
+  .checkout-summary, .order-payment-panel, .order-line, .order-address,
+  .auth-panel, .product-tailor-panel, .product-detail-specs, .product-gallery-main,
+  .shop-product-card, .shop-product-info, .home-featured-card, .home-featured-meta,
+  .home-search-panel, .home-search-empty, .collection-card-copy, .category-meta
+) {
+  background:#000000 !important;
+  color:#ffffff !important;
+  border-color:#333333 !important;
+}
+html[data-customer-theme="dark"] :is(input, textarea, select, option) {
+  background:#000000 !important;
+  color:#ffffff !important;
+  border-color:#555555 !important;
+  color-scheme:dark;
+}
+html[data-customer-theme="dark"] .account-accordion > summary::after,
+html[data-customer-theme="dark"] .account-accordion[open] > summary::after {
+  color:#ffffff !important;
+  border-color:#ffffff !important;
+}
+html[data-customer-theme="dark"] .customer-appearance {
+  border-color:#333333 !important;
+}
+html[data-customer-theme="dark"] .customer-theme-options button {
+  background:#000000 !important;
+  color:#ffffff !important;
+  border-color:#555555 !important;
+}
+html[data-customer-theme="dark"] .customer-theme-options button.selected {
+  background:#A40000 !important;
+  color:#ffffff !important;
+  border-color:#A40000 !important;
+}
+/* Keep the brand's red and black action buttons legible in Dark mode. */
+html[data-customer-theme="dark"] .product-purchase-add,
+html[data-customer-theme="dark"] .customer-support-form button,
+html[data-customer-theme="dark"] .account-support-entry,
+html[data-customer-theme="dark"] .product-image-lightbox .product-image-lightbox-action:not(.product-image-lightbox-view-action) {
+  background:#A40000 !important;
+  color:#ffffff !important;
+  border-color:#A40000 !important;
+}
+
+/* Admin Dark mode follows the same pure-black surface rule independently. */
+.admin-shell[data-theme="dark"] {
+  color-scheme:dark !important;
+  background:#000000 !important;
+  color:#ffffff !important;
+}
+.admin-shell[data-theme="dark"] :is(
+  .admin-sidebar, .admin-main-frame, .admin-main-content, .admin-page,
+  .admin-utility-bar, .admin-command-trigger, .admin-command-dialog,
+  .admin-settings-card, .admin-settings-section, .admin-theme-control,
+  .admin-account-profile, .admin-delivery-card, .admin-team-add-card,
+  .admin-team-list-card, .admin-orders-workspace, .admin-order-drawer,
+  .admin-studio-banner, .admin-notifications-toolbar, .admin-notification-row,
+  .admin-notifications-empty, .admin-notifications-filters,
+  [class*="card"], [class*="panel"], [class*="workspace"], [class*="drawer"],
+  [class*="modal"], [class*="table"], [class*="empty"], [class*="section"],
+  [class*="toolbar"], [class*="summary"], [class*="details"], [class*="dialog"],\n  [class*="grid"], [class*="list"], [class*="item"], [class*="row"],\n  [class*="wrap"], [class*="group"]
+) {
+  background-color:#000000 !important;
+  border-color:#333333 !important;
+  color:#ffffff;
+}
+.admin-shell[data-theme="dark"] :is(input, textarea, select, option) {
+  background:#000000 !important;
+  color:#ffffff !important;
+  border-color:#555555 !important;
+  color-scheme:dark;
+}
+.admin-shell[data-theme="dark"] .admin-nav-link.active,
+.admin-shell[data-theme="dark"] .admin-nav-link:hover,
+.admin-shell[data-theme="dark"] .admin-theme-options button.selected,
+.admin-shell[data-theme="dark"] .admin-primary-button {
+  background:#A40000 !important;
+  color:#ffffff !important;
+  border-color:#A40000 !important;
+}
