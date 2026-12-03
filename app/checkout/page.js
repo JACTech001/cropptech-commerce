@@ -44,6 +44,8 @@ export default function CheckoutPage() {
           size: item.size,
           colour: item.colour,
           quantity: item.quantity,
+          variantId: item.variantId,
+          customization: item.customization,
         })),
       };
       const fingerprint = JSON.stringify(payload);
@@ -86,13 +88,13 @@ export default function CheckoutPage() {
         <div className="checkout-heading">
           <p className="eyebrow">CROPPTECH COMMERCE STORE / YOUR ORDER</p>
           <h1>Complete <em>your order.</em></h1>
-          <p>Enter your Nigerian delivery details. We will verify the selected product options, stock and current prices before creating your order.</p>
+          <p>Enter your Nigerian delivery details. We will verify your selected bespoke designs and current prices before creating your order.</p>
         </div>
 
         {!lines.length ? (
           <section className="checkout-empty">
             <h2>Your bag is waiting.</h2>
-            <p>Add a linen piece to your bag before completing your order.</p>
+            <p>Customise a design and add it to your cart before completing your order.</p>
             <Link href="/shop" className="checkout-primary">EXPLORE LINEN WEAR <ArrowUpRight size={16}/></Link>
           </section>
         ) : (
@@ -147,7 +149,9 @@ export default function CheckoutPage() {
                     <div className="checkout-summary-image"><Image src={item.image} alt={item.name} fill sizes="76px" style={{objectFit:"cover"}}/></div>
                     <div className="checkout-summary-copy">
                       <h3>{item.name}</h3>
-                      <p>{[item.size !== "Standard" ? "Size " + item.size : "", item.colour !== "Standard" ? item.colour : "", "Qty " + item.quantity].filter(Boolean).join(" · ")}</p>
+                      <p>{["Size " + item.size, item.colour, "Qty " + item.quantity].filter(Boolean).join(" · ")}</p>
+                      {item.customization && <p className="checkout-bespoke-summary">Measurements ({item.customization.measurementUnit || "CM"}): {Object.entries(item.customization.measurements || {}).map(([key,value]) => key + " " + value).join(" · ")}</p>}
+                      {item.customization?.selectedOptions && <p className="checkout-bespoke-summary">Design choices: {Object.entries(item.customization.selectedOptions).map(([key,value]) => key + ": " + (Array.isArray(value) ? value.join(", ") : value)).join(" · ")}</p>}
                     </div>
                   </article>
                 ))}
