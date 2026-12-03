@@ -1,11 +1,11 @@
 "use client";
 
-import { useLayoutEffect } from "react";
+import { useEffect } from "react";
 
 const KEY = "cropptech-customer-theme";
 
 export default function CustomerThemeProvider({ children }) {
-  useLayoutEffect(() => {
+  useEffect(() => {
     let preference = "light";
     try {
       const saved = localStorage.getItem(KEY);
