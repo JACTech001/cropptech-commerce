@@ -6980,3 +6980,18 @@ html[data-customer-theme="dark"] .product-purchase-add { background:#000; border
   .custom-design-price { justify-items: start; text-align: left; margin-top: 10px; }
   .cart-bespoke-details { padding: 10px; }
 }
+
+.cart-bespoke-missing {
+  margin: 10px 0;
+  color: #A40000;
+  font-size: 12px;
+  font-weight: 700;
+}
+.cart-bespoke-missing a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.checkout-bespoke-summary {
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
