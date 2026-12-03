@@ -10,9 +10,16 @@ const measurementFields = {
   TROUSERS: ["waist","hip","trouserLength","inseam"],
   SHORTS: ["waist","hip","trouserLength"],
   SETS: ["chest","waist","hip","shoulder","sleeve","shirtLength","trouserLength","inseam","neck"],
+  JACKETS: ["chest","waist","shoulder","sleeve","shirtLength","neck"],
   DRESSES: ["chest","waist","hip","shoulder","sleeve","shirtLength"],
   SKIRTS: ["waist","hip","trouserLength"],
-  OTHER: ["chest","waist","hip","shoulder","shirtLength"],
+  BAGS: ["bagHeight","bagWidth","bagDepth","strapLength"],
+  SCARVES: ["length","width"],
+  HATS: ["headCircumference"],
+  BELTS: ["waist","length"],
+  JEWELLERY: ["length"],
+  ACCESSORIES: ["length","width"],
+  OTHER: ["length","width"],
 };
 
 function jsonError(message, status) {
