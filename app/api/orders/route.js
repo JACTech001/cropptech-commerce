@@ -5,6 +5,15 @@ import { requireAppRole } from "../../../lib/auth/user";
 import { prisma } from "../../../lib/db";
 
 const text = (value, max = 250) => typeof value === "string" ? value.trim().slice(0, max) : "";
+const measurementFields = {
+  SHIRTS: ["chest","waist","shoulder","sleeve","shirtLength","neck"],
+  TROUSERS: ["waist","hip","trouserLength","inseam"],
+  SHORTS: ["waist","hip","trouserLength"],
+  SETS: ["chest","waist","hip","shoulder","sleeve","shirtLength","trouserLength","inseam","neck"],
+  DRESSES: ["chest","waist","hip","shoulder","sleeve","shirtLength"],
+  SKIRTS: ["waist","hip","trouserLength"],
+  OTHER: ["chest","waist","hip","shoulder","shirtLength"],
+};
 
 function jsonError(message, status) {
   return Response.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
@@ -44,7 +53,32 @@ export async function POST(request) {
     if (!slug || !size || !colour || !Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
       return jsonError("One or more cart items have invalid size, colour or quantity. Return to your cart and review them.", 400);
     }
-    normalizedItems.push({ slug, size, colour, quantity });
+    const custom = item?.customization;
+    if (!custom || typeof custom !== "object" || Array.isArray(custom) ||
+        !custom.measurements || typeof custom.measurements !== "object" || Array.isArray(custom.measurements) ||
+        !custom.selectedOptions || typeof custom.selectedOptions !== "object" || Array.isArray(custom.selectedOptions) ||
+        !["CM","IN"].includes(custom.measurementUnit)) {
+      return jsonError("Every bespoke cart item must include its required measurements and design choices. Return to the design form and complete it.", 400);
+    }
+    const measurements = {};
+    for (const [key, raw] of Object.entries(custom.measurements)) {
+      const amount = Number(raw);
+      if (!/^[a-zA-Z]+$/.test(key) || !Number.isFinite(amount) || amount <= 0 || amount > 500) {
+        return jsonError("One or more bespoke measurements are invalid. Please review the design form.", 400);
+      }
+      measurements[key] = amount;
+    }
+    if (!Object.keys(measurements).length) return jsonError("Bespoke measurements are required for every item.", 400);
+    normalizedItems.push({
+      slug, size, colour, quantity,
+      variantId: text(item?.variantId, 100),
+      customization: {
+        measurements,
+        measurementUnit: custom.measurementUnit,
+        selectedOptions: custom.selectedOptions,
+        customerNote: text(custom.customerNote, 2000),
+      },
+    });
   }
 
   const idempotencyKey = request.headers.get("idempotency-key") || "";
@@ -89,7 +123,11 @@ export async function POST(request) {
 
       const products = await tx.product.findMany({
         where: { slug: { in: [...new Set(normalizedItems.map((item) => item.slug))] }, status: "ACTIVE" },
-        include: { variants: { where: { isActive: true } }, images: true },
+        include: {
+          variants: { where: { isActive: true } },
+          images: true,
+          customizationOptions: { where: { isActive: true } },
+        },
       });
 
       const resolved = normalizedItems.map((item) => {
@@ -97,22 +135,42 @@ export async function POST(request) {
         if (!product) throw new Error("PRODUCT_UNAVAILABLE");
         if (!product.images.length) throw new Error("PRODUCT_IMAGE_UNAVAILABLE");
         const variant = product.variants.find((entry) =>
+          (item.variantId ? entry.id === item.variantId : true) &&
           entry.size.toLowerCase() === item.size.toLowerCase() &&
           entry.colour.toLowerCase() === item.colour.toLowerCase()
         );
         if (!variant) throw new Error("VARIANT_UNAVAILABLE");
-        return { product, variant, quantity: item.quantity };
+
+        const requiredMeasurements = measurementFields[product.productType] || measurementFields.OTHER;
+        if (requiredMeasurements.some(key => !Object.prototype.hasOwnProperty.call(item.customization.measurements, key))) {
+          throw new Error("BESPOKE_MEASUREMENTS_REQUIRED");
+        }
+        if (Object.keys(item.customization.measurements).some(key => !requiredMeasurements.includes(key))) {
+          throw new Error("BESPOKE_MEASUREMENTS_INVALID");
+        }
+
+        const configuredOptions = new Map(product.customizationOptions.map(option => [option.key, option]));
+        const selectedOptions = item.customization.selectedOptions;
+        for (const option of product.customizationOptions) {
+          const value = selectedOptions[option.key];
+          if (option.isRequired && (value === undefined || value === "" || (Array.isArray(value) && !value.length))) {
+            throw new Error("BESPOKE_OPTIONS_REQUIRED");
+          }
+          if (value === undefined) continue;
+          const choices = Array.isArray(option.configuration?.choices) ? option.configuration.choices : [];
+          if (option.type === "SINGLE_SELECT" && (typeof value !== "string" || !choices.includes(value))) throw new Error("BESPOKE_OPTIONS_INVALID");
+          if (option.type === "MULTI_SELECT" && (!Array.isArray(value) || value.some(choice => !choices.includes(choice)))) throw new Error("BESPOKE_OPTIONS_INVALID");
+          if (option.type === "NUMBER" && !Number.isFinite(Number(value))) throw new Error("BESPOKE_OPTIONS_INVALID");
+          if (option.type === "TEXT" && typeof value !== "string") throw new Error("BESPOKE_OPTIONS_INVALID");
+        }
+        if (Object.keys(selectedOptions).some(key => !configuredOptions.has(key))) throw new Error("BESPOKE_OPTIONS_INVALID");
+        return { product, variant, quantity: item.quantity, customization: item.customization };
       });
 
       const orderNumber = `CTS-${new Date().toISOString().slice(0, 10).replaceAll("-", "")}-${randomBytes(4).toString("hex").toUpperCase()}`;
       let subtotal = new Prisma.Decimal(0);
       const orderItems = [];
       for (const line of resolved) {
-        const updated = await tx.productVariant.updateMany({
-          where: { id: line.variant.id, isActive: true, stockQuantity: { gte: line.quantity } },
-          data: { stockQuantity: { decrement: line.quantity } },
-        });
-        if (updated.count !== 1) throw new Error("INSUFFICIENT_STOCK");
         const unitPrice = line.variant.price;
         const lineTotal = unitPrice.mul(line.quantity);
         subtotal = subtotal.add(lineTotal);
@@ -127,6 +185,19 @@ export async function POST(request) {
           quantity: line.quantity,
           unitPrice,
           lineTotal,
+          productionJob: {
+            create: {
+              method: "BESPOKE_REQUEST",
+              quoteStatus: "NOT_REQUIRED",
+              productionStatus: "AWAITING_REVIEW",
+              customizationSnapshot: line.customization.selectedOptions,
+              measurementSnapshot: {
+                measurements: line.customization.measurements,
+                unit: line.customization.measurementUnit,
+              },
+              customerRequest: line.customization.customerNote || null,
+            },
+          },
         });
       }
 
@@ -181,26 +252,6 @@ export async function POST(request) {
         },
       });
 
-      await tx.stockReservation.createMany({
-        data: order.items.map((item) => ({
-          orderId: order.id,
-          orderItemId: item.id,
-          variantId: item.variantId,
-          quantity: item.quantity,
-          status: "ACTIVE",
-        })),
-      });
-
-      await tx.inventoryTransaction.createMany({
-        data: resolved.map((line) => ({
-          variantId: line.variant.id,
-          type: "RESERVED",
-          quantity: line.quantity,
-          reason: "Stock reserved for order " + orderNumber,
-          reference: order.id,
-        })),
-      });
-
       const responsePayload = { order: { orderNumber: order.orderNumber, status: order.status, paymentStatus: order.paymentStatus, subtotal: order.subtotal.toString(), shippingFee: order.shippingFee.toString(), total: order.total.toString(), currency: order.currency, items: order.items.map((item) => ({ name: item.productName, size: item.size, colour: item.colour, quantity: item.quantity, lineTotal: item.lineTotal.toString() })) } };
       await tx.idempotencyRecord.update({ where: { customerId_scope_key: { customerId: access.user.id, scope, key: idempotencyKey } }, data: { response: responsePayload } });
       return { responsePayload };
@@ -224,7 +275,10 @@ export async function POST(request) {
       PRODUCT_UNAVAILABLE: [409, "One of the selected products is not currently available. Please return to the shop and refresh your cart."],
       PRODUCT_IMAGE_UNAVAILABLE: [409, "A selected product is waiting for an approved product photo. Please contact the store before ordering."],
       VARIANT_UNAVAILABLE: [409, "One of the selected sizes or colours is not currently available. Please update your cart."],
-      INSUFFICIENT_STOCK: [409, "There is not enough stock for one of the selected items. Please reduce the quantity or contact the store."],
+      BESPOKE_MEASUREMENTS_REQUIRED: [400, "Complete every required measurement for this garment before placing the order."],
+      BESPOKE_MEASUREMENTS_INVALID: [400, "The measurements submitted do not match this garment. Return to the design form and check them."],
+      BESPOKE_OPTIONS_REQUIRED: [400, "Complete every required design option before placing the order."],
+      BESPOKE_OPTIONS_INVALID: [400, "One or more design choices are no longer valid. Refresh the design and try again."],
     };
     const mapped = known[error?.message];
     if (mapped) return jsonError(mapped[1], mapped[0]);
