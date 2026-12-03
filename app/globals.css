@@ -6613,3 +6613,244 @@ html[data-admin-theme="dark"] .admin-home-media-display-controls select { backgr
   .shop-product-card .shop-product-info,
   .home-featured-card .home-featured-meta { padding:11px; }
 }
+
+
+/* Customer dark mode: complete contrast and surface overrides.
+   Scoped to customer-facing surfaces; admin keeps its independent theme. */
+html[data-customer-theme="dark"] {
+  color-scheme:dark;
+  --ink:#f4f4f5;
+  --muted:#a1a1aa;
+  --paper:#101216;
+  --cream:#171b21;
+  --line:#303640;
+}
+html[data-customer-theme="dark"] body {
+  background:#101216;
+  color:#f4f4f5;
+}
+html[data-customer-theme="dark"] .site-header,
+html[data-customer-theme="dark"] .shop-page,
+html[data-customer-theme="dark"] .shop-topbar,
+html[data-customer-theme="dark"] .shop-hero,
+html[data-customer-theme="dark"] .product-detail-page,
+html[data-customer-theme="dark"] .cart-page,
+html[data-customer-theme="dark"] .checkout-page,
+html[data-customer-theme="dark"] .account-page,
+html[data-customer-theme="dark"] .support-page,
+html[data-customer-theme="dark"] .order-details-page,
+html[data-customer-theme="dark"] .auth-page,
+html[data-customer-theme="dark"] .info-page,
+html[data-customer-theme="dark"] .faq-page {
+  background:#101216 !important;
+  color:#f4f4f5;
+}
+html[data-customer-theme="dark"] .intro-strip,
+html[data-customer-theme="dark"] .collection-section,
+html[data-customer-theme="dark"] .category-section,
+html[data-customer-theme="dark"] .newsletter,
+html[data-customer-theme="dark"] .shop-catalogue,
+html[data-customer-theme="dark"] .shop-controls,
+html[data-customer-theme="dark"] .product-detail-wrap,
+html[data-customer-theme="dark"] .cart-content,
+html[data-customer-theme="dark"] .checkout-wrap,
+html[data-customer-theme="dark"] .account-wrap,
+html[data-customer-theme="dark"] .customer-support-workspace {
+  background:#101216;
+  color:#f4f4f5;
+}
+html[data-customer-theme="dark"] .linen-section,
+html[data-customer-theme="dark"] .linen-copy,
+html[data-customer-theme="dark"] .shop-search,
+html[data-customer-theme="dark"] .shop-empty,
+html[data-customer-theme="dark"] .cart-empty,
+html[data-customer-theme="dark"] .checkout-empty,
+html[data-customer-theme="dark"] .checkout-loading,
+html[data-customer-theme="dark"] .account-accordion,
+html[data-customer-theme="dark"] .account-accordion-content,
+html[data-customer-theme="dark"] .account-empty-orders,
+html[data-customer-theme="dark"] .account-order-card,
+html[data-customer-theme="dark"] .customer-support-ticket-card,
+html[data-customer-theme="dark"] .customer-support-form,
+html[data-customer-theme="dark"] .customer-support-empty,
+html[data-customer-theme="dark"] .order-confirmation-card,
+html[data-customer-theme="dark"] .order-payment-panel,
+html[data-customer-theme="dark"] .order-line,
+html[data-customer-theme="dark"] .order-address,
+html[data-customer-theme="dark"] .auth-panel,
+html[data-customer-theme="dark"] .cart-item,
+html[data-customer-theme="dark"] .cart-summary,
+html[data-customer-theme="dark"] .checkout-form-section,
+html[data-customer-theme="dark"] .checkout-summary,
+html[data-customer-theme="dark"] .product-tailor-panel,
+html[data-customer-theme="dark"] .product-gallery-main,
+html[data-customer-theme="dark"] .home-search-panel,
+html[data-customer-theme="dark"] .home-search-empty {
+  background:#191e26 !important;
+  color:#f4f4f5;
+  border-color:#303844;
+}
+html[data-customer-theme="dark"] .shop-product-card,
+html[data-customer-theme="dark"] .home-featured-card {
+  background:#191e26 !important;
+  border-color:#3a424e !important;
+  color:#f4f4f5;
+}
+html[data-customer-theme="dark"] .shop-product-info,
+html[data-customer-theme="dark"] .home-featured-meta {
+  background:#191e26;
+  border-color:#3a424e !important;
+}
+html[data-customer-theme="dark"] .site-footer {
+  background:#090b0e;
+  color:#f4f4f5;
+  border-color:#303640;
+}
+html[data-customer-theme="dark"] .footer-top,
+html[data-customer-theme="dark"] .footer-bottom,
+html[data-customer-theme="dark"] .collection-card-copy,
+html[data-customer-theme="dark"] .category-meta,
+html[data-customer-theme="dark"] .product-detail-specs,
+html[data-customer-theme="dark"] .product-detail-specs > div,
+html[data-customer-theme="dark"] .account-accordion,
+html[data-customer-theme="dark"] .account-order-card,
+html[data-customer-theme="dark"] .cart-item,
+html[data-customer-theme="dark"] .checkout-field,
+html[data-customer-theme="dark"] .order-history-item {
+  border-color:#303844 !important;
+}
+html[data-customer-theme="dark"] .site-header,
+html[data-customer-theme="dark"] .shop-topbar,
+html[data-customer-theme="dark"] .main-nav,
+html[data-customer-theme="dark"] .main-nav.nav-open {
+  background:#101216 !important;
+  border-color:#303640;
+}
+html[data-customer-theme="dark"] .main-nav a,
+html[data-customer-theme="dark"] .shop-back,
+html[data-customer-theme="dark"] .shop-top-note,
+html[data-customer-theme="dark"] .section-heading h2,
+html[data-customer-theme="dark"] .collection-card-copy h3,
+html[data-customer-theme="dark"] .category-meta h3,
+html[data-customer-theme="dark"] .linen-copy h2,
+html[data-customer-theme="dark"] .newsletter h2,
+html[data-customer-theme="dark"] .shop-hero h1,
+html[data-customer-theme="dark"] .product-detail-copy h1,
+html[data-customer-theme="dark"] .product-detail-copy h2,
+html[data-customer-theme="dark"] .product-detail-copy h3,
+html[data-customer-theme="dark"] .cart-page h1,
+html[data-customer-theme="dark"] .cart-page h2,
+html[data-customer-theme="dark"] .cart-page h3,
+html[data-customer-theme="dark"] .checkout-page h1,
+html[data-customer-theme="dark"] .checkout-page h2,
+html[data-customer-theme="dark"] .checkout-page h3,
+html[data-customer-theme="dark"] .account-page h1,
+html[data-customer-theme="dark"] .account-page h2,
+html[data-customer-theme="dark"] .account-page h3,
+html[data-customer-theme="dark"] .account-accordion strong,
+html[data-customer-theme="dark"] .support-page h1,
+html[data-customer-theme="dark"] .support-page h2,
+html[data-customer-theme="dark"] .support-page h3,
+html[data-customer-theme="dark"] .order-details-page h1,
+html[data-customer-theme="dark"] .order-details-page h2,
+html[data-customer-theme="dark"] .order-details-page h3,
+html[data-customer-theme="dark"] .auth-page h1,
+html[data-customer-theme="dark"] .auth-page h2,
+html[data-customer-theme="dark"] .auth-page h3 {
+  color:#f4f4f5;
+}
+html[data-customer-theme="dark"] .shop-product-info h3,
+html[data-customer-theme="dark"] .home-featured-meta h3,
+html[data-customer-theme="dark"] .product-detail-specs strong,
+html[data-customer-theme="dark"] .cart-item-details h2,
+html[data-customer-theme="dark"] .cart-item-details strong,
+html[data-customer-theme="dark"] .checkout-summary-copy strong,
+html[data-customer-theme="dark"] .account-order-side strong,
+html[data-customer-theme="dark"] .account-profile-details h2,
+html[data-customer-theme="dark"] .account-section-heading h2 {
+  color:#f4f4f5;
+}
+html[data-customer-theme="dark"] .shop-product-info p,
+html[data-customer-theme="dark"] .home-featured-meta p,
+html[data-customer-theme="dark"] .section-aside,
+html[data-customer-theme="dark"] .collection-card-copy p,
+html[data-customer-theme="dark"] .category-meta p,
+html[data-customer-theme="dark"] .linen-copy > p:not(.eyebrow),
+html[data-customer-theme="dark"] .newsletter-form label,
+html[data-customer-theme="dark"] .shop-product-tone,
+html[data-customer-theme="dark"] .product-detail-description,
+html[data-customer-theme="dark"] .product-detail-tone,
+html[data-customer-theme="dark"] .product-detail-specs span,
+html[data-customer-theme="dark"] .product-detail-copy > p:not(.eyebrow),
+html[data-customer-theme="dark"] .cart-page p,
+html[data-customer-theme="dark"] .checkout-page p,
+html[data-customer-theme="dark"] .account-page p,
+html[data-customer-theme="dark"] .support-page p,
+html[data-customer-theme="dark"] .order-details-page p,
+html[data-customer-theme="dark"] .auth-page p,
+html[data-customer-theme="dark"] .account-accordion small,
+html[data-customer-theme="dark"] .account-muted,
+html[data-customer-theme="dark"] .account-order-date,
+html[data-customer-theme="dark"] .customer-support-ticket-card p {
+  color:#b7bec8;
+}
+html[data-customer-theme="dark"] .eyebrow,
+html[data-customer-theme="dark"] .text-link,
+html[data-customer-theme="dark"] .account-shop-link,
+html[data-customer-theme="dark"] .account-order-side a {
+  color:#ff777f;
+}
+html[data-customer-theme="dark"] input,
+html[data-customer-theme="dark"] textarea,
+html[data-customer-theme="dark"] select,
+html[data-customer-theme="dark"] .home-search-input-wrap,
+html[data-customer-theme="dark"] .checkout-field input,
+html[data-customer-theme="dark"] .checkout-field textarea,
+html[data-customer-theme="dark"] .customer-support-form input,
+html[data-customer-theme="dark"] .customer-support-form textarea,
+html[data-customer-theme="dark"] .customer-support-form select {
+  background:#11161d;
+  color:#f4f4f5;
+  border-color:#46515f;
+}
+html[data-customer-theme="dark"] input::placeholder,
+html[data-customer-theme="dark"] textarea::placeholder {
+  color:#929ba7;
+  opacity:1;
+}
+html[data-customer-theme="dark"] .account-accordion summary,
+html[data-customer-theme="dark"] .account-accordion-icon,
+html[data-customer-theme="dark"] .account-support-entry {
+  color:#f4f4f5;
+}
+html[data-customer-theme="dark"] .account-support-entry {
+  background:#151a21;
+  border-color:#343d49;
+}
+html[data-customer-theme="dark"] .customer-theme-options button {
+  background:#191e26;
+  color:#f4f4f5;
+  border-color:#3a424e;
+}
+html[data-customer-theme="dark"] .customer-theme-options button.selected {
+  background:#a40000;
+  color:#fff;
+  border-color:#a40000;
+}
+html[data-customer-theme="dark"] .shop-product-card .shop-product-info,
+html[data-customer-theme="dark"] .home-featured-card .home-featured-meta {
+  border-top-color:#3a424e !important;
+}
+html[data-customer-theme="dark"] .product-gallery-main {
+  border-color:#3a424e;
+}
+html[data-customer-theme="dark"] .product-image-lightbox {
+  background:rgba(0,0,0,.97);
+  color:#fff;
+}
+html[data-customer-theme="dark"] .admin-shell {
+  color-scheme:light;
+}
+@media(prefers-reduced-motion:reduce) {
+  html[data-customer-theme="dark"] * { scroll-behavior:auto; }
+}
