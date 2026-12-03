@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import ProductImageViewer from "../components/ProductImageViewer";
 import { CartLink } from "../components/CartProvider";
-import { CurrencySelector } from "../components/CurrencyProvider";
+import { CurrencySelector, ProductPrice } from "../components/CurrencyProvider";
 import AuthAccountControl from "../components/AuthAccountControl";
 import HeroCarousel from "./HeroCarousel";
 
@@ -170,7 +170,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
                 <Link className="home-search-result" href={"/shop/" + product.slug} key={product.id}>
                   <Image src={product.image} alt="" width={48} height={58} />
                   <span className="home-search-result-copy"><strong>{product.name}</strong><small>{product.audience} / {product.category} · {product.tone}</small></span>
-                  <span className="home-search-result-price">{product.price == null ? "Price to be confirmed" : "₦" + product.price.toLocaleString("en-NG")}</span>
+                  <span className="home-search-result-price">{product.price == null ? "PRICE ON REQUEST" : <ProductPrice amount={product.price} />}</span>
                   <ArrowUpRight size={16} />
                 </Link>
               )) : <p className="home-search-empty">No products match “{searchQuery}”. Try a different style, category or colour.</p>}
@@ -251,7 +251,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
                 <p className="home-product-category">{product.audience} / {product.category}</p>
                 <h3><Link href={"/shop/" + slug}>{product.name}</Link></h3>
                 <span className="home-product-tone">{product.tone} · Bespoke design</span>
-                <div className="home-product-price-row"><span>BESPOKE</span><span className="home-price">PRICE ON REQUEST</span></div>
+                <div className="home-product-price-row"><span>FROM</span>{Number(product.price) > 0 ? <ProductPrice amount={product.price} className="home-price" /> : <span className="home-price">PRICE ON REQUEST</span>}</div>
               </div>
               <Link className="home-card-tailor-link" href={"/shop/" + slug + "/tailor"}>CUSTOMISE THIS DESIGN <ArrowUpRight size={14}/></Link>
             </article>;
