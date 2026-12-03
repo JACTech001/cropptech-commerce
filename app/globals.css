@@ -6891,3 +6891,24 @@ html[data-customer-theme="dark"] .product-image-lightbox .product-image-lightbox
 html[data-customer-theme="dark"] .product-image-lightbox .product-image-lightbox-action:hover {
   filter:brightness(1.08);
 }
+
+
+/* Clear price-led purchase path for bespoke designs. */
+.product-purchase-panel { display:grid; gap:14px; margin:22px 0 24px; padding:18px 0 22px; border-top:1px solid #a40000; border-bottom:1px solid #e7e7e7; }
+.product-purchase-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.product-purchase-field { display:grid; gap:7px; color:#555; font-size:9px; font-weight:700; letter-spacing:1px; }
+.product-purchase-field select { width:100%; min-width:0; min-height:45px; padding:0 12px; border:1px solid #d9d9d9; border-radius:0; background:#fff; color:#111; font:inherit; letter-spacing:0; }
+.product-purchase-availability { margin:0; color:#666; font-size:10px; line-height:1.6; }
+.product-purchase-add { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:52px; padding:0 18px; border:1px solid #000; background:#000; color:#fff; font-size:10px; font-weight:700; letter-spacing:1px; cursor:pointer; }
+.product-purchase-add:disabled { opacity:.5; cursor:not-allowed; }
+.product-purchase-feedback { margin:0; color:#176b39; font-size:11px; font-weight:600; }
+.product-purchase-cart-link { color:#a40000; font-size:10px; font-weight:700; letter-spacing:.8px; text-decoration:underline; text-underline-offset:4px; }
+.product-price-note { margin:5px 0 0; color:#777; font-size:10px; line-height:1.5; }
+.shop-product-price-row .product-price-note { margin:0; }
+@media(max-width:520px) { .product-purchase-options { grid-template-columns:1fr; } }
+html[data-customer-theme="dark"] .product-purchase-panel { border-color:#4a5563; }
+html[data-customer-theme="dark"] .product-purchase-field { color:#d0d5dc; }
+html[data-customer-theme="dark"] .product-purchase-field select { background:#11161d; color:#f4f4f5; border-color:#46515f; }
+html[data-customer-theme="dark"] .product-purchase-availability,
+html[data-customer-theme="dark"] .product-price-note { color:#b7bec8; }
+html[data-customer-theme="dark"] .product-purchase-add { background:#000; border-color:#000; color:#fff; }
