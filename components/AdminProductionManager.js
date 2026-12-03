@@ -40,7 +40,7 @@ export default function AdminProductionManager({ initialJobs = [] }) {
   return <section className="admin-production">
     <div className="admin-production-toolbar"><strong>{jobs.length} production job(s)</strong><select value={filter} onChange={event => setFilter(event.target.value)} aria-label="Filter production status"><option value="ALL">All statuses</option>{statuses.map(status => <option key={status} value={status}>{label(status)}</option>)}</select></div>
     {error && <p className="checkout-error" role="alert">{error}</p>}
-    {!visible.length ? <div className="admin-empty-state"><h2>No production jobs yet</h2><p>Accepted custom quotations become production jobs once the customer places the order and completes the payment process.</p></div> :
+    {!visible.length ? <div className="admin-empty-state"><h2>No production jobs yet</h2><p>Customer orders placed with bespoke measurements and design choices appear here for production review.</p></div> :
       <div className="admin-production-list">{visible.map(job => {
         const order = job.orderItem.order;
         const product = job.orderItem.product;
