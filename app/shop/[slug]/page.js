@@ -6,6 +6,7 @@ import ProductGallery from "../../../components/ProductGallery";
 import { CartLink } from "../../../components/CartProvider";
 import { CurrencySelector, ProductPrice } from "../../../components/CurrencyProvider";
 import { prisma } from "../../../lib/db";
+import ProductPurchasePanel from "../../../components/ProductPurchasePanel";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +49,10 @@ export default async function ProductDetailPage({ params }) {
     image: record.images[0].secureUrl,
     images: record.images,
     tag: record.isFeatured ? "FEATURED" : "FASHION COLLECTION",
-    price: null,
+    price: record.variants.reduce((lowest, variant) => {
+      const amount = Number(variant.price);
+      return Number.isFinite(amount) && amount > 0 ? (lowest === null ? amount : Math.min(lowest, amount)) : lowest;
+    }, null),
     colours,
     availableSizes: [...new Set(record.variants.map((variant) => variant.size))],
     variants: record.variants.map((variant) => ({
@@ -78,7 +82,8 @@ export default async function ProductDetailPage({ params }) {
           <p className="product-detail-kicker">THE BESPOKE COLLECTION</p>
           <h1>{product.name}</h1>
           {product.colours.length > 0 && <p className="product-detail-tone">{product.colours.join(" · ")} colour options</p>}
-          {product.price !== null ? <ProductPrice amount={product.price} className="product-detail-price" /> : <p className="product-detail-price">PRICE ON REQUEST</p>}
+          {product.price !== null ? <><p className="product-detail-price"><ProductPrice amount={product.price} /></p><p className="product-price-note">Starting price · final amount depends on the selected size and options</p></> : <p className="product-detail-price">PRICE ON REQUEST</p>}
+          <ProductPurchasePanel product={product} />
           <div className="product-detail-rule" />
 
           <div className="product-detail-description-block">
@@ -93,7 +98,7 @@ export default async function ProductDetailPage({ params }) {
           </div>
 
           
-          <div className="product-tailor-panel"><p className="eyebrow">MAKE THIS DESIGN YOURS</p><h2>Made around your preferences.</h2><p>Choose the details you love, share your measurements if you have them, and tell us how you want this design made.</p><Link href={"/shop/" + product.slug + "/tailor"} className="product-tailor-link">CUSTOMISE THIS DESIGN <ArrowUpRight size={16}/></Link><small>We will review your request and confirm the quotation and production timing before anything begins.</small></div>
+          <div className="product-tailor-panel"><p className="eyebrow">WANT SOMETHING DIFFERENT?</p><h2>Personalise this design.</h2><p>Need a different fabric, special detail or a more individual fit? Send us your preferences. This step is optional — you can order the listed design directly above.</p><Link href={"/shop/" + product.slug + "/tailor"} className="product-tailor-link">REQUEST A CUSTOM DESIGN <ArrowUpRight size={16}/></Link></div>
 
           <p className="product-detail-note"><Check size={15} /> A bespoke design, made around you.</p>
           
