@@ -20,6 +20,8 @@ export default function ShopPage() {
   const [sort, setSort] = useState("featured");
   const [products, setProducts] = useState([]);
   const [catalogueLoading, setCatalogueLoading] = useState(true);
+  const [studioMedia, setStudioMedia] = useState({});
+  const [studioLoading, setStudioLoading] = useState(true);
   const categories = useMemo(() => ["All categories", ...new Set(products.map((product) => product.category).filter(Boolean).sort())], [products]);
 
   useEffect(() => {
@@ -31,6 +33,37 @@ export default function ShopPage() {
       .finally(() => { if (active) setCatalogueLoading(false); });
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/homepage-media", { cache: "no-store" })
+      .then((response) => { if (!response.ok) throw new Error("Studio images unavailable"); return response.json(); })
+      .then((data) => { if (active) setStudioMedia(data.media || {}); })
+      .catch(() => { if (active) setStudioMedia({}); })
+      .finally(() => { if (active) setStudioLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  const studioImages = useMemo(() => {
+    const slotKeys = [
+      "hero_main", "collection_men", "collection_women", "collection_unisex",
+      "linen_feature", "moodboard_men", "moodboard_women", "moodboard_details",
+      "moodboard_everyday", "category_linen_wear", "category_linen_sets", "category_linen_dresses",
+    ];
+    const slots = slotKeys
+      .map((key) => ({ ...studioMedia[key], id: key, title: studioMedia[key]?.altText || key.replaceAll("_", " ") }))
+      .filter((item) => item.url);
+    const slides = (Array.isArray(studioMedia.hero_slides) ? studioMedia.hero_slides : [])
+      .filter((slide) => slide?.url && slide.active !== false)
+      .map((slide, index) => ({ ...slide, id: slide.id || `hero-slide-${index + 1}`, title: slide.altText || `Homepage hero image ${index + 1}` }));
+    const seen = new Set();
+    return [...slots, ...slides].filter((item) => {
+      const identity = item.publicId || item.url;
+      if (seen.has(identity)) return false;
+      seen.add(identity);
+      return true;
+    });
+  }, [studioMedia]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -58,6 +91,7 @@ export default function ShopPage() {
     return list;
   }, [products, audience, collectionMode, category, search, sort]);
 
+  const studioProduct = (item) => products.find((product) => product.id === item.productId);
   const chooseAudience = (value) => {
     setAudience(value);
     setCollectionMode("all");
