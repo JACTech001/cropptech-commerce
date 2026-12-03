@@ -11,13 +11,21 @@ const measurementSets = {
   TROUSERS: [["waist","Waist"],["hip","Hip"],["trouserLength","Trouser length"],["inseam","Inside leg"]],
   SHORTS: [["waist","Waist"],["hip","Hip"],["trouserLength","Shorts length"]],
   SETS: [["chest","Chest / bust"],["waist","Waist"],["hip","Hip"],["shoulder","Shoulder width"],["sleeve","Sleeve length"],["shirtLength","Top length"],["trouserLength","Trouser length"],["inseam","Inside leg"],["neck","Neck"]],
+  JACKETS: [["chest","Chest / bust"],["waist","Waist"],["shoulder","Shoulder width"],["sleeve","Sleeve length"],["shirtLength","Jacket length"],["neck","Neck"]],
   DRESSES: [["chest","Bust"],["waist","Waist"],["hip","Hip"],["shoulder","Shoulder width"],["sleeve","Sleeve length"],["shirtLength","Dress length"]],
   SKIRTS: [["waist","Waist"],["hip","Hip"],["trouserLength","Skirt length"]],
-  OTHER: [["chest","Chest / bust"],["waist","Waist"],["hip","Hip"],["shoulder","Shoulder width"],["shirtLength","Garment length"]],
+  BAGS: [["bagHeight","Bag height"],["bagWidth","Bag width"],["bagDepth","Bag depth"],["strapLength","Strap length"]],
+  SCARVES: [["length","Scarf length"],["width","Scarf width"]],
+  HATS: [["headCircumference","Head circumference"]],
+  BELTS: [["waist","Waist"],["length","Belt length"]],
+  JEWELLERY: [["length","Item length"]],
+  ACCESSORIES: [["length","Item length"],["width","Item width"]],
+  OTHER: [["length","Item length"],["width","Item width"]],
 };
 
 export default function CustomDesignRequestForm({ product, customerSignedIn }) {
   const fields = measurementSets[product.productType] || measurementSets.OTHER;
+  const isGarment = !["BAGS","SCARVES","HATS","BELTS","JEWELLERY","ACCESSORIES"].includes(product.productType);
   const variants = useMemo(() => (product.variants || []).filter(variant => variant.isActive), [product.variants]);
   const colours = useMemo(() => [...new Set(variants.map(variant => variant.colour))], [variants]);
   const [colour, setColour] = useState(colours[0] || "");
@@ -100,7 +108,7 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
       </section>
 
       <section className="custom-form-section">
-        <div className="custom-measurement-heading"><div><p className="eyebrow">REQUIRED MEASUREMENTS</p><h3>Made to your measurements.</h3><p>Enter the measurements for this garment so our team can make your order to fit.</p></div>
+        <div className="custom-measurement-heading"><div><p className="eyebrow">REQUIRED MEASUREMENTS</p><h3>{isGarment ? "Made to your measurements." : "Made to your specifications."}</h3><p>Enter the required {isGarment ? "body and garment measurements" : "product dimensions"} so our team can prepare your bespoke order accurately.</p></div>
           <select value={unit} onChange={event => setUnit(event.target.value)} aria-label="Measurement unit"><option value="CM">Centimetres</option><option value="IN">Inches</option></select>
         </div>
         <div className="custom-form-fields custom-measurement-grid">
