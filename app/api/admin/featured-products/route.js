@@ -1,5 +1,6 @@
 import { requireAppRole } from "../../../../lib/auth/user";
 import { prisma } from "../../../../lib/db";
+import { getProductPrice } from "../../../../lib/product-pricing";
 
 const KEY = "homepage_featured_products";
 const ROLES = ["ADMIN", "SUPER_ADMIN"];
@@ -35,7 +36,7 @@ export async function GET() {
       category: product.category,
       productType: product.productType,
       image: product.images[0]?.secureUrl || "",
-      price: product.variants.length ? Math.min(...product.variants.map((variant) => Number(variant.price))) : null,
+      price: getProductPrice(product.productType, product.variants.length ? Math.min(...product.variants.map((variant) => Number(variant.price))) : null),
       inStock: product.variants.some((variant) => variant.stockQuantity > 0),
       eligible: product.images.length > 0 && product.variants.some((variant) => variant.stockQuantity > 0),
       selected: productIds.includes(product.id),
