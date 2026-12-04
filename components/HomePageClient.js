@@ -316,6 +316,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
               <div className="category-image">
                 {media?.url && <ProductImageViewer src={media.url} alt={media.altText || category.name} className="homepage-media-viewer" sizes="(max-width: 760px) 80vw, 33vw" imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref={linkedHomepageProduct(slotKey)?.slug ? designHref : ""} customizeHref={homepageSlotCustomizeHref(slotKey)} price={homepageSlotPrice(slotKey)} />}
                 {media?.url && homepageSlotPrice(slotKey) !== null && <div className="homepage-studio-price"><span>{homepageSlotPriceLabel(slotKey)}</span><strong><ProductPrice amount={homepageSlotPrice(slotKey)} /></strong></div>}
+                {media?.url && homepageSlotCustomizeHref(slotKey) && <Link className="homepage-studio-customize" href={homepageSlotCustomizeHref(slotKey)}>CUSTOMISE <ArrowUpRight size={13}/></Link>}
               </div>
               <Link href={designHref} className="category-meta">
                 <div><h3>{category.name}</h3><p>{category.detail}</p></div>
