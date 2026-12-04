@@ -24,3 +24,5 @@
 @media(prefers-reduced-motion:reduce){.block::after{animation:none}}
 :global(html[data-customer-theme="dark"]) .home,:global(html[data-customer-theme="dark"]) .shop,:global(html[data-customer-theme="dark"]) .account,:global(html[data-customer-theme="dark"]) .cart{--sk-base:#292929;--sk-shine:rgba(255,255,255,.08);--sk-border:#383838;--sk-card:#1d1d1d;--sk-panel:#151a22}
 :global(html[data-admin-theme="dark"]) .admin{--sk-base:#292929;--sk-shine:rgba(255,255,255,.08);--sk-border:#383838;--sk-card:#1d1d1d;--sk-panel:#101216;--sk-active:#3b2026}
+
+@media(max-width:640px){.productGrid{grid-template-columns:minmax(0,1fr);gap:18px}}
