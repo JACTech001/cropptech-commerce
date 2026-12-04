@@ -7394,3 +7394,27 @@ html[data-customer-theme="dark"] .product-image-lightbox .product-image-lightbox
   .linen-studio-customize { right:10px; bottom:10px; }
   .product-image-lightbox-price { margin:2px 0; }
 }
+
+/* Share links for published product pages. */
+.product-image-lightbox-copy-action {
+  gap:8px;
+  border:0;
+  cursor:pointer;
+  font:inherit;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:1px;
+}
+.product-image-lightbox-copy-action:hover { background:#fff; color:#a40000; }
+.admin-catalogue-item-actions { display:flex; align-items:center; justify-content:flex-end; gap:14px; flex:0 0 auto; }
+.admin-catalogue-share {
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  padding:7px 8px; border:1px solid #a40000; background:#fff; color:#a40000;
+  font-size:8px; font-weight:800; letter-spacing:.5px; cursor:pointer;
+}
+.admin-catalogue-share:hover { background:#a40000; color:#fff; }
+@media(max-width:600px) {
+  .admin-catalogue-item { align-items:center; gap:5px; }
+  .admin-catalogue-item-actions { gap:8px; }
+  .admin-catalogue-share { padding:7px 6px; font-size:7px; }
+}
