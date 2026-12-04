@@ -345,7 +345,7 @@ export default function AdminHomepageMediaManager() {
               <label className="admin-home-media-product-link">Link this outfit to a bespoke design
                 <select value={item?.productId || ""} onChange={(event) => setMedia((current) => ({ ...current, [slot.key]: { ...current[slot.key], productId: event.target.value || "" } }))}>
                   <option value="">No linked design — open collection</option>
-                  {catalogueProducts.map((product) => <option key={product.id} value={product.id}>{product.name} · {product.audience}</option>)}
+                  {catalogueProducts.map((product) => <option key={product.id} value={product.id}>{product.name} · {product.category} · ₦{Number(product.price || 0).toLocaleString("en-NG")}</option>)}
                 </select>
               </label>
               <small className="admin-home-media-price-hint">Link the exact catalogue design to show its garment type and fixed price on this image. Unlinked images will not display a guessed price.</small>
