@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ImagePlus, Plus, Save, Search, Trash2 } from "lucide-react";
 import CsvExportButton from "./CsvExportButton";
 import CloudinaryMediaLibraryPicker from "./CloudinaryMediaLibraryPicker";
-import { BESPOKE_PRODUCT_TYPES, FIXED_GARMENT_PRICES, getFixedGarmentPrice } from "../lib/product-pricing";
+import { BESPOKE_PRODUCT_TYPES, getFixedGarmentPrice } from "../lib/product-pricing";
 
 const blankProduct = () => ({
   id: "",
