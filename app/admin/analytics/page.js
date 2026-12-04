@@ -90,7 +90,7 @@ export default async function AdminAnalyticsPage() {
     })),
     ...recentCustomers.slice(0, 6).map((customer) => ({
       key: "customer-" + customer.id, title: "New customer account",
-      detail: customer.fullName || customer.email, date: customer.createdAt, href: "/admin/team",
+      detail: customer.fullName || customer.email, date: customer.createdAt, href: "/admin/orders",
     })),
     ...recentTickets.map((ticket) => ({
       key: "ticket-" + ticket.id, title: "Support " + ticket.ticketNumber,
