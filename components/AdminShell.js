@@ -14,6 +14,7 @@ const sections = [
     { href: "/admin/orders", title: "Orders", icon: ShoppingBag },
     { href: "/admin/products", title: "Product Catalogue", icon: Package },
     { href: "/admin/inventory", title: "Inventory", icon: Boxes },
+    { href: "/admin/analytics", title: "Analytics", icon: BarChart3 },
     { href: "/admin/reports", title: "Reports", icon: BarChart3 },
   ]},
   { id: "bespoke", label: "BESPOKE STUDIO", items: [
@@ -83,6 +84,7 @@ export default function AdminShell({ children, email, adminName, isSuperAdmin = 
     { title: "Overview", detail: "Dashboard summary", href: "/admin" },
     { title: "Manage products", detail: "Create, edit and publish products", href: "/admin/products" },
     { title: "Inventory", detail: "Stock levels, adjustments and low-stock variants", href: "/admin/inventory" },
+    { title: "Store analytics", detail: "Customer growth, sales, popular products and activity", href: "/admin/analytics" },
     { title: "Business reports", detail: "Verified revenue, order trends and product performance", href: "/admin/reports" },
     { title: "Returns and refunds", detail: "Review returns and process verified payment refunds", href: "/admin/returns" },
     { title: "Store Front Studio", detail: "Curate homepage images and visual placements", href: "/admin/homepage-media" },
