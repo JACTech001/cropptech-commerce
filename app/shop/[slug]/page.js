@@ -6,7 +6,7 @@ import ProductGallery from "../../../components/ProductGallery";
 import { CartLink } from "../../../components/CartProvider";
 import { CurrencySelector, ProductPrice } from "../../../components/CurrencyProvider";
 import { prisma } from "../../../lib/db";
-import { getProductPrice } from "../../../lib/product-pricing";
+import { FIXED_GARMENT_PRICES, getProductPrice } from "../../../lib/product-pricing";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,7 @@ const titleCase = (value) => value === "SETS" ? "Full set" : value.charAt(0) + v
 export default async function ProductDetailPage({ params }) {
   const { slug } = await params;
   const record = await prisma.product.findFirst({
-    where: { slug, status: "ACTIVE" },
+    where: { slug, status: "ACTIVE", productType: { in: Object.keys(FIXED_GARMENT_PRICES) } },
     include: {
       variants: { where: { isActive: true }, orderBy: [{ colour: "asc" }, { size: "asc" }] },
       images: { orderBy: { sortOrder: "asc" } },
