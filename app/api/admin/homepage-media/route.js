@@ -44,10 +44,20 @@ export async function PUT(request) {
     ...(Array.isArray(body.media.hero_slides) ? body.media.hero_slides.map((slide) => slide?.productId) : []),
   ].filter((id) => typeof id === "string" && id.trim()))];
   const linkedProducts = requestedProductIds.length
-    ? await prisma.product.findMany({ where: { id: { in: requestedProductIds }, status: "ACTIVE" }, select: { id: true } })
+    ? await prisma.product.findMany({ where: { id: { in: requestedProductIds }, status: "ACTIVE" }, select: { id: true, price: true } })
     : [];
   const activeProductIds = new Set(linkedProducts.map((product) => product.id));
+  const activeProductsById = new Map(linkedProducts.map((product) => [product.id, product]));
   if (requestedProductIds.some((id) => !activeProductIds.has(id))) return error("Choose a currently published bespoke design for each linked outfit.");
+  for (const key of SLOT_KEYS) {
+    const item = body.media[key];
+    if (key !== "hero_main" && item?.url) {
+      const linkedProduct = activeProductsById.get(item.productId);
+      if (!linkedProduct || Number(linkedProduct.price) <= 0) {
+        return error("Link every Store Front Studio product image to a published catalogue design with a valid price. The main hero/banner is excluded.");
+      }
+    }
+  }
 
   const media = {};
   for (const key of SLOT_KEYS) {
