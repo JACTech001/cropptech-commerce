@@ -13,21 +13,21 @@ function getMeasurementFields(product) {
   const chestLabel = isWomen ? "Bust" : audience === "Unisex" ? "Chest / bust" : "Chest";
   const sleeveStyle = product.measurementConfig?.sleeveStyle || "LONG";
   const topSleeveStyle = product.measurementConfig?.topSleeveStyle || "LONG";
-  const topFields = (style, lengthLabel = "Shirt length") => {
+  const topFields = (style, lengthKey = "shirtLength", lengthLabel = "Shirt length") => {
     const fields = [["chest", chestLabel], ["waist", "Waist"], ["shoulder", "Shoulder width"]];
     if (style === "LONG") fields.push(["sleeve", "Long sleeve length"], ["upperArm", "Upper arm"], ["wrist", "Wrist / cuff"]);
     else if (style === "SHORT") fields.push(["sleeve", "Short sleeve length"], ["upperArm", "Upper arm"]);
     else fields.push(["armhole", "Armhole"]);
-    fields.push([lengthLabel, lengthLabel], ["neck", "Neck"]);
+    fields.push([lengthKey, lengthLabel], ["neck", "Neck"]);
     return fields;
   };
   const bottomFields = [["waist", "Waist"], ["hip", isWomen ? "Hip" : "Hip"], ["thigh", "Thigh"], ["trouserLength", "Trouser length"], ["inseam", "Inside leg"], ["legOpening", "Leg opening"]];
   switch (type) {
     case "SHIRTS": return topFields(sleeveStyle);
-    case "JACKETS": return topFields(sleeveStyle, "Jacket length");
+    case "JACKETS": return topFields(sleeveStyle, "shirtLength", "Jacket length");
     case "TROUSERS": return bottomFields;
     case "SHORTS": return [["waist", "Waist"], ["hip", "Hip"], ["thigh", "Thigh"], ["trouserLength", "Shorts length"], ["legOpening", "Leg opening"]];
-    case "SETS": return [...topFields(topSleeveStyle, "Top length"), ...bottomFields.filter(([key]) => key !== "waist")];
+    case "SETS": return [...topFields(topSleeveStyle, "shirtLength", "Top length"), ...bottomFields.filter(([key]) => key !== "waist")];
     case "DRESSES": {
       const fields = [["chest", isWomen ? "Bust" : chestLabel], ["waist", "Waist"], ["hip", "Hip"], ["shoulder", "Shoulder width"]];
       if (sleeveStyle === "LONG") fields.push(["sleeve", "Long sleeve length"], ["upperArm", "Upper arm"], ["wrist", "Wrist / cuff"]);
