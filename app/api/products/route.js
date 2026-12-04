@@ -1,4 +1,5 @@
 import { prisma } from "../../../lib/db";
+import { getProductPrice } from "../../../lib/product-pricing";
 
 export const dynamic = "force-dynamic";
 
@@ -46,10 +47,10 @@ export async function GET() {
       quoteRequiredForCustomRequest: product.quoteRequiredForCustomRequest,
       productionLeadTimeMinDays: product.productionLeadTimeMinDays,
       productionLeadTimeMaxDays: product.productionLeadTimeMaxDays,
-      price: product.variants.reduce((lowest, variant) => {
+      price: getProductPrice(product.productType, product.variants.reduce((lowest, variant) => {
         const amount = Number(variant.price);
         return Number.isFinite(amount) && amount > 0 ? (lowest === null ? amount : Math.min(lowest, amount)) : lowest;
-      }, null),
+      }, null)),
       availableSizes: [...new Set(product.variants.map((variant) => variant.size))],
       colours,
       variants: product.variants.map((variant) => ({
@@ -57,7 +58,7 @@ export async function GET() {
         sku: variant.sku,
         size: variant.size,
         colour: variant.colour,
-        price: Number(variant.price),
+        price: getProductPrice(product.productType, variant.price),
         stockQuantity: variant.stockQuantity,
         isActive: variant.isActive,
       })),
