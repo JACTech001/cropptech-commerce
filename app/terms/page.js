@@ -19,7 +19,7 @@ export default function TermsPage() {
         <article>
           <p className="eyebrow">PRICES & CURRENCY</p>
           <h2>Orders are charged in naira.</h2>
-          <p>All orders and payments are denominated in Nigerian naira (NGN). All product prices, orders and payments are displayed and processed in Nigerian naira (₦) only. No foreign-currency conversion is offered.</p>
+          <p>All product prices, orders and payments are displayed and processed in Nigerian naira (₦) only. No foreign-currency conversion is offered.</p>
         </article>
       </div>
       <div className="info-single">
