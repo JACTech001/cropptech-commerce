@@ -322,7 +322,7 @@ export default function AdminHomepageMediaManager() {
                 <label className="admin-home-media-product-link">Link this hero outfit to a bespoke design
                   <select value={slide.productId || ""} onChange={(event) => updateHeroSlide(index, { productId: event.target.value || "" })}>
                     <option value="">No linked design — explore collections</option>
-                    {catalogueProducts.map((product) => <option key={product.id} value={product.id}>{product.name} · {product.audience}</option>)}
+                    {catalogueProducts.map((product) => <option key={product.id} value={product.id}>{product.name} · {product.category} · ₦{Number(product.price || 0).toLocaleString("en-NG")}</option>)}
                   </select>
                 </label>
                 {!slide.url && <p className="admin-hero-slide-warning">Choose the mobile/original image before saving this slide. The desktop image is optional.</p>}
@@ -348,6 +348,7 @@ export default function AdminHomepageMediaManager() {
                   {catalogueProducts.map((product) => <option key={product.id} value={product.id}>{product.name} · {product.audience}</option>)}
                 </select>
               </label>
+              <small className="admin-home-media-price-hint">Link the exact catalogue design to show its garment type and fixed price on this image. Unlinked images will not display a guessed price.</small>
               <div className="admin-home-media-preview">
                 {item?.url ? <Image src={item.url} alt={item.altText || slot.title} fill sizes="(max-width: 700px) 100vw, 33vw" style={{ objectFit: item.fitMode === "contain" ? "contain" : "cover", objectPosition: item.position || (slot.key === "hero_main" ? (item.positionDesktop || "center center") : "center center") }} unoptimized /> : <div className="admin-home-media-empty"><ImagePlus size={25}/><span>Not assigned to the homepage yet</span><small>Choose an image above to display this position.</small></div>}
               </div>
