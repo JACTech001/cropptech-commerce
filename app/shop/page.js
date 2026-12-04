@@ -102,7 +102,7 @@ export default function ShopPage() {
         <div className="shop-product-grid">
           {catalogueLoading ? <ProductGridSkeleton count={8} /> : visibleProducts.map((product) => (
             <article className="shop-product-card" key={product.id}>
-              <div className="product-card-price-top"><span>PRICE</span>{Number(product.price) > 0 ? <ProductPrice amount={product.price} /> : <strong>PRICE ON REQUEST</strong>}</div>
+              <div className="product-card-price-top"><span>PRICE</span>{Number(product.price) > 0 ? <ProductPrice amount={product.price} className="product-card-price-value" /> : <strong>PRICE ON REQUEST</strong>}</div>
               <ProductImageViewer
                 src={product.image}
                 alt={product.name}
