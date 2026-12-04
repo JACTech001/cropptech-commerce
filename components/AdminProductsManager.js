@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ImagePlus, Plus, Save, Search, Trash2 } from "lucide-react";
 import CsvExportButton from "./CsvExportButton";
 import CloudinaryMediaLibraryPicker from "./CloudinaryMediaLibraryPicker";
-import { FIXED_GARMENT_PRICES, getFixedGarmentPrice } from "../lib/product-pricing";
+import { BESPOKE_PRODUCT_TYPES, FIXED_GARMENT_PRICES, getFixedGarmentPrice } from "../lib/product-pricing";
 
 const blankProduct = () => ({
   id: "",
@@ -286,7 +286,7 @@ export default function AdminProductsManager() {
               <label>Product name<input required maxLength={160} value={draft.name} onChange={(event) => update("name", event.target.value)} placeholder="e.g. Relaxed linen shirt or woven tote bag"/></label>
               <label>URL slug<input value={draft.slug} onChange={(event) => update("slug", event.target.value)} placeholder="Generated from product name if blank"/></label>
               <label>Collection<select value={draft.category} onChange={(event) => update("category", event.target.value)}><option value="MEN">Men</option><option value="WOMEN">Women</option><option value="UNISEX">Unisex</option></select></label>
-              <label>Product type<select value={draft.productType} onChange={(event) => update("productType", event.target.value)}>{Object.keys(FIXED_GARMENT_PRICES).map((type) => <option key={type} value={type}>{type === "SHIRTS" ? "Shirts / Tops" : type === "SETS" ? "Full set (Top + Bottom)" : type.charAt(0) + type.slice(1).toLowerCase()}</option>)}{draft.id && getFixedGarmentPrice(draft.productType) === null && <option value={draft.productType}>{draft.productType.charAt(0) + draft.productType.slice(1).toLowerCase()} (existing design)</option>}</select></label>
+              <label>Product type<select value={draft.productType} onChange={(event) => update("productType", event.target.value)}>{BESPOKE_PRODUCT_TYPES.map((type) => <option key={type} value={type}>{type === "SHIRTS" ? "Shirts / Tops" : type === "SETS" ? "Full set (Top + Bottom)" : type.charAt(0) + type.slice(1).toLowerCase()}</option>)}</select></label>
               <label>Publication status<select value={draft.status} onChange={(event) => update("status", event.target.value)}><option value="DRAFT">Draft — not for sale</option><option value="ACTIVE">Active — publish</option><option value="ARCHIVED">Archived</option></select></label>
               <label className="admin-product-description">Description<textarea required rows={4} maxLength={5000} value={draft.description} onChange={(event) => update("description", event.target.value)} placeholder="Describe the product, materials, finish, fit or other relevant details."/></label>
               <label className="admin-feature-toggle"><input type="checkbox" checked={draft.isFeatured} onChange={(event) => update("isFeatured", event.target.checked)}/> Feature this product on the storefront</label>
@@ -334,11 +334,11 @@ export default function AdminProductsManager() {
                   <label>SKU<input required value={variant.sku} onChange={(event) => updateVariant(index, "sku", event.target.value)} placeholder="CT-M-SAND-M"/></label>
                   <label>Size<input value={variant.size} onChange={(event) => updateVariant(index, "size", event.target.value)} placeholder="M / One size"/></label>
                   <label>Colour<input value={variant.colour} onChange={(event) => updateVariant(index, "colour", event.target.value)} placeholder="Natural / Standard"/></label>
-                  
+                  {getFixedGarmentPrice(draft.productType) === null && <label>Price (NGN)<input type="number" min="1" step="1" required value={variant.price} onChange={(event) => updateVariant(index, "price", event.target.value)} placeholder="e.g. 55000"/></label>}
                   <button type="button" className="admin-remove-variant" aria-label="Remove variant from this edit" onClick={() => removeVariant(index)}><Trash2 size={15}/></button>
                 </div>
               ))}
-              <p className="admin-muted">Prices: Shirts / Tops ₦40,000 · Shorts ₦40,000 · Trousers ₦40,000 · Full set (Top + Bottom) ₦80,000. The price is assigned automatically and is not entered for each size or colour. These options describe the bespoke design, not ready-made stock.</p>
+              <p className="admin-muted">Prices: Shirts / Tops ₦40,000 · Shorts ₦40,000 · Trousers ₦40,000 · Full set (Top + Bottom) ₦80,000. These prices are assigned automatically. For other garment types, enter a price for each size and colour option.</p>
             </div>
 
             <div className="admin-editor-section">
