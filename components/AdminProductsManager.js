@@ -3,7 +3,7 @@
 import { startTransition, useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ImagePlus, Plus, Save, Search, Trash2 } from "lucide-react";
+import { Copy, ImagePlus, Plus, Save, Search, Trash2 } from "lucide-react";
 import CsvExportButton from "./CsvExportButton";
 import CloudinaryMediaLibraryPicker from "./CloudinaryMediaLibraryPicker";
 import { BESPOKE_PRODUCT_TYPES, getFixedGarmentPrice } from "../lib/product-pricing";
@@ -43,6 +43,7 @@ export default function AdminProductsManager() {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
+  const [copiedProductId, setCopiedProductId] = useState("");
   const [error, setError] = useState("");
   const [removedVariantIds, setRemovedVariantIds] = useState([]);
   const [removedImageIds, setRemovedImageIds] = useState([]);
@@ -112,6 +113,15 @@ export default function AdminProductsManager() {
     });
     setMessage(""); setError(""); setActiveView("editor");
   };
+
+  async function copyProductLink(product) {
+    try {
+      await navigator.clipboard.writeText(new URL("/shop/" + encodeURIComponent(product.slug), window.location.origin).toString());
+      setCopiedProductId(product.id);
+    } catch {
+      setError("Could not copy the product link. Please copy the product URL from the storefront.");
+    }
+  }
 
   const update = (key, value) => setDraft((current) => ({ ...current, [key]: value }));
   const updateVariant = (index, key, value) => setDraft((current) => ({
@@ -274,7 +284,7 @@ export default function AdminProductsManager() {
                   <span className="admin-catalogue-thumb">{product.images[0] ? (product.images[0].secureUrl.includes("/video/upload/") ? <video src={product.images[0].secureUrl} muted playsInline preload="metadata"/> : <Image src={product.images[0].secureUrl} alt="" fill sizes="64px" />) : <ImagePlus size={20}/>}</span>
                   <span className="admin-catalogue-item-copy"><strong>{product.name}</strong><small>{product.category} · {product.variants.length} design option(s)</small><small>{product.images.length} media item(s) · {product.status}</small></span>
                 </button>
-                <button type="button" className="admin-catalogue-edit" onClick={() => editProduct(product)}>EDIT</button>
+                <div className="admin-catalogue-item-actions">{product.status === "ACTIVE" && <button type="button" className="admin-catalogue-share" onClick={() => copyProductLink(product)} aria-label={"Copy share link for " + product.name}><Copy size={13}/>{copiedProductId === product.id ? "COPIED" : "COPY LINK"}</button>}<button type="button" className="admin-catalogue-edit" onClick={() => editProduct(product)}>EDIT</button></div>
               </article>
             ))}
         </section>
