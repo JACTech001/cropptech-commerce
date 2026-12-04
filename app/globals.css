@@ -7355,3 +7355,23 @@ html[data-customer-theme="dark"] .product-image-lightbox .product-image-lightbox
     height: 19px;
   }
 }
+
+
+/* Customer storefront: show one full-width product card per row on mobile. */
+@media (max-width: 760px) {
+  .shop-product-grid,
+  .home-featured-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 24px;
+  }
+  .shop-product-card,
+  .home-featured-card {
+    width: 100%;
+    min-width: 0;
+  }
+  .shop-product-card .shop-product-image,
+  .home-featured-card .home-featured-image {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+  }
+}
