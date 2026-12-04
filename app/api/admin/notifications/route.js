@@ -8,7 +8,7 @@ export async function GET() {
   if (access.status !== 200) return response({ error: "You are not authorised to view admin notifications." }, access.status);
 
   try {
-    const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
     const [admins, orders, submissions, lowStock, returns, refunds, newCustomers, customRequests] = await Promise.all([
       prisma.user.findMany({ where: { role: { in: ["ADMIN", "SUPER_ADMIN"] }, isActive: true }, select: { id: true } }),
       prisma.order.findMany({ where: { createdAt: { gte: since } }, orderBy: { createdAt: "desc" }, take: 30, select: { id: true, orderNumber: true, createdAt: true } }),
@@ -21,7 +21,7 @@ export async function GET() {
     ]);
 
     const events = [
-      ...orders.map((item) => ({ eventKey: "ORDER_CREATED:" + item.id, category: "order", title: "New order received", message: "Order " + item.orderNumber + " was placed.", href: "/admin/orders", createdAt: item.createdAt })),
+      ...orders.map((item) => ({ eventKey: "BESPOKE_ORDER_PLACED:" + item.id, category: "orders", title: "New bespoke order received", message: "Order " + item.orderNumber + " was placed.", href: "/admin/production", createdAt: item.createdAt })),
       ...submissions.map((item) => ({ eventKey: "PAYMENT_PENDING:" + item.id, category: "payment", title: "Payment awaiting review", message: "A transfer was submitted for order " + item.payment.order.orderNumber + ".", href: "/admin/payments", createdAt: item.submittedAt })),
       ...lowStock.map((item) => ({ eventKey: "LOW_STOCK:" + item.id, category: "inventory", title: "Low stock alert", message: item.product.name + " · " + item.size + " / " + item.colour + " (" + item.sku + ") has " + item.stockQuantity + " unit(s) remaining.", href: "/admin/products", createdAt: new Date() })),
       ...returns.map((item) => ({ eventKey: "RETURN_PENDING:" + item.id, category: "returns", title: "Return request needs review", message: "Order " + item.order.orderNumber + " has a return request awaiting action.", href: "/admin/returns", createdAt: item.requestedAt })),
