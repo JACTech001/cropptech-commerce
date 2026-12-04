@@ -5,7 +5,7 @@ import { CurrencyProvider } from "../components/CurrencyProvider";
 import MobileBottomNav from "../components/MobileBottomNav";
 import FloatingTikTokFollow from "../components/FloatingTikTokFollow";
 import CustomerThemeProvider from "../components/CustomerThemeProvider";
-import { Analytics } from "@vercel/analytics/next";
+import WebsiteAnalytics from "../components/WebsiteAnalytics";
 
 export const metadata = {
   title: "CroppTech Commerce Store | Business Moves With Commerce",
@@ -15,34 +15,11 @@ export const metadata = {
   icons: { icon: "/brand/cropplogo.jpeg" }
 };
 
-const PRIVATE_ANALYTICS_PATHS = [
-  "/admin",
-  "/account",
-  "/cart",
-  "/checkout",
-  "/login",
-  "/signup",
-  "/forgot-password",
-  "/reset-password"
-];
-
-function filterWebsiteAnalytics(event) {
-  const path = (event.url || "/").split(/[?#]/, 1)[0];
-  if (PRIVATE_ANALYTICS_PATHS.some((privatePath) =>
-    path === privatePath || path.startsWith(`${privatePath}/`)
-  )) {
-    return null;
-  }
-
-  // Keep page paths, but never send query-string values to analytics.
-  return { ...event, url: path };
-}
-
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body><CustomerThemeProvider><CartProvider><CurrencyProvider>{children}<FloatingTikTokFollow /><MobileBottomNav /></CurrencyProvider></CartProvider></CustomerThemeProvider>
-        <Analytics beforeSend={filterWebsiteAnalytics} />
+        <WebsiteAnalytics />
       </body>
     </html>
   );
