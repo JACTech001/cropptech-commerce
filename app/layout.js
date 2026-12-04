@@ -8,6 +8,7 @@ import CustomerThemeProvider from "../components/CustomerThemeProvider";
 import WebsiteAnalytics from "../components/WebsiteAnalytics";
 
 export const metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://cropptech-stores.vercel.app"),
   title: "CroppTech Commerce Store | Business Moves With Commerce",
   description:
     "Discover fashion for men, women and unisex. Shop ready-to-wear pieces or personalise selected designs with CroppTech.",
