@@ -86,17 +86,8 @@ export async function PATCH(request) {
       });
       if (!address) throw new Error("DELIVERY_ADDRESS_REQUIRED");
 
-      const matchingLocations = await tx.shippingZoneLocation.findMany({
-        where: {
-          state: { equals: address.state, mode: "insensitive" },
-          OR: [{ city: { equals: address.city, mode: "insensitive" } }, { city: null }],
-        },
-        include: { zone: { include: { rates: { where: { isActive: true } } } } },
-      });
-      const rates = matchingLocations.filter(location => location.zone.isActive).flatMap(location => location.zone.rates);
-      const uniqueRates = [...new Map(rates.map(rate => [rate.id, rate])).values()];
-      if (uniqueRates.length !== 1) throw new Error(uniqueRates.length ? "DELIVERY_RATE_AMBIGUOUS" : "DELIVERY_NOT_CONFIGURED");
-      const shippingRate = uniqueRates[0];
+      // Nationwide delivery is free for all Nigerian destinations.
+      const shippingFee = new Prisma.Decimal(0);
 
       const bankAccounts = await tx.bankAccount.findMany({ where: { isActive: true }, orderBy: { createdAt: "desc" } });
       if (bankAccounts.length !== 1) throw new Error(bankAccounts.length ? "PAYMENT_ACCOUNT_AMBIGUOUS" : "PAYMENT_ACCOUNT_NOT_CONFIGURED");
@@ -105,19 +96,19 @@ export async function PATCH(request) {
       catch { throw new Error("BANK_ACCOUNT_ENCRYPTION_INVALID"); }
 
       const subtotal = new Prisma.Decimal(existing.quoteAmount);
-      const total = subtotal.add(shippingRate.fee);
+      const total = subtotal;
       const orderNumber = "CTS-" + new Date().toISOString().slice(0, 10).replaceAll("-", "") + "-" + randomBytes(4).toString("hex").toUpperCase();
       const order = await tx.order.create({
         data: {
           orderNumber,
           customerId: access.user.id,
           customerAddressId: address.id,
-          shippingRateId: shippingRate.id,
+          
           status: "AWAITING_PAYMENT",
           paymentStatus: "UNPAID",
           currency: "NGN",
           subtotal,
-          shippingFee: shippingRate.fee,
+          shippingFee,
           discountTotal: 0,
           total,
           recipientName: address.recipientName,
@@ -207,8 +198,6 @@ export async function PATCH(request) {
       QUOTE_NOT_AVAILABLE: [409, "This quotation is no longer available to respond to."],
       QUOTE_ALREADY_PROCESSED: [409, "This quotation has already been processed. Refresh your account to see the latest status."],
       DELIVERY_ADDRESS_REQUIRED: [409, "Add a delivery address to your account before accepting this quotation."],
-      DELIVERY_NOT_CONFIGURED: [409, "Delivery is not configured for your saved address. Contact CroppTech before accepting this quotation."],
-      DELIVERY_RATE_AMBIGUOUS: [409, "The delivery fee for your saved address needs store review. Please contact CroppTech."],
       PAYMENT_ACCOUNT_NOT_CONFIGURED: [503, "The store payment account is not configured yet. Please try again later."],
       PAYMENT_ACCOUNT_AMBIGUOUS: [503, "The store payment settings need review. Please contact CroppTech."],
       BANK_ACCOUNT_ENCRYPTION_INVALID: [503, "The store payment account is not configured correctly. Please contact CroppTech."],
