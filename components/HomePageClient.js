@@ -219,7 +219,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
               <article className="collection-card" key={item.title}>
                 <div className="collection-image">
                   {media?.url && <ProductImageViewer src={media.url} alt={media.altText || item.title} className="homepage-media-viewer" sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 33vw" imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref={linkedHomepageProduct(slotKey)?.slug ? designHref : ""} />}
-                  <div className="homepage-studio-price"><span>{homepageSlotPriceLabel(slotKey)}</span><strong><ProductPrice amount={homepageSlotPrice(slotKey)} /></strong></div>
+                  {media?.url && <div className="homepage-studio-price"><span>{homepageSlotPriceLabel(slotKey)}</span><strong><ProductPrice amount={homepageSlotPrice(slotKey)} /></strong></div>}
                   <Link className="round-arrow" href={designHref} aria-label={`View ${item.title}`}><ArrowUpRight size={20} /></Link>
                 </div>
                 <Link className="collection-card-copy" href={designHref}>
@@ -235,7 +235,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
       <section className="linen-section" id="linen">
         <div className="linen-photo-wrap">
         <ProductImageViewer src={homepageMedia.linen_feature?.url} alt={homepageMedia.linen_feature?.altText || "Featured bespoke linen design"} className="linen-photo" sizes="(max-width: 760px) 100vw, 55vw" imageFit={homepageMedia.linen_feature?.fitMode === "contain" ? "contain" : "cover"} productHref={linkedHomepageProduct("linen_feature")?.slug ? homepageSlotHref("linen_feature", "/shop?collection=linen") : ""} />
-        <div className="homepage-studio-price linen-studio-price"><span>{homepageSlotPriceLabel("linen_feature")}</span><strong><ProductPrice amount={homepageSlotPrice("linen_feature")} /></strong></div>
+        {homepageMedia.linen_feature?.url && <div className="homepage-studio-price linen-studio-price"><span>{homepageSlotPriceLabel("linen_feature")}</span><strong><ProductPrice amount={homepageSlotPrice("linen_feature")} /></strong></div>}
         </div>
         <div className="linen-copy">
           <p className="eyebrow">BESPOKE LINEN WEAR</p>
