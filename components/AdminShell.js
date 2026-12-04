@@ -95,7 +95,7 @@ export default function AdminShell({ children, email, adminName, isSuperAdmin = 
     { title: "Customer Support", detail: "Manage customer requests and replies", href: "/admin/support" },
     { title: "Notifications", detail: "View store alerts and admin activity", href: "/admin/notifications" },
     { title: "Payment reviews", detail: "Review customer transfer submissions", href: "/admin/payments" },
-    { title: "Delivery", detail: "Delivery zones, fees and estimates", href: "/admin/delivery" },
+    { title: "Delivery", detail: "Nationwide coverage and free delivery policy", href: "/admin/delivery" },
     { title: "Settings", detail: "Payment and store configuration", href: "/admin/settings" },
     { title: "Admin account", detail: "Personal account and appearance", href: "/admin/account" },
     ...(isSuperAdmin ? [{ title: "Admin management", detail: "Grant, deactivate and restore admin access", href: "/admin/team" }] : []),
