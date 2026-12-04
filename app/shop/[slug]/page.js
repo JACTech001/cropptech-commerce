@@ -6,6 +6,7 @@ import ProductGallery from "../../../components/ProductGallery";
 import { CartLink } from "../../../components/CartProvider";
 import { CurrencySelector, ProductPrice } from "../../../components/CurrencyProvider";
 import { prisma } from "../../../lib/db";
+import { getProductPrice } from "../../../lib/product-pricing";
 
 export const dynamic = "force-dynamic";
 
@@ -48,15 +49,15 @@ export default async function ProductDetailPage({ params }) {
     image: record.images[0].secureUrl,
     images: record.images,
     tag: record.isFeatured ? "FEATURED" : "FASHION COLLECTION",
-    price: record.variants.reduce((lowest, variant) => {
+    price: getProductPrice(record.productType, record.variants.reduce((lowest, variant) => {
       const amount = Number(variant.price);
       return Number.isFinite(amount) && amount > 0 ? (lowest === null ? amount : Math.min(lowest, amount)) : lowest;
-    }, null),
+    }, null)),
     colours,
     availableSizes: [...new Set(record.variants.map((variant) => variant.size))],
     variants: record.variants.map((variant) => ({
       id: variant.id, sku: variant.sku, size: variant.size, colour: variant.colour,
-      price: Number(variant.price), stockQuantity: variant.stockQuantity, isActive: variant.isActive,
+      price: getProductPrice(record.productType, variant.price), stockQuantity: variant.stockQuantity, isActive: variant.isActive,
     })),
   };
 
