@@ -1,11 +1,12 @@
 import { prisma } from "../../../lib/db";
+import { FIXED_GARMENT_PRICES, getProductPrice } from "../../../lib/product-pricing";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   const [records, featuredSetting] = await Promise.all([
     prisma.product.findMany({
-      where: { status: "ACTIVE" },
+      where: { status: "ACTIVE", productType: { in: Object.keys(FIXED_GARMENT_PRICES) } },
       orderBy: [{ isFeatured: "desc" }, { updatedAt: "desc" }],
       include: {
         variants: { where: { isActive: true }, orderBy: [{ colour: "asc" }, { size: "asc" }] },
@@ -30,7 +31,7 @@ export async function GET() {
       name: product.name,
       slug: product.slug,
       description: product.description,
-      category: product.productType === "SETS" ? "Co-ord sets" : product.productType.charAt(0) + product.productType.slice(1).toLowerCase(),
+      category: product.productType === "SETS" ? "Full set" : product.productType.charAt(0) + product.productType.slice(1).toLowerCase(),
       audience: product.category === "MEN" ? "Men" : product.category === "WOMEN" ? "Women" : "Unisex",
       tone: colours[0] || "Natural",
       image: product.images[0].secureUrl,
@@ -46,10 +47,10 @@ export async function GET() {
       quoteRequiredForCustomRequest: product.quoteRequiredForCustomRequest,
       productionLeadTimeMinDays: product.productionLeadTimeMinDays,
       productionLeadTimeMaxDays: product.productionLeadTimeMaxDays,
-      price: product.variants.reduce((lowest, variant) => {
+      price: getProductPrice(product.productType, product.variants.reduce((lowest, variant) => {
         const amount = Number(variant.price);
         return Number.isFinite(amount) && amount > 0 ? (lowest === null ? amount : Math.min(lowest, amount)) : lowest;
-      }, null),
+      }, null)),
       availableSizes: [...new Set(product.variants.map((variant) => variant.size))],
       colours,
       variants: product.variants.map((variant) => ({
@@ -57,7 +58,7 @@ export async function GET() {
         sku: variant.sku,
         size: variant.size,
         colour: variant.colour,
-        price: Number(variant.price),
+        price: getProductPrice(product.productType, variant.price),
         stockQuantity: variant.stockQuantity,
         isActive: variant.isActive,
       })),

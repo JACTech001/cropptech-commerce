@@ -1,5 +1,6 @@
 import { requireAppRole } from "../../../../lib/auth/user";
 import { prisma } from "../../../../lib/db";
+import { FIXED_GARMENT_PRICES, getProductPrice } from "../../../../lib/product-pricing";
 
 const KEY = "homepage_featured_products";
 const ROLES = ["ADMIN", "SUPER_ADMIN"];
@@ -17,7 +18,7 @@ export async function GET() {
     const [setting, products] = await Promise.all([
       prisma.storeSetting.findUnique({ where: { key: KEY } }),
       prisma.product.findMany({
-        where: { status: "ACTIVE" },
+        where: { status: "ACTIVE", productType: { in: Object.keys(FIXED_GARMENT_PRICES) } },
         orderBy: [{ updatedAt: "desc" }],
         include: {
           variants: { where: { isActive: true }, orderBy: [{ colour: "asc" }, { size: "asc" }] },
@@ -35,7 +36,7 @@ export async function GET() {
       category: product.category,
       productType: product.productType,
       image: product.images[0]?.secureUrl || "",
-      price: product.variants.length ? Math.min(...product.variants.map((variant) => Number(variant.price))) : null,
+      price: getProductPrice(product.productType, product.variants.length ? Math.min(...product.variants.map((variant) => Number(variant.price))) : null),
       inStock: product.variants.some((variant) => variant.stockQuantity > 0),
       eligible: product.images.length > 0 && product.variants.some((variant) => variant.stockQuantity > 0),
       selected: productIds.includes(product.id),
@@ -68,7 +69,7 @@ export async function PUT(request) {
 
   try {
     const products = productIds.length ? await prisma.product.findMany({
-      where: { id: { in: productIds }, status: "ACTIVE" },
+      where: { id: { in: productIds }, status: "ACTIVE", productType: { in: Object.keys(FIXED_GARMENT_PRICES) } },
       include: {
         variants: { where: { isActive: true }, select: { stockQuantity: true } },
         images: { take: 1, select: { id: true } },

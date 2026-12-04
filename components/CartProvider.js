@@ -1,6 +1,7 @@
 "use client";
 import { createContext, startTransition, useContext, useEffect, useMemo, useState } from "react";
 import { ShoppingBag } from "lucide-react";
+import { getProductPrice } from "../lib/product-pricing";
 const CartContext = createContext(null);
 const STORAGE_KEY = "cropptech-cart";
 const makeSlug = (value) => String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -8,7 +9,7 @@ export function CartProvider({ children }) {
   const [items, setItems] = useState([]);
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    try { startTransition(() => setItems(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]").map(item => ({ ...item, slug: item.slug || makeSlug(item.name), selected: item.selected !== false })))); } catch { startTransition(() => setItems([])); }
+    try { startTransition(() => setItems(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]").map(item => ({ ...item, slug: item.slug || makeSlug(item.name), price: getProductPrice(item.productType, item.price), selected: item.selected !== false })))); } catch { startTransition(() => setItems([])); }
     startTransition(() => setReady(true));
   }, []);
   useEffect(() => { if (ready) localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); }, [items, ready]);
@@ -21,7 +22,7 @@ export function CartProvider({ children }) {
     const item = {
       key, id: product.id, variantId, name: product.name, slug, image: product.image,
       audience: product.audience, category: product.category, productType: product.productType, tone: selectedColour,
-      price: Number(selectedPrice ?? product.variants?.find(variant => variant.id === variantId)?.price ?? product.price),
+      price: getProductPrice(product.productType, selectedPrice ?? product.variants?.find(variant => variant.id === variantId)?.price ?? product.price),
       variants: product.variants || [], availableSizes, size, quantity: 1, selected: true,
       customization: customization ? JSON.parse(JSON.stringify(customization)) : null,
     };

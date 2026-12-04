@@ -17,7 +17,7 @@ const SLOTS = [
   { key: "moodboard_everyday", title: "Moodboard – everyday style", location: "Fourth image in the “Natural texture” visual grid.", ratio: "Square · 1:1", frame: "1 / 1", fallback: "No image assigned" },
   { key: "category_linen_wear", title: "Category – Linen Wear", location: "First card under “More ways to wear linen”.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" },
   { key: "category_linen_sets", title: "Category – Linen Sets", location: "Second card under “More ways to wear linen”.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" },
-  { key: "category_linen_dresses", title: "Category – Linen Dresses", location: "Third card under “More ways to wear linen”.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" },
+  { key: "category_linen_dresses", title: "Category – Linen Trousers", location: "Third card under “More ways to wear linen”.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" },
 ];
 
 export default function AdminHomepageMediaManager() {

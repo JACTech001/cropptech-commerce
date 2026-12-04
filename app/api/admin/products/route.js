@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { requireAppRole } from "../../../../lib/auth/user";
 import { prisma } from "../../../../lib/db";
+import { getFixedGarmentPrice } from "../../../../lib/product-pricing";
 
 const roles = ["ADMIN", "SUPER_ADMIN"];
 const categories = ["MEN", "WOMEN", "UNISEX"];
@@ -14,14 +15,15 @@ function error(message, status = 400) {
   return Response.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
 }
 
-function normalizeVariants(value) {
+function normalizeVariants(value, productType) {
   if (!Array.isArray(value) || value.length > 100) throw new Error("Provide a valid list of product variants.");
   return value.map((variant) => {
     const size = clean(variant?.size, 30) || "Standard";
     const colour = clean(variant?.colour, 60) || "Standard";
     const sku = clean(variant?.sku, 80).toUpperCase();
+    const fixedPrice = getFixedGarmentPrice(productType);
     const priceText = String(variant?.price ?? "").trim();
-    const price = Number(priceText);
+    const price = fixedPrice ?? Number(priceText);
     const stockQuantity = Number(variant?.stockQuantity);
     if (!size || !colour || !sku || !Number.isFinite(price) || price <= 0 || !Number.isInteger(stockQuantity) || stockQuantity < 0 || stockQuantity > 100000) {
       throw new Error("Each variant needs a SKU, positive price and whole-number stock quantity. Use Standard for unspecified size or colour.");
@@ -80,7 +82,14 @@ export async function GET() {
       _count: { select: { orderItems: true } },
     },
   });
-  return Response.json({ products }, { headers: { "Cache-Control": "no-store" } });
+  const pricedProducts = products.map((product) => {
+    const fixedPrice = getFixedGarmentPrice(product.productType);
+    return fixedPrice === null ? product : {
+      ...product,
+      variants: product.variants.map((variant) => ({ ...variant, price: new Prisma.Decimal(fixedPrice) })),
+    };
+  });
+  return Response.json({ products: pricedProducts }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request) {
@@ -103,7 +112,7 @@ export async function POST(request) {
 
   let variants, images, customizationOptions;
   try {
-    variants = normalizeVariants(body.variants || []);
+    variants = normalizeVariants(body.variants || [], productType);
     images = normalizeImages(body.images || []);
     customizationOptions = normalizeCustomizationOptions(body.customizationOptions || []);
   } catch (cause) { return error(cause.message); }
@@ -184,7 +193,7 @@ export async function PATCH(request) {
 
   let variants, images, customizationOptions;
   try {
-    variants = normalizeVariants(body.variants || []);
+    variants = normalizeVariants(body.variants || [], productType);
     images = normalizeImages(body.images || []);
     customizationOptions = normalizeCustomizationOptions(body.customizationOptions || []);
   } catch (cause) { return error(cause.message); }

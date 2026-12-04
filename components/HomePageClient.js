@@ -26,8 +26,8 @@ const collections = [
 
 const categories = [
   { name: "Linen Wear", detail: "Linen designs, made personal", href: "/shop?collection=linen" },
-  { name: "Linen Sets", detail: "A considered matching look", href: "/shop?collection=linen&category=Co-ord%20sets" },
-  { name: "Linen Dresses", detail: "Easy, expressive linen shapes", href: "/shop?collection=linen&category=Dresses" }
+  { name: "Linen Sets", detail: "A considered matching look", href: "/shop?collection=linen&category=Full%20set" },
+  { name: "Linen Trousers", detail: "Tailored linen trousers, made personal", href: "/shop?collection=linen&category=Trousers" }
 ];
 
 
@@ -85,6 +85,11 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
 
   const homepageProducts = featuredSelectionConfigured ? products.filter((product) => product.featured).sort((a, b) => a.featuredOrder - b.featuredOrder).slice(0, 6) : products.slice(0, 6);
   const linkedHomepageProduct = (key) => products.find((product) => product.id === homepageMedia[key]?.productId);
+  const homepageSlotPrice = (key) => {
+    const linkedProduct = linkedHomepageProduct(key);
+    return linkedProduct?.price > 0 ? linkedProduct.price : 40000;
+  };
+  const homepageSlotPriceLabel = (key) => linkedHomepageProduct(key)?.price > 0 ? "PRICE" : "FROM";
   const homepageSlotHref = (key, fallback) => {
     const linkedProduct = linkedHomepageProduct(key);
     return linkedProduct?.slug ? `/shop/${linkedProduct.slug}` : fallback;
@@ -191,7 +196,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         <Link href="/shop?collection=men">Men</Link>
         <Link href="/shop?collection=women">Women</Link>
         <Link href="/shop?collection=unisex">Unisex</Link>
-        <Link href="/shop?collection=linen&category=Sets">Linen sets</Link>
+        <Link href="/shop?collection=linen&category=Full%20set">Linen sets</Link>
       </nav>
 
       <section className="collection-section section-pad">
@@ -214,6 +219,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
               <article className="collection-card" key={item.title}>
                 <div className="collection-image">
                   {media?.url && <ProductImageViewer src={media.url} alt={media.altText || item.title} className="homepage-media-viewer" sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 33vw" imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref={linkedHomepageProduct(slotKey)?.slug ? designHref : ""} />}
+                  {media?.url && <div className="homepage-studio-price"><span>{homepageSlotPriceLabel(slotKey)}</span><strong><ProductPrice amount={homepageSlotPrice(slotKey)} /></strong></div>}
                   <Link className="round-arrow" href={designHref} aria-label={`View ${item.title}`}><ArrowUpRight size={20} /></Link>
                 </div>
                 <Link className="collection-card-copy" href={designHref}>
@@ -227,7 +233,10 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
       </section>
 
       <section className="linen-section" id="linen">
+        <div className="linen-photo-wrap">
         <ProductImageViewer src={homepageMedia.linen_feature?.url} alt={homepageMedia.linen_feature?.altText || "Featured bespoke linen design"} className="linen-photo" sizes="(max-width: 760px) 100vw, 55vw" imageFit={homepageMedia.linen_feature?.fitMode === "contain" ? "contain" : "cover"} productHref={linkedHomepageProduct("linen_feature")?.slug ? homepageSlotHref("linen_feature", "/shop?collection=linen") : ""} />
+        {homepageMedia.linen_feature?.url && <div className="homepage-studio-price linen-studio-price"><span>{homepageSlotPriceLabel("linen_feature")}</span><strong><ProductPrice amount={homepageSlotPrice("linen_feature")} /></strong></div>}
+        </div>
         <div className="linen-copy">
           <p className="eyebrow">BESPOKE LINEN WEAR</p>
           <h2>Exclusively tailored<br /><em>to your style.</em></h2>
@@ -246,12 +255,13 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
           {productsLoading ? <p className="home-products-state">Loading products from the store…</p> : productsError ? <p className="home-products-state" role="status">{productsError}</p> : homepageProducts.length === 0 ? <p className="home-products-state">Our products will appear here as soon as they are published in the store.</p> : homepageProducts.map((product) => {
             const slug = product.slug;
             return <article className="home-featured-card" key={product.id}>
+              <div className="product-card-price-top"><span>PRICE</span>{Number(product.price) > 0 ? <ProductPrice amount={product.price} className="product-card-price-value" /> : <strong>PRICE ON REQUEST</strong>}</div>
               <ProductImageViewer src={product.image} alt={product.name} className="home-featured-image" sizes="(max-width: 640px) 50vw, 33vw" productHref={"/shop/" + slug} customizeHref={"/shop/" + slug + "/tailor"} />
               <div className="home-featured-meta">
                 <p className="home-product-category">{product.audience} / {product.category}</p>
                 <h3><Link href={"/shop/" + slug}>{product.name}</Link></h3>
                 <span className="home-product-tone">{product.tone} · Bespoke design</span>
-                <div className="home-product-price-row"><span>FROM</span>{Number(product.price) > 0 ? <ProductPrice amount={product.price} className="home-price" /> : <span className="home-price">PRICE ON REQUEST</span>}</div>
+                
               </div>
               <Link className="home-card-tailor-link" href={"/shop/" + slug + "/tailor"}>CUSTOMISE THIS DESIGN <ArrowUpRight size={14}/></Link>
             </article>;
@@ -276,6 +286,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
             const designHref = homepageSlotHref(tile.key, "/shop?collection=linen");
             return <div key={tile.key} className={`moodboard-tile${tile.tall ? " moodboard-tile-tall" : ""}${media?.url ? " has-image" : ""}`}>
               {media?.url && <ProductImageViewer src={media.url} alt={media.altText || tile.alt} className="homepage-media-viewer" sizes={tile.sizes} imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref={linkedHomepageProduct(tile.key)?.slug ? designHref : ""} />}
+              {media?.url && <div className="homepage-studio-price"><span>{homepageSlotPriceLabel(tile.key)}</span><strong><ProductPrice amount={homepageSlotPrice(tile.key)} /></strong></div>}
               <Link href={designHref} className="moodboard-tile-link">{tile.label}</Link>
             </div>;
           })}
@@ -299,6 +310,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
             return <article className="category-card" key={category.name}>
               <div className="category-image">
                 {media?.url && <ProductImageViewer src={media.url} alt={media.altText || category.name} className="homepage-media-viewer" sizes="(max-width: 760px) 80vw, 33vw" imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref={linkedHomepageProduct(slotKey)?.slug ? designHref : ""} />}
+                {media?.url && <div className="homepage-studio-price"><span>{homepageSlotPriceLabel(slotKey)}</span><strong><ProductPrice amount={homepageSlotPrice(slotKey)} /></strong></div>}
               </div>
               <Link href={designHref} className="category-meta">
                 <div><h3>{category.name}</h3><p>{category.detail}</p></div>

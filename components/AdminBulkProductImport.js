@@ -12,7 +12,7 @@ const newGroup = (number, name = "") => ({
   name,
   description: "",
   category: "MEN",
-  productType: "OTHER",
+  productType: "SHIRTS",
 });
 const suggestedProductName = (value) => (value || "").replace(/\.[a-z0-9]{2,5}$/i, "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim().replace(/\b\w/g, (letter) => letter.toUpperCase());
 const slugify = (value) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -200,7 +200,7 @@ export default function AdminBulkProductImport() {
         const remaining = current.filter((group) => !savedIds.has(group.id));
         return remaining.length ? remaining : [newGroup(Date.now())];
       });
-      setMessage(saved.length + " draft product(s) created successfully. " + (failed.length ? failed.length + " group(s) still need attention." : "You can now add design options, pricing and personalisation details in the product catalogue."));
+      setMessage(saved.length + " draft product(s) created successfully. " + (failed.length ? failed.length + " group(s) still need attention." : "You can now add design options and personalisation details in the product catalogue. Prices are assigned automatically by garment type."));
     }
     if (failed.length) setError(failed.join(" | "));
 
@@ -260,7 +260,7 @@ export default function AdminBulkProductImport() {
         </section>
 
         <section className="admin-bulk-groups">
-          <div className="admin-bulk-section-heading"><div><p className="eyebrow">STEP 03 / PRODUCT DETAILS</p><h2>Prepare each product listing</h2><p>Each group becomes its own unpublished bespoke design. Add personalisation choices, sizes, colours and pricing later in the catalogue editor.</p></div></div>
+          <div className="admin-bulk-section-heading"><div><p className="eyebrow">STEP 03 / PRODUCT DETAILS</p><h2>Prepare each product listing</h2><p>Each group becomes its own unpublished bespoke design. Add personalisation choices, sizes and colours later in the catalogue editor. Pricing is assigned automatically by garment type.</p></div></div>
           <div className="admin-bulk-group-list">
             {grouped.map((group, index) => (
               <article className="admin-bulk-group-card" key={group.id}>
@@ -268,7 +268,7 @@ export default function AdminBulkProductImport() {
                 <div className="admin-bulk-fields">
                   <label>Product name<input value={group.name} onChange={(event) => updateGroup(group.id, "name", event.target.value)} placeholder="e.g. Men's relaxed linen shirt" maxLength={160}/></label>
                   <label>Collection<select value={group.category} onChange={(event) => updateGroup(group.id, "category", event.target.value)}><option value="MEN">Men</option><option value="WOMEN">Women</option><option value="UNISEX">Unisex</option></select></label>
-                  <label>Garment type<select value={group.productType} onChange={(event) => updateGroup(group.id, "productType", event.target.value)}><option value="SHIRTS">Shirts</option><option value="TROUSERS">Trousers</option><option value="SHORTS">Shorts</option><option value="SETS">Co-ord sets</option><option value="DRESSES">Dresses</option><option value="SKIRTS">Skirts</option><option value="OTHER">Other</option></select></label>
+                  <label>Garment type<select value={group.productType} onChange={(event) => updateGroup(group.id, "productType", event.target.value)}><option value="SHIRTS">Shirts</option><option value="TROUSERS">Trousers</option><option value="SHORTS">Shorts</option><option value="SETS">Full set (Top + Bottom)</option></select></label>
                   <label className="admin-bulk-description">Description<textarea value={group.description} onChange={(event) => updateGroup(group.id, "description", event.target.value)} rows={3} maxLength={5000} placeholder="Describe the garment, fabric, fit, colour and distinctive details."/></label>
                 </div>
                 <div className="admin-bulk-group-preview">{group.images.slice(0, 6).map((image) => <span key={image.cloudinaryPublicId}><Image src={image.secureUrl} alt="" fill sizes="54px"/></span>)}{group.images.length > 6 && <small>+{group.images.length - 6} more</small>}{!group.images.length && <small>No images assigned to this group yet.</small>}</div>

@@ -6,15 +6,16 @@ import ProductGallery from "../../../components/ProductGallery";
 import { CartLink } from "../../../components/CartProvider";
 import { CurrencySelector, ProductPrice } from "../../../components/CurrencyProvider";
 import { prisma } from "../../../lib/db";
+import { FIXED_GARMENT_PRICES, getProductPrice } from "../../../lib/product-pricing";
 
 export const dynamic = "force-dynamic";
 
-const titleCase = (value) => value === "SETS" ? "Sets" : value.charAt(0) + value.slice(1).toLowerCase();
+const titleCase = (value) => value === "SETS" ? "Full set" : value.charAt(0) + value.slice(1).toLowerCase();
 
 export default async function ProductDetailPage({ params }) {
   const { slug } = await params;
   const record = await prisma.product.findFirst({
-    where: { slug, status: "ACTIVE" },
+    where: { slug, status: "ACTIVE", productType: { in: Object.keys(FIXED_GARMENT_PRICES) } },
     include: {
       variants: { where: { isActive: true }, orderBy: [{ colour: "asc" }, { size: "asc" }] },
       images: { orderBy: { sortOrder: "asc" } },
@@ -48,15 +49,15 @@ export default async function ProductDetailPage({ params }) {
     image: record.images[0].secureUrl,
     images: record.images,
     tag: record.isFeatured ? "FEATURED" : "FASHION COLLECTION",
-    price: record.variants.reduce((lowest, variant) => {
+    price: getProductPrice(record.productType, record.variants.reduce((lowest, variant) => {
       const amount = Number(variant.price);
       return Number.isFinite(amount) && amount > 0 ? (lowest === null ? amount : Math.min(lowest, amount)) : lowest;
-    }, null),
+    }, null)),
     colours,
     availableSizes: [...new Set(record.variants.map((variant) => variant.size))],
     variants: record.variants.map((variant) => ({
       id: variant.id, sku: variant.sku, size: variant.size, colour: variant.colour,
-      price: Number(variant.price), stockQuantity: variant.stockQuantity, isActive: variant.isActive,
+      price: getProductPrice(record.productType, variant.price), stockQuantity: variant.stockQuantity, isActive: variant.isActive,
     })),
   };
 
@@ -81,7 +82,7 @@ export default async function ProductDetailPage({ params }) {
           <p className="product-detail-kicker">THE BESPOKE COLLECTION</p>
           <h1>{product.name}</h1>
           {product.colours.length > 0 && <p className="product-detail-tone">{product.colours.join(" · ")} colour options</p>}
-          {product.price !== null ? <><p className="product-detail-price"><ProductPrice amount={product.price} /></p><p className="product-price-note">Starting price · confirm your size and colour in the order form</p></> : <p className="product-detail-price">PRICE ON REQUEST</p>}
+          {product.price !== null ? <><p className="product-detail-price"><ProductPrice amount={product.price} /></p><p className="product-price-note">Fixed garment price · select your size and colour in the order form</p></> : <p className="product-detail-price">PRICE ON REQUEST</p>}
           <div className="product-detail-rule" />
           <div className="product-tailor-panel"><p className="eyebrow">BESPOKE ORDER</p><h2>Make this design yours.</h2><p>Choose your design details and enter your measurements before adding it to your cart. Your selected price and bespoke specifications will be carried into checkout.</p><Link href={"/shop/" + product.slug + "/tailor"} className="product-tailor-link">CUSTOMISE & ORDER <ArrowUpRight size={16}/></Link><p className="product-tailor-extra">Looking for a design beyond this piece? <Link href="/contact">Make a custom design request</Link>.</p></div>
 
