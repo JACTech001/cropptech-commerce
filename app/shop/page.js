@@ -115,7 +115,7 @@ export default function ShopPage() {
                 <p className="shop-product-category">{product.audience} / {product.category}</p>
                 <h3><Link href={`/shop/${product.slug || productSlug(product.name)}`}>{product.name}</Link></h3>
                 <span className="shop-product-tone">{product.tone} · Bespoke design</span>
-                <div className="shop-product-price-row"><span className="shop-product-price-label">FROM</span>{Number(product.price) > 0 ? <ProductPrice amount={product.price} className="product-price-note" /> : <span className="product-price-note">PRICE ON REQUEST</span>}</div>
+                <div className="shop-product-price-row"><span className="shop-product-price-label">PRICE</span>{Number(product.price) > 0 ? <ProductPrice amount={product.price} className="product-price-note" /> : <span className="product-price-note">PRICE ON REQUEST</span>}</div>
               </div>
               <Link className="shop-tailor-link" href={`/shop/${product.slug || productSlug(product.name)}/tailor`}>CUSTOMISE & ORDER <ArrowUpRight size={14}/></Link>
 
