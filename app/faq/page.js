@@ -9,9 +9,9 @@ const faqs = [
   ["How do I place an order?", "Sign in to your customer account, choose a product, select its colour and size, add it to your cart, and complete the Nigerian delivery details at checkout. The store checks the selected variants, stock and delivery rate before creating your order."],
   ["What happens after I place an order?", "Your order is saved with an order number and appears in your account. The order page shows the NGN total and the store bank-transfer instructions. Your order remains awaiting payment until the store verifies your transfer."],
   ["How do I pay?", "Transfer the exact NGN amount to the bank account shown on your order page. Then submit your sending-bank details, transaction reference and receipt through the payment form. A receipt alone does not confirm payment; the store verifies the transfer."],
-  ["Can I view prices in another currency?", "The currency selector can show reference conversions while browsing. All orders and payments are processed in Nigerian naira (NGN), and the order page displays the amount due in NGN."],
+  ["Which currency does CroppTech use?", "All product prices, orders and payments are shown and processed in Nigerian naira (₦). We do not charge or display checkout totals in other currencies."],
   ["How do I ask about sizing or product details?", "Use the Contact page or email Cropptechcommercestores@gmail.com with the product name and your question."],
-  ["Where do you deliver?", "The store currently accepts orders within Nigeria in locations that have an active delivery rate configured. Enter your state and city at checkout; the delivery fee is included in your order total."],
+  ["Where do you deliver, and is delivery free?", "We deliver anywhere in Nigeria, including all 36 states and the FCT. Delivery is free, with no extra delivery fee added to your order."],
   ["What if an item arrives damaged or incorrect?", "Contact the store with your order details and clear photos. Please wait for the team's instructions before sending an item back."]
 ];
 
