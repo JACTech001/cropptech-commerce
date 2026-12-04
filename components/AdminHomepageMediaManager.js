@@ -348,7 +348,7 @@ export default function AdminHomepageMediaManager() {
                   {catalogueProducts.map((product) => <option key={product.id} value={product.id}>{product.name} · {product.category} · ₦{Number(product.price || 0).toLocaleString("en-NG")}</option>)}
                 </select>
               </label>
-              <small className="admin-home-media-price-hint">Link the exact catalogue design to show its garment type and fixed price on this image. Unlinked images will not display a guessed price.</small>
+              <small className="admin-home-media-price-hint">Link the exact catalogue design to show its garment type and price on this image. Unlinked images will not display a guessed price.</small>
               <div className="admin-home-media-preview">
                 {item?.url ? <Image src={item.url} alt={item.altText || slot.title} fill sizes="(max-width: 700px) 100vw, 33vw" style={{ objectFit: item.fitMode === "contain" ? "contain" : "cover", objectPosition: item.position || (slot.key === "hero_main" ? (item.positionDesktop || "center center") : "center center") }} unoptimized /> : <div className="admin-home-media-empty"><ImagePlus size={25}/><span>Not assigned to the homepage yet</span><small>Choose an image above to display this position.</small></div>}
               </div>
