@@ -5,7 +5,7 @@ import StorePageShell from "../../../../components/StorePageShell";
 import CustomDesignRequestForm from "../../../../components/CustomDesignRequestForm";
 import { getCurrentAppUser } from "../../../../lib/auth/user";
 import { prisma } from "../../../../lib/db";
-import { getProductPrice } from "../../../../lib/product-pricing";
+import { FIXED_GARMENT_PRICES, getProductPrice } from "../../../../lib/product-pricing";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +13,7 @@ export default async function TailorProductPage({ params }) {
   const { slug } = await params;
   const [product, user] = await Promise.all([
     prisma.product.findFirst({
-      where: { slug, status: "ACTIVE" },
+      where: { slug, status: "ACTIVE", productType: { in: Object.keys(FIXED_GARMENT_PRICES) } },
       include: {
         images: { orderBy: { sortOrder: "asc" }, take: 1 },
         customizationOptions: { where: { isActive: true }, orderBy: { sortOrder: "asc" } },
