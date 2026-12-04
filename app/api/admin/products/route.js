@@ -15,6 +15,14 @@ function error(message, status = 400) {
   return Response.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
 }
 
+function normalizeMeasurementConfig(value, productType) {
+  const source = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  const allowedSleeves = ["SHORT", "LONG", "SLEEVELESS"];
+  const sleeveStyle = allowedSleeves.includes(String(source.sleeveStyle || "").toUpperCase()) ? String(source.sleeveStyle).toUpperCase() : "LONG";
+  const topSleeveStyle = allowedSleeves.includes(String(source.topSleeveStyle || "").toUpperCase()) ? String(source.topSleeveStyle).toUpperCase() : "LONG";
+  return productType === "SETS" ? { topSleeveStyle } : { sleeveStyle };
+}
+
 function normalizeVariants(value, productType) {
   if (!Array.isArray(value) || value.length > 100) throw new Error("Provide a valid list of product variants.");
   return value.map((variant) => {
@@ -110,11 +118,12 @@ export async function POST(request) {
     return error("Complete the product name, description, category and status.");
   }
 
-  let variants, images, customizationOptions;
+  let variants, images, customizationOptions, measurementConfig;
   try {
     variants = normalizeVariants(body.variants || [], productType);
     images = normalizeImages(body.images || []);
     customizationOptions = normalizeCustomizationOptions(body.customizationOptions || []);
+    measurementConfig = normalizeMeasurementConfig(body.measurementConfig, productType);
   } catch (cause) { return error(cause.message); }
   if (new Set(variants.map((v) => v.sku)).size !== variants.length ||
       new Set(variants.map((v) => v.size.toLowerCase() + "|" + v.colour.toLowerCase())).size !== variants.length) {
@@ -128,7 +137,7 @@ export async function POST(request) {
     const product = await prisma.$transaction(async (tx) => {
       const created = await tx.product.create({
         data: {
-          name, slug, description, category, productType, status,
+          name, slug, description, category, productType, measurementConfig, status,
           isFeatured: body.isFeatured === true,
           supportsReadyMade: false,
           supportsMadeToOrder: false,
@@ -191,11 +200,12 @@ export async function PATCH(request) {
     return error("Complete the product name, description, category and status.");
   }
 
-  let variants, images, customizationOptions;
+  let variants, images, customizationOptions, measurementConfig;
   try {
     variants = normalizeVariants(body.variants || [], productType);
     images = normalizeImages(body.images || []);
     customizationOptions = normalizeCustomizationOptions(body.customizationOptions || []);
+    measurementConfig = normalizeMeasurementConfig(body.measurementConfig ?? current.measurementConfig, productType);
   } catch (cause) { return error(cause.message); }
 
   if (new Set(variants.map((v) => v.sku)).size !== variants.length ||
@@ -214,7 +224,7 @@ export async function PATCH(request) {
       const updated = await tx.product.update({
         where: { id },
         data: {
-          name, slug, description, category, productType, status,
+          name, slug, description, category, productType, measurementConfig, status,
           isFeatured: body.isFeatured === true,
           supportsReadyMade: false,
           supportsMadeToOrder: false,
