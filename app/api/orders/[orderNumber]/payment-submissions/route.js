@@ -107,7 +107,7 @@ export async function POST(request, { params }) {
       });
       const pending = await tx.paymentSubmission.findFirst({ where: { paymentId: order.payment.id, status: "PENDING" }, select: { id: true } });
       if (pending) throw new Error("PAYMENT_ALREADY_PENDING");
-      await tx.paymentSubmission.create({
+      const createdSubmission = await tx.paymentSubmission.create({
         data: {
           paymentId: order.payment.id,
           submittedById: access.user.id,
@@ -116,11 +116,29 @@ export async function POST(request, { params }) {
           bankName,
           transactionReference,
           receiptStorageProvider: "cloudinary",
-          receiptStorageKey: `${resourceType}:${uploaded.format || (resourceType === "raw" ? "pdf" : "jpg")}:${uploaded.public_id}`,
+          receiptStorageKey: resourceType + ":" + (uploaded.format || (resourceType === "raw" ? "pdf" : "jpg")) + ":" + uploaded.public_id,
           customerNote: customerNote || null,
           status: "PENDING",
         },
+        select: { id: true },
       });
+      const admins = await tx.user.findMany({
+        where: { role: { in: ["ADMIN", "SUPER_ADMIN"] }, isActive: true },
+        select: { id: true },
+      });
+      if (admins.length) {
+        await tx.adminNotification.createMany({
+          data: admins.map((admin) => ({
+            userId: admin.id,
+            eventKey: "PAYMENT_PENDING:" + createdSubmission.id,
+            category: "payment",
+            title: "Payment awaiting review",
+            message: "A transfer was submitted for order " + order.orderNumber + ".",
+            href: "/admin/payments",
+          })),
+          skipDuplicates: true,
+        });
+      }
       await tx.payment.update({
         where: { id: order.payment.id },
         data: { status: "SUBMITTED" },
