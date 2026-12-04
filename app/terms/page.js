@@ -14,12 +14,12 @@ export default function TermsPage() {
         <article>
           <p className="eyebrow">PLACING AN ORDER</p>
           <h2>Your order is created at checkout.</h2>
-          <p>You must be signed in to place an order. You are responsible for providing accurate recipient, phone and Nigerian delivery details. The store checks product variants and available stock, applies a configured delivery rate and creates an order record with a unique reference. Selected stock is reserved as part of this process.</p>
+          <p>You must be signed in to place an order. You are responsible for providing accurate recipient, phone and Nigerian delivery details. The store checks product variants and available stock, then creates an order record with a unique reference. Delivery is available nationwide at no extra charge. Selected stock is reserved as part of this process.</p>
         </article>
         <article>
           <p className="eyebrow">PRICES & CURRENCY</p>
           <h2>Orders are charged in naira.</h2>
-          <p>All orders and payments are denominated in Nigerian naira (NGN). Any other currency display is a reference conversion for browsing and is not the amount payable. The order page shows the recorded subtotal, delivery fee and total due.</p>
+          <p>All product prices, orders and payments are displayed and processed in Nigerian naira (₦) only. No foreign-currency conversion is offered.</p>
         </article>
       </div>
       <div className="info-single">
@@ -30,8 +30,8 @@ export default function TermsPage() {
       <div className="info-columns">
         <article>
           <p className="eyebrow">DELIVERY</p>
-          <h2>Delivery depends on configured locations.</h2>
-          <p>Orders are accepted only for Nigerian locations with a valid delivery rate configured by the store. The applicable fee is included in the order total. Delivery progress and any available shipment details are reflected in the order record or communicated by the store.</p>
+          <h2>Delivery is available nationwide at no extra charge.</h2>
+          <p>CroppTech accepts delivery addresses anywhere in Nigeria, including all 36 states and the Federal Capital Territory (FCT). No delivery fee is added to the product total. Delivery progress and any available shipment details are reflected in the order record or communicated by the store.</p>
         </article>
         <article>
           <p className="eyebrow">RETURNS & SUPPORT</p>
