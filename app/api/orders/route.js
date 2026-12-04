@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { decryptBankAccountNumber } from "../../../lib/security/bank-account-encryption";
 import { requireAppRole } from "../../../lib/auth/user";
 import { prisma } from "../../../lib/db";
+import { getProductPrice } from "../../../lib/product-pricing";
 
 const text = (value, max = 250) => typeof value === "string" ? value.trim().slice(0, max) : "";
 const measurementFields = {
@@ -178,7 +179,9 @@ export async function POST(request) {
       let subtotal = new Prisma.Decimal(0);
       const orderItems = [];
       for (const line of resolved) {
-        const unitPrice = line.variant.price;
+        const resolvedPrice = getProductPrice(line.product.productType, line.variant.price);
+        if (resolvedPrice === null) throw new Error("PRODUCT_PRICING_NOT_CONFIGURED");
+        const unitPrice = new Prisma.Decimal(resolvedPrice);
         const lineTotal = unitPrice.mul(line.quantity);
         subtotal = subtotal.add(lineTotal);
         orderItems.push({
@@ -298,6 +301,7 @@ export async function POST(request) {
       PAYMENT_ACCOUNT_AMBIGUOUS: [503, "The store payment settings need review. Please try again later."],
       BANK_ACCOUNT_ENCRYPTION_INVALID: [503, "The store payment account is not configured correctly. Please contact the store."],
       PRODUCT_UNAVAILABLE: [409, "One of the selected products is not currently available. Please return to the shop and refresh your cart."],
+      PRODUCT_PRICING_NOT_CONFIGURED: [409, "The price for one of the selected designs is not configured. Please contact the store."],
       PRODUCT_IMAGE_UNAVAILABLE: [409, "A selected product is waiting for an approved product photo. Please contact the store before ordering."],
       VARIANT_UNAVAILABLE: [409, "One of the selected sizes or colours is not currently available. Please update your cart."],
       BESPOKE_MEASUREMENTS_REQUIRED: [400, "Complete every required measurement for this garment before placing the order."],
