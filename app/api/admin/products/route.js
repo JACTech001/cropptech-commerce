@@ -1,12 +1,12 @@
 import { Prisma } from "@prisma/client";
 import { requireAppRole } from "../../../../lib/auth/user";
 import { prisma } from "../../../../lib/db";
-import { getFixedGarmentPrice } from "../../../../lib/product-pricing";
+import { BESPOKE_PRODUCT_TYPES, getFixedGarmentPrice } from "../../../../lib/product-pricing";
 
 const roles = ["ADMIN", "SUPER_ADMIN"];
 const categories = ["MEN", "WOMEN", "UNISEX"];
 const statuses = ["DRAFT", "ACTIVE", "ARCHIVED"];
-const productTypes = ["SHIRTS", "TROUSERS", "SHORTS", "SETS", "DRESSES", "SKIRTS", "JACKETS", "BAGS", "SCARVES", "HATS", "BELTS", "JEWELLERY", "ACCESSORIES", "OTHER"];
+const productTypes = BESPOKE_PRODUCT_TYPES;
 const clean = (value, max = 500) => typeof value === "string" ? value.trim().slice(0, max) : "";
 const optionalDays = (value) => { if (value === "" || value === null || value === undefined) return null; const parsed = Number(value); return Number.isInteger(parsed) && parsed >= 0 ? parsed : null; };
 const slugify = (value) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
