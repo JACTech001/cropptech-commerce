@@ -6,7 +6,7 @@ export const metadata = { title: "FAQs | CroppTech Commerce Store", description:
 
 const faqs = [
   ["What does CroppTech Commerce Store sell?", "The store focuses exclusively on linen wear for men and women, including shirts and tops (short-sleeved and long-sleeved), shorts, trousers and complete top-and-bottom sets."],
-  ["How do I place an order?", "Sign in to your customer account, choose a product, select its colour and size, add it to your cart, and complete the Nigerian delivery details at checkout. The store checks the selected variants, stock and delivery rate before creating your order."],
+  ["How do I place an order?", "Sign in to your customer account, choose a product, select its colour and size, add it to your cart, and complete the Nigerian delivery details at checkout. The store checks the selected variants and stock before creating your order."],
   ["What happens after I place an order?", "Your order is saved with an order number and appears in your account. The order page shows the NGN total and the store bank-transfer instructions. Your order remains awaiting payment until the store verifies your transfer."],
   ["How do I pay?", "Transfer the exact NGN amount to the bank account shown on your order page. Then submit your sending-bank details, transaction reference and receipt through the payment form. A receipt alone does not confirm payment; the store verifies the transfer."],
   ["Which currency does CroppTech use?", "All product prices, orders and payments are shown and processed in Nigerian naira (₦). We do not charge or display checkout totals in other currencies."],
