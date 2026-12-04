@@ -9,12 +9,12 @@ export default function DeliveryReturnsPage() {
         <article>
           <p className="eyebrow">DELIVERY COVERAGE</p>
           <h2>Delivery within Nigeria.</h2>
-          <p>Orders can be placed for Nigerian locations with an active delivery rate configured by the store. Enter your state and city at checkout. If a location is not yet covered or its delivery rate needs review, checkout will ask you to contact the store instead of accepting the order.</p>
+          <p>We deliver to customers anywhere in Nigeria, including all 36 states and the Federal Capital Territory (FCT). Enter your state, city or town, and full street address at checkout.</p>
         </article>
         <article>
           <p className="eyebrow">DELIVERY CHARGES</p>
-          <h2>Your delivery fee is part of the order total.</h2>
-          <p>The delivery fee is calculated from the store&apos;s configured delivery zones and added to your product subtotal. Your order page shows the delivery amount and the full total in Nigerian naira (NGN).</p>
+          <h2>Delivery is free nationwide.</h2>
+          <p>There is no extra delivery charge. The amount you pay is the product total shown on your order, in Nigerian naira (₦) only.</p>
         </article>
       </div>
       <div className="info-single">
