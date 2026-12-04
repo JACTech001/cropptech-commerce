@@ -3,7 +3,7 @@ import { Prisma } from "@prisma/client";
 import { decryptBankAccountNumber } from "../../../lib/security/bank-account-encryption";
 import { requireAppRole } from "../../../lib/auth/user";
 import { prisma } from "../../../lib/db";
-import { FIXED_GARMENT_PRICES, getProductPrice } from "../../../lib/product-pricing";
+import { BESPOKE_PRODUCT_TYPES, getProductPrice } from "../../../lib/product-pricing";
 
 const text = (value, max = 250) => typeof value === "string" ? value.trim().slice(0, max) : "";
 function jsonError(message, status) {
@@ -113,7 +113,7 @@ export async function POST(request) {
       catch { throw new Error("BANK_ACCOUNT_ENCRYPTION_INVALID"); }
 
       const products = await tx.product.findMany({
-        where: { slug: { in: [...new Set(normalizedItems.map((item) => item.slug))] }, status: "ACTIVE", productType: { in: Object.keys(FIXED_GARMENT_PRICES) } },
+        where: { slug: { in: [...new Set(normalizedItems.map((item) => item.slug))] }, status: "ACTIVE", productType: { in: BESPOKE_PRODUCT_TYPES } },
         include: {
           variants: { where: { isActive: true } },
           images: true,
