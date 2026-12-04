@@ -87,9 +87,9 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
   const linkedHomepageProduct = (key) => products.find((product) => product.id === homepageMedia[key]?.productId);
   const homepageSlotPrice = (key) => {
     const linkedProduct = linkedHomepageProduct(key);
-    return linkedProduct?.price > 0 ? linkedProduct.price : 40000;
+    return linkedProduct?.price > 0 ? linkedProduct.price : null;
   };
-  const homepageSlotPriceLabel = (key) => linkedHomepageProduct(key)?.price > 0 ? "PRICE" : "FROM";
+  const homepageSlotPriceLabel = (key) => linkedHomepageProduct(key)?.category || "";
   const homepageSlotHref = (key, fallback) => {
     const linkedProduct = linkedHomepageProduct(key);
     return linkedProduct?.slug ? `/shop/${linkedProduct.slug}` : fallback;
@@ -219,7 +219,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
               <article className="collection-card" key={item.title}>
                 <div className="collection-image">
                   {media?.url && <ProductImageViewer src={media.url} alt={media.altText || item.title} className="homepage-media-viewer" sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 33vw" imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref={linkedHomepageProduct(slotKey)?.slug ? designHref : ""} />}
-                  {media?.url && <div className="homepage-studio-price"><span>{homepageSlotPriceLabel(slotKey)}</span><strong><ProductPrice amount={homepageSlotPrice(slotKey)} /></strong></div>}
+                  {media?.url && homepageSlotPrice(slotKey) !== null && <div className="homepage-studio-price"><span>{homepageSlotPriceLabel(slotKey)}</span><strong><ProductPrice amount={homepageSlotPrice(slotKey)} /></strong></div>}
                   <Link className="round-arrow" href={designHref} aria-label={`View ${item.title}`}><ArrowUpRight size={20} /></Link>
                 </div>
                 <Link className="collection-card-copy" href={designHref}>
@@ -235,7 +235,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
       <section className="linen-section" id="linen">
         <div className="linen-photo-wrap">
         <ProductImageViewer src={homepageMedia.linen_feature?.url} alt={homepageMedia.linen_feature?.altText || "Featured bespoke linen design"} className="linen-photo" sizes="(max-width: 760px) 100vw, 55vw" imageFit={homepageMedia.linen_feature?.fitMode === "contain" ? "contain" : "cover"} productHref={linkedHomepageProduct("linen_feature")?.slug ? homepageSlotHref("linen_feature", "/shop?collection=linen") : ""} />
-        {homepageMedia.linen_feature?.url && <div className="homepage-studio-price linen-studio-price"><span>{homepageSlotPriceLabel("linen_feature")}</span><strong><ProductPrice amount={homepageSlotPrice("linen_feature")} /></strong></div>}
+        {homepageMedia.linen_feature?.url && homepageSlotPrice("linen_feature") !== null && <div className="homepage-studio-price linen-studio-price"><span>{homepageSlotPriceLabel("linen_feature")}</span><strong><ProductPrice amount={homepageSlotPrice("linen_feature")} /></strong></div>}
         </div>
         <div className="linen-copy">
           <p className="eyebrow">BESPOKE LINEN WEAR</p>
@@ -310,7 +310,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
             return <article className="category-card" key={category.name}>
               <div className="category-image">
                 {media?.url && <ProductImageViewer src={media.url} alt={media.altText || category.name} className="homepage-media-viewer" sizes="(max-width: 760px) 80vw, 33vw" imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref={linkedHomepageProduct(slotKey)?.slug ? designHref : ""} />}
-                {media?.url && <div className="homepage-studio-price"><span>{homepageSlotPriceLabel(slotKey)}</span><strong><ProductPrice amount={homepageSlotPrice(slotKey)} /></strong></div>}
+                {media?.url && homepageSlotPrice(slotKey) !== null && <div className="homepage-studio-price"><span>{homepageSlotPriceLabel(slotKey)}</span><strong><ProductPrice amount={homepageSlotPrice(slotKey)} /></strong></div>}
               </div>
               <Link href={designHref} className="category-meta">
                 <div><h3>{category.name}</h3><p>{category.detail}</p></div>
