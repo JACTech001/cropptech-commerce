@@ -27,7 +27,7 @@ const collections = [
 const categories = [
   { name: "Linen Wear", detail: "Linen designs, made personal", href: "/shop?collection=linen" },
   { name: "Linen Sets", detail: "A considered matching look", href: "/shop?collection=linen&category=Full%20set" },
-  { name: "Linen Dresses", detail: "Easy, expressive linen shapes", href: "/shop?collection=linen&category=Dresses" }
+  { name: "Linen Trousers", detail: "Tailored linen trousers, made personal", href: "/shop?collection=linen&category=Trousers" }
 ];
 
 
@@ -251,7 +251,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
                 <p className="home-product-category">{product.audience} / {product.category}</p>
                 <h3><Link href={"/shop/" + slug}>{product.name}</Link></h3>
                 <span className="home-product-tone">{product.tone} · Bespoke design</span>
-                <div className="home-product-price-row"><span>FROM</span>{Number(product.price) > 0 ? <ProductPrice amount={product.price} className="home-price" /> : <span className="home-price">PRICE ON REQUEST</span>}</div>
+                <div className="home-product-price-row"><span>PRICE</span>{Number(product.price) > 0 ? <ProductPrice amount={product.price} className="home-price" /> : <span className="home-price">PRICE ON REQUEST</span>}</div>
               </div>
               <Link className="home-card-tailor-link" href={"/shop/" + slug + "/tailor"}>CUSTOMISE THIS DESIGN <ArrowUpRight size={14}/></Link>
             </article>;
