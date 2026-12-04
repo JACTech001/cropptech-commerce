@@ -193,7 +193,7 @@ export async function PATCH(request) {
 
   let variants, images, customizationOptions;
   try {
-    variants = normalizeVariants(body.variants || []);
+    variants = normalizeVariants(body.variants || [], productType);
     images = normalizeImages(body.images || []);
     customizationOptions = normalizeCustomizationOptions(body.customizationOptions || []);
   } catch (cause) { return error(cause.message); }
