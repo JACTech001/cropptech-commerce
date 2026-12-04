@@ -5,6 +5,7 @@ import StorePageShell from "../../../../components/StorePageShell";
 import CustomDesignRequestForm from "../../../../components/CustomDesignRequestForm";
 import { getCurrentAppUser } from "../../../../lib/auth/user";
 import { prisma } from "../../../../lib/db";
+import { getProductPrice } from "../../../../lib/product-pricing";
 
 export const dynamic = "force-dynamic";
 
@@ -27,10 +28,10 @@ export default async function TailorProductPage({ params }) {
   }
 
   const customerSignedIn = Boolean(user && user.isActive && user.role === "CUSTOMER");
-  const lowestPrice = product.variants.reduce((lowest, variant) => {
+  const lowestPrice = getProductPrice(product.productType, product.variants.reduce((lowest, variant) => {
     const amount = Number(variant.price);
     return Number.isFinite(amount) && amount > 0 ? (lowest === null ? amount : Math.min(lowest, amount)) : lowest;
-  }, null);
+  }, null));
   return (
     <main className="custom-design-page">
       <header className="shop-topbar">
@@ -54,7 +55,7 @@ export default async function TailorProductPage({ params }) {
           audience: product.category === "MEN" ? "Men" : product.category === "WOMEN" ? "Women" : "Unisex",
           image: product.images[0].secureUrl,
           price: lowestPrice,
-          variants: product.variants.map(variant => ({ id: variant.id, sku: variant.sku, size: variant.size, colour: variant.colour, price: Number(variant.price), isActive: variant.isActive })),
+          variants: product.variants.map(variant => ({ id: variant.id, sku: variant.sku, size: variant.size, colour: variant.colour, price: getProductPrice(product.productType, variant.price), isActive: variant.isActive })),
           customizationOptions: product.customizationOptions.map(option => ({ id: option.id, key: option.key, label: option.label, type: option.type, configuration: option.configuration, isRequired: option.isRequired })),
         }} customerSignedIn={customerSignedIn}/>
       </div>
