@@ -31,7 +31,7 @@ export async function GET() {
       name: product.name,
       slug: product.slug,
       description: product.description,
-      category: product.productType === "SETS" ? "Co-ord sets" : product.productType.charAt(0) + product.productType.slice(1).toLowerCase(),
+      category: product.productType === "SETS" ? "Full set" : product.productType.charAt(0) + product.productType.slice(1).toLowerCase(),
       audience: product.category === "MEN" ? "Men" : product.category === "WOMEN" ? "Women" : "Unisex",
       tone: colours[0] || "Natural",
       image: product.images[0].secureUrl,
