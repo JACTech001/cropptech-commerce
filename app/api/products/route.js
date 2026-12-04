@@ -45,7 +45,6 @@ export async function GET() {
       supportsMadeToMeasure: false,
       supportsBespoke: true,
       quoteRequiredForCustomRequest: product.quoteRequiredForCustomRequest,
-      measurementConfig: product.measurementConfig || {},
       productionLeadTimeMinDays: product.productionLeadTimeMinDays,
       productionLeadTimeMaxDays: product.productionLeadTimeMaxDays,
       price: getProductPrice(product.productType, product.variants.reduce((lowest, variant) => {
