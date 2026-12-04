@@ -1,12 +1,12 @@
 import { prisma } from "../../../lib/db";
-import { getProductPrice } from "../../../lib/product-pricing";
+import { FIXED_GARMENT_PRICES, getProductPrice } from "../../../lib/product-pricing";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   const [records, featuredSetting] = await Promise.all([
     prisma.product.findMany({
-      where: { status: "ACTIVE" },
+      where: { status: "ACTIVE", productType: { in: Object.keys(FIXED_GARMENT_PRICES) } },
       orderBy: [{ isFeatured: "desc" }, { updatedAt: "desc" }],
       include: {
         variants: { where: { isActive: true }, orderBy: [{ colour: "asc" }, { size: "asc" }] },
