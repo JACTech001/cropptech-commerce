@@ -30,7 +30,20 @@ export default function AdminNotificationsPage() {
     }
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") load();
+    };
+    const interval = window.setInterval(refreshWhenVisible, 30000);
+    window.addEventListener("focus", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
+  }, [load]);
 
   async function markRead(id) {
     const response = await fetch("/api/admin/notifications", {
@@ -67,7 +80,7 @@ export default function AdminNotificationsPage() {
         </div>
       </div>
       <div className="admin-notifications-list-heading">
-        <div><h2>All notifications</h2><p>Store orders, payment reviews, returns and inventory alerts.</p></div>
+        <div><h2>All notifications</h2><p>Customer accounts, orders, payment reviews, bespoke requests, support messages, returns and inventory alerts.</p></div>
         <div className="admin-notifications-filters" role="group" aria-label="Filter notifications">
           <button type="button" className={filter === "all" ? "active" : ""} onClick={() => setFilter("all")}>All</button>
           <button type="button" className={filter === "unread" ? "active" : ""} onClick={() => setFilter("unread")}>Unread</button>
