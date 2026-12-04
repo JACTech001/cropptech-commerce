@@ -7273,3 +7273,85 @@ html[data-customer-theme="dark"] .product-image-lightbox .product-image-lightbox
   .shop-product-card .shop-tailor-link,
   .home-featured-card .home-card-tailor-link { margin: auto 10px 10px; }
 }
+
+
+/* Mobile product-card price fit and one shared CroppTech cart icon. */
+.product-card-price-top {
+  min-width: 0;
+  width: 100%;
+}
+.product-card-price-top > strong,
+.product-card-price-top > .product-card-price-value {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+@media (max-width: 760px) {
+  .product-card-price-top {
+    min-height: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 4px;
+    padding: 9px 10px 10px;
+  }
+  .product-card-price-top > span {
+    line-height: 1.2;
+    letter-spacing: 1px;
+  }
+  .product-card-price-top > strong,
+  .product-card-price-top > .product-card-price-value {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    font-size: clamp(14px, 4vw, 16px) !important;
+    line-height: 1.25;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* CartLink renders the original shared ShoppingBag icon on every customer page.
+   Disable legacy CSS-drawn substitutes so no page gets a different/repeated icon. */
+.home-cart-link::before {
+  content: none !important;
+  display: none !important;
+}
+.shop-cart-link,
+.home-cart-link,
+.info-cart-link,
+.customer-header-cart {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.shop-cart-link > svg,
+.home-cart-link > svg,
+.info-cart-link > svg,
+.customer-header-cart > svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+}
+.home-cart-link {
+  min-width: 28px;
+  min-height: 28px;
+  width: 28px;
+  height: 28px;
+  gap: 0;
+  font-size: 0;
+}
+@media (max-width: 760px) {
+  .header-actions .home-cart-link::before {
+    content: none !important;
+    display: none !important;
+  }
+  .header-actions .home-cart-link > svg {
+    width: 19px;
+    height: 19px;
+  }
+}
