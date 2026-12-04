@@ -222,7 +222,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
                   {media?.url && <ProductImageViewer src={media.url} alt={media.altText || item.title} className="homepage-media-viewer" sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 33vw" imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref={linkedHomepageProduct(slotKey)?.slug ? designHref : ""} customizeHref={homepageSlotCustomizeHref(slotKey)} price={homepageSlotPrice(slotKey)} />}
                   {media?.url && homepageSlotPrice(slotKey) !== null && <div className="homepage-studio-price"><span>{homepageSlotPriceLabel(slotKey)}</span><strong><ProductPrice amount={homepageSlotPrice(slotKey)} /></strong></div>}
                 {media?.url && homepageSlotCustomizeHref(slotKey) && <Link className="homepage-studio-customize" href={homepageSlotCustomizeHref(slotKey)}>CUSTOMISE <ArrowUpRight size={13}/></Link>}
-                  {media?.url && homepageSlotCustomizeHref(slotKey) && <Link className="homepage-studio-customize" href={homepageSlotCustomizeHref(slotKey)}>CUSTOMISE <ArrowUpRight size={13}/></Link>}
+
                   <Link className="round-arrow" href={designHref} aria-label={`View ${item.title}`}><ArrowUpRight size={20} /></Link>
                 </div>
                 <Link className="collection-card-copy" href={designHref}>
