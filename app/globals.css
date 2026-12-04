@@ -7418,3 +7418,46 @@ html[data-customer-theme="dark"] .product-image-lightbox .product-image-lightbox
   .admin-catalogue-item-actions { gap:8px; }
   .admin-catalogue-share { padding:7px 6px; font-size:7px; }
 }
+
+
+/* Store Front Studio: keep every editorial tile visible in the mobile moodboard. */
+@media (max-width: 760px) {
+  .linen-moodboard .moodboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 220px 155px 155px;
+    grid-auto-flow: row;
+    gap: 9px;
+    height: auto;
+    overflow: visible;
+  }
+  .linen-moodboard .moodboard-tile-tall {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    min-height: 0;
+  }
+  .linen-moodboard .moodboard-tile:not(.moodboard-tile-tall) {
+    grid-column: auto;
+    grid-row: auto;
+    min-height: 0;
+  }
+  .linen-moodboard .moodboard-tile .homepage-media-viewer,
+  .linen-moodboard .moodboard-tile .product-image-viewer,
+  .linen-moodboard .moodboard-tile .product-image-trigger {
+    width: 100%;
+    height: 100%;
+  }
+  .linen-moodboard .moodboard-tile .homepage-studio-price {
+    top: 9px;
+    left: 9px;
+    min-width: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .linen-moodboard .moodboard-tile .homepage-studio-price > strong {
+    font-size: 15px;
+  }
+}
