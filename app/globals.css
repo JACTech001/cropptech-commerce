@@ -7126,7 +7126,7 @@ html[data-customer-theme="dark"] .product-image-lightbox .product-image-lightbox
   letter-spacing: 1.4px;
 }
 .product-card-price-top > strong,
-.product-card-price-top > :not(span) {
+.product-card-price-value {
   color: #a40000;
   font-size: clamp(17px, 1.65vw, 22px);
   font-weight: 800;
@@ -7217,7 +7217,7 @@ html[data-customer-theme="dark"] .product-image-lightbox .product-image-lightbox
   .product-card-price-top { min-height: 54px; padding: 8px 10px; }
   .product-card-price-top > span { font-size: 8px; }
   .product-card-price-top > strong,
-  .product-card-price-top > :not(span) { font-size: 16px; }
+  .product-card-price-value { font-size: 16px; }
   .shop-product-card .shop-product-info { min-height: 104px; padding: 11px 1px 8px; }
   .home-featured-meta { min-height: 104px; padding: 11px 1px 8px; }
   .shop-product-info h3,
