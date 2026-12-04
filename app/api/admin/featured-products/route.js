@@ -69,7 +69,7 @@ export async function PUT(request) {
 
   try {
     const products = productIds.length ? await prisma.product.findMany({
-      where: { id: { in: productIds }, status: "ACTIVE", productType: { in: Object.keys(FIXED_GARMENT_PRICES) } },
+      where: { id: { in: productIds }, status: "ACTIVE", productType: { in: BESPOKE_PRODUCT_TYPES } },
       include: {
         variants: { where: { isActive: true }, select: { stockQuantity: true } },
         images: { take: 1, select: { id: true } },
