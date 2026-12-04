@@ -12,6 +12,33 @@ export const dynamic = "force-dynamic";
 
 const titleCase = (value) => value === "SETS" ? "Full set" : value.charAt(0) + value.slice(1).toLowerCase();
 
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const product = await prisma.product.findFirst({
+    where: { slug, status: "ACTIVE", productType: { in: BESPOKE_PRODUCT_TYPES } },
+    select: { name: true, description: true, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { secureUrl: true, altText: true } } },
+  });
+  if (!product) return { title: "Design not found | CroppTech Commerce" };
+  const url = `/shop/${encodeURIComponent(slug)}`;
+  const image = product.images[0];
+  const title = `${product.name} | CroppTech Commerce`;
+  const description = (product.description || `Explore and customise ${product.name} at CroppTech Commerce.`).slice(0, 300);
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "website", url, title, description, siteName: "CroppTech Commerce",
+      images: image?.secureUrl ? [{ url: image.secureUrl, alt: image.altText || product.name }] : [],
+    },
+    twitter: {
+      card: image?.secureUrl ? "summary_large_image" : "summary",
+      title, description,
+      images: image?.secureUrl ? [{ url: image.secureUrl, alt: image.altText || product.name }] : [],
+    },
+  };
+}
+
 export default async function ProductDetailPage({ params }) {
   const { slug } = await params;
   const record = await prisma.product.findFirst({
@@ -76,7 +103,7 @@ export default async function ProductDetailPage({ params }) {
       </header>
 
       <div className="product-detail-wrap">
-        <ProductGallery images={product.images} name={product.name} tag={product.tag} customizeHref={"/shop/" + product.slug + "/tailor"} />
+        <ProductGallery images={product.images} name={product.name} tag={product.tag} productHref={"/shop/" + product.slug} customizeHref={"/shop/" + product.slug + "/tailor"} />
         <section className="product-detail-copy">
           <p className="eyebrow">CROPPTECH FASHION / {product.audience.toUpperCase()} / {product.category.toUpperCase()}</p>
           <p className="product-detail-kicker">THE BESPOKE COLLECTION</p>
