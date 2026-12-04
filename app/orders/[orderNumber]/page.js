@@ -92,7 +92,7 @@ export default async function OrderDetailsPage({ params }) {
                 ))}
               </div>
               <div className="checkout-summary-foot"><span>SUBTOTAL</span><strong>{money(order.subtotal)}</strong></div>
-              <div className="checkout-summary-foot"><span>DELIVERY</span><strong>{money(order.shippingFee)}</strong></div>
+              <div className="checkout-summary-foot"><span>DELIVERY</span><strong>{Number(order.shippingFee) === 0 ? "Free" : money(order.shippingFee)}</strong></div>
               <div className="order-total-row"><span>TOTAL DUE</span><strong>{money(order.total)}</strong></div>
             </section>
 
