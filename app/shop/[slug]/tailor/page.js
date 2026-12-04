@@ -51,6 +51,7 @@ export default async function TailorProductPage({ params }) {
           name: product.name,
           slug: product.slug,
           productType: product.productType,
+          measurementConfig: product.measurementConfig || {},
           category: product.productType === "SETS" ? "Full set" : product.productType.charAt(0) + product.productType.slice(1).toLowerCase(),
           audience: product.category === "MEN" ? "Men" : product.category === "WOMEN" ? "Women" : "Unisex",
           image: product.images[0].secureUrl,
