@@ -10,7 +10,7 @@ import { getProductPrice } from "../../../lib/product-pricing";
 
 export const dynamic = "force-dynamic";
 
-const titleCase = (value) => value === "SETS" ? "Sets" : value.charAt(0) + value.slice(1).toLowerCase();
+const titleCase = (value) => value === "SETS" ? "Full set" : value.charAt(0) + value.slice(1).toLowerCase();
 
 export default async function ProductDetailPage({ params }) {
   const { slug } = await params;
