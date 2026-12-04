@@ -32,7 +32,7 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
   const sizesForColour = variants.filter(variant => variant.colour === colour);
   const [size, setSize] = useState(sizesForColour[0]?.size || "");
   const selectedVariant = variants.find(variant => variant.colour === colour && variant.size === size);
-  const [unit, setUnit] = useState("CM");
+  const [unit, setUnit] = useState("IN");
   const [measurements, setMeasurements] = useState({});
   const [customValues, setCustomValues] = useState({});
   const [note, setNote] = useState("");
@@ -109,7 +109,7 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
 
       <section className="custom-form-section">
         <div className="custom-measurement-heading"><div><p className="eyebrow">REQUIRED MEASUREMENTS</p><h3>{isGarment ? "Made to your measurements." : "Made to your specifications."}</h3><p>Enter the required {isGarment ? "body and garment measurements" : "product dimensions"} so our team can prepare your bespoke order accurately.</p></div>
-          <select value={unit} onChange={event => setUnit(event.target.value)} aria-label="Measurement unit"><option value="CM">Centimetres</option><option value="IN">Inches</option></select>
+          <select value={unit} onChange={event => setUnit(event.target.value)} aria-label="Measurement unit"><option value="IN">Inches</option><option value="CM">Centimetres</option></select>
         </div>
         <div className="custom-form-fields custom-measurement-grid">
           {fields.map(([key,label]) => <label key={key}>{label} <span>REQUIRED</span><input type="number" min="1" max="500" step="0.1" required value={measurements[key] || ""} onChange={event => setMeasurements(current => ({...current,[key]:event.target.value}))} placeholder={unit}/></label>)}
