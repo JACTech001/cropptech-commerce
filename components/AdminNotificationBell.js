@@ -29,19 +29,19 @@ export default function AdminNotificationBell() {
   }, []);
 
   useEffect(() => {
-    let active = true;
-    fetch("/api/admin/notifications", { cache: "no-store" })
-      .then(async (response) => {
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(data.error || "Could not load notifications.");
-        if (active) {
-          setNotifications(data.notifications || []);
-          setUnreadCount(data.unreadCount || 0);
-        }
-      })
-      .catch((cause) => { if (active) setError(cause.message || "Could not load notifications."); });
-    return () => { active = false; };
-  }, []);
+    load();
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") load();
+    };
+    const interval = window.setInterval(refreshWhenVisible, 30000);
+    window.addEventListener("focus", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
+  }, [load]);
 
   async function markRead(id) {
     try {
@@ -85,7 +85,7 @@ export default function AdminNotificationBell() {
               <div><Link href={item.href} onClick={() => { if (!item.readAt) markRead(item.id); setOpen(false); }}><strong>{item.title}</strong><p>{item.message}</p></Link><time>{new Date(item.createdAt).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" })}</time></div>
               {!item.readAt && <button type="button" className={styles.readButton} onClick={() => markRead(item.id)} aria-label="Mark notification as read"/>}
             </article>)}</div> :
-            <div className={styles.empty}><Bell size={20}/><strong>You’re all caught up</strong><span>New orders, payment reviews and stock alerts will appear here.</span></div>}
+            <div className={styles.empty}><Bell size={20}/><strong>You’re all caught up</strong><span>New orders, customer support replies, payments, custom requests and store alerts will appear here.</span></div>}
           <footer><button type="button" onClick={load} disabled={loading}>Refresh</button><Link href="/admin/notifications" onClick={() => setOpen(false)}>View all notifications →</Link></footer>
         </section>
       </>}

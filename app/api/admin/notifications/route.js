@@ -9,13 +9,15 @@ export async function GET() {
 
   try {
     const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-    const [admins, orders, submissions, lowStock, returns, refunds] = await Promise.all([
+    const [admins, orders, submissions, lowStock, returns, refunds, newCustomers, customRequests] = await Promise.all([
       prisma.user.findMany({ where: { role: { in: ["ADMIN", "SUPER_ADMIN"] }, isActive: true }, select: { id: true } }),
       prisma.order.findMany({ where: { createdAt: { gte: since } }, orderBy: { createdAt: "desc" }, take: 30, select: { id: true, orderNumber: true, createdAt: true } }),
       prisma.paymentSubmission.findMany({ where: { status: "PENDING", submittedAt: { gte: since } }, orderBy: { submittedAt: "desc" }, take: 30, select: { id: true, submittedAt: true, payment: { select: { order: { select: { orderNumber: true } } } } } }),
       prisma.productVariant.findMany({ where: { isActive: true, stockQuantity: { lte: 5 } }, orderBy: { stockQuantity: "asc" }, take: 30, select: { id: true, sku: true, size: true, colour: true, stockQuantity: true, product: { select: { name: true } } } }),
       prisma.returnRequest.findMany({ where: { status: { in: ["SUBMITTED", "UNDER_REVIEW"] } }, orderBy: { requestedAt: "desc" }, take: 30, select: { id: true, status: true, requestedAt: true, order: { select: { orderNumber: true } } } }),
       prisma.refund.findMany({ where: { status: { in: ["REQUESTED", "UNDER_REVIEW"] } }, orderBy: { requestedAt: "desc" }, take: 30, select: { id: true, status: true, requestedAt: true, payment: { select: { order: { select: { orderNumber: true } } } } } }),
+      prisma.user.findMany({ where: { role: "CUSTOMER", createdAt: { gte: since } }, orderBy: { createdAt: "desc" }, take: 30, select: { id: true, fullName: true, email: true, createdAt: true } }),
+      prisma.customFashionRequest.findMany({ where: { createdAt: { gte: since } }, orderBy: { createdAt: "desc" }, take: 30, select: { id: true, requestNumber: true, createdAt: true, customer: { select: { fullName: true, email: true } }, product: { select: { name: true } } } }),
     ]);
 
     const events = [
@@ -24,6 +26,8 @@ export async function GET() {
       ...lowStock.map((item) => ({ eventKey: "LOW_STOCK:" + item.id, category: "inventory", title: "Low stock alert", message: item.product.name + " · " + item.size + " / " + item.colour + " (" + item.sku + ") has " + item.stockQuantity + " unit(s) remaining.", href: "/admin/products", createdAt: new Date() })),
       ...returns.map((item) => ({ eventKey: "RETURN_PENDING:" + item.id, category: "returns", title: "Return request needs review", message: "Order " + item.order.orderNumber + " has a return request awaiting action.", href: "/admin/returns", createdAt: item.requestedAt })),
       ...refunds.map((item) => ({ eventKey: "REFUND_PENDING:" + item.id, category: "refund", title: "Refund needs review", message: "A refund for order " + item.payment.order.orderNumber + " is " + item.status.toLowerCase().replaceAll("_", " ") + ".", href: "/admin/returns", createdAt: item.requestedAt })),
+      ...newCustomers.map((item) => ({ eventKey: "CUSTOMER_CREATED:" + item.id, category: "customer", title: "New customer account", message: (item.fullName || item.email) + " created a CroppTech customer account.", href: "/admin/orders", createdAt: item.createdAt })),
+      ...customRequests.map((item) => ({ eventKey: "CUSTOM_REQUEST_CREATED:" + item.id, category: "custom_request", title: "New bespoke design request", message: item.requestNumber + " · " + item.product.name + " · " + (item.customer.fullName || item.customer.email), href: "/admin/custom-requests", createdAt: item.createdAt })),
     ];
 
     if (admins.length && events.length) {
