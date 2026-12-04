@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ProductPrice } from "./CurrencyProvider";
 
 export default function HeroCarousel({ homepageMedia = {}, products = [] }) {
   const slides = useMemo(() => {
@@ -51,6 +52,7 @@ export default function HeroCarousel({ homepageMedia = {}, products = [] }) {
         <p className="hero-copy">Discover distinctive designs. Choose your style, personalise the details and make each look your own.</p>
         <Link className="light-button" href={linkedProduct ? "/shop/" + linkedProduct.slug : "/shop"}>{linkedProduct ? "VIEW THIS DESIGN" : "EXPLORE COLLECTIONS"} <ArrowUpRight size={16} /></Link>
       </div>
+      <div className="hero-studio-price"><span>{linkedProduct?.price > 0 ? "PRICE" : "FROM"}</span><strong><ProductPrice amount={linkedProduct?.price > 0 ? linkedProduct.price : 40000} /></strong></div>
       <p className="hero-side-note">DESIGNED AROUND YOUR STYLE</p>
       {slides.length > 1 && <>
         <div className="hero-carousel-controls" aria-label="Hero image navigation">
