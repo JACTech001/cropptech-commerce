@@ -15,6 +15,7 @@ const blankProduct = () => ({
   description: "",
   category: "MEN",
   productType: "SHIRTS",
+  measurementConfig: { sleeveStyle: "LONG", topSleeveStyle: "LONG" },
   status: "DRAFT",
   isFeatured: false,
   supportsReadyMade: false,
@@ -95,6 +96,7 @@ export default function AdminProductsManager() {
       description: product.description,
       category: product.category,
       productType: product.productType || "OTHER",
+      measurementConfig: product.measurementConfig || { sleeveStyle: "LONG", topSleeveStyle: "LONG" },
       status: product.status,
       isFeatured: product.isFeatured,
       supportsReadyMade: false,
@@ -285,9 +287,16 @@ export default function AdminProductsManager() {
               <label>URL slug<input value={draft.slug} onChange={(event) => update("slug", event.target.value)} placeholder="Generated from product name if blank"/></label>
               <label>Collection<select value={draft.category} onChange={(event) => update("category", event.target.value)}><option value="MEN">Men</option><option value="WOMEN">Women</option><option value="UNISEX">Unisex</option></select></label>
               <label>Product type<select value={draft.productType} onChange={(event) => update("productType", event.target.value)}>{Object.keys(FIXED_GARMENT_PRICES).map((type) => <option key={type} value={type}>{type === "SHIRTS" ? "Shirts / Tops / Long-sleeved" : type === "SETS" ? "Full set (Top + Bottom)" : type.charAt(0) + type.slice(1).toLowerCase()}</option>)}{draft.id && getFixedGarmentPrice(draft.productType) === null && <option value={draft.productType}>{draft.productType.charAt(0) + draft.productType.slice(1).toLowerCase()} (existing design)</option>}</select></label>
+              {(draft.productType === "SHIRTS" || draft.productType === "JACKETS" || draft.productType === "DRESSES") && <label>Sleeve construction (internal)<select value={draft.measurementConfig?.sleeveStyle || "LONG"} onChange={(event) => update("measurementConfig", { ...draft.measurementConfig, sleeveStyle: event.target.value })}><option value="SHORT">Short sleeve</option><option value="LONG">Long sleeve</option><option value="SLEEVELESS">Sleeveless</option></select></label>}
+              {draft.productType === "SETS" && <label>Top sleeve construction (internal)<select value={draft.measurementConfig?.topSleeveStyle || "LONG"} onChange={(event) => update("measurementConfig", { ...draft.measurementConfig, topSleeveStyle: event.target.value })}><option value="SHORT">Short sleeve</option><option value="LONG">Long sleeve</option><option value="SLEEVELESS">Sleeveless</option></select></label>}
               <label>Publication status<select value={draft.status} onChange={(event) => update("status", event.target.value)}><option value="DRAFT">Draft — not for sale</option><option value="ACTIVE">Active — publish</option><option value="ARCHIVED">Archived</option></select></label>
               <label className="admin-product-description">Description<textarea required rows={4} maxLength={5000} value={draft.description} onChange={(event) => update("description", event.target.value)} placeholder="Describe the product, materials, finish, fit or other relevant details."/></label>
               <label className="admin-feature-toggle"><input type="checkbox" checked={draft.isFeatured} onChange={(event) => update("isFeatured", event.target.checked)}/> Feature this product on the storefront</label>
+            </div>
+
+            <div className="admin-editor-section">
+              <div className="admin-editor-section-head"><div><p className="eyebrow">GARMENT & MEASUREMENT CONFIGURATION</p><h3>Measurement profile</h3></div></div>
+              <p className="admin-muted">Internal garment construction settings control which measurements customers are asked to provide. These settings are not displayed as product tags on the storefront. Audience labels are adapted automatically from the selected collection.</p>
             </div>
 
             <div className="admin-editor-section">
