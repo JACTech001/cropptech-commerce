@@ -43,6 +43,7 @@ export default function ProductImageViewer({ src, alt, className = "", sizes = "
           {isVideo ? <video src={src} className="product-image-video" muted autoPlay loop playsInline preload="metadata" aria-label={alt}/> : <Image src={src} alt={alt} fill sizes={sizes} style={{ objectFit: imageFit }} />}
           <span className="product-image-view-label" aria-hidden="true">VIEW FULL IMAGE</span>
         </button>
+        {productHref && <button type="button" className="product-image-card-copy" onClick={(event) => { event.stopPropagation(); void copyProductLink(); }} aria-label={`Copy product link for ${alt}`}><Copy size={13}/>{copyStatus || "COPY LINK"}</button>}
       </div>
       {open && <div className="product-image-lightbox" role="dialog" aria-modal="true" aria-label={`Full image of ${alt}`} onClick={() => setOpen(false)}>
         <button type="button" className="product-image-lightbox-close" onClick={() => setOpen(false)} aria-label="Close full image"><X size={22}/></button>
@@ -53,7 +54,7 @@ export default function ProductImageViewer({ src, alt, className = "", sizes = "
         {Number(price) > 0 && <div className="product-image-lightbox-price"><span>PRICE</span><strong><ProductPrice amount={price}/></strong></div>}
         <div className="product-image-lightbox-actions">
           {productHref && <Link className="product-image-lightbox-action product-image-lightbox-view-action" href={productHref}>VIEW DESIGN</Link>}
-          {productHref && <button type="button" className="product-image-lightbox-action product-image-lightbox-copy-action" onClick={copyProductLink}><Copy size={14}/>{copyStatus || "COPY PRODUCT LINK"}</button>}
+          {productHref && <button type="button" className="product-image-lightbox-action product-image-lightbox-copy-action" onClick={copyProductLink}><Copy size={14}/>{copyStatus || "COPY LINK"}</button>}
           {customizeHref && <Link className="product-image-lightbox-action" href={customizeHref}>CUSTOMISE THIS DESIGN</Link>}
         </div>
       </div>}

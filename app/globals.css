@@ -7478,3 +7478,44 @@ html[data-customer-theme="dark"] .product-image-lightbox .product-image-lightbox
 .admin-shell[data-theme="dark"] .admin-activity-row strong{color:#f3f4f6}
 .admin-shell[data-theme="dark"] .admin-activity-row p,.admin-shell[data-theme="dark"] .admin-activity-row time{color:#a6afbb}
 @media(max-width:680px){.admin-activity-row{grid-template-columns:32px minmax(0,1fr) 16px}.admin-activity-row time{grid-column:2;grid-row:2}.admin-activity-row>svg:last-child{grid-column:3;grid-row:1}}
+
+
+/* Product sharing and lightbox fit: keep actions visible without oversized padding. */
+.product-image-viewer { position:relative; }
+.product-image-card-copy {
+  position:absolute; z-index:4; top:10px; right:10px;
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  min-height:32px; padding:0 9px; border:1px solid rgba(255,255,255,.8);
+  background:rgba(255,255,255,.94); color:#a40000; cursor:pointer;
+  font-size:8px; font-weight:800; letter-spacing:.55px;
+}
+.product-image-card-copy:hover { background:#a40000; color:#fff; border-color:#a40000; }
+.product-image-lightbox {
+  justify-content:flex-start;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:58px 12px 18px;
+  gap:0;
+}
+.product-image-lightbox-stage {
+  flex:0 1 auto;
+  width:min(100%,1100px);
+  height:min(62vh,680px);
+  min-height:180px;
+}
+.product-image-lightbox > p { margin:8px 0 0; }
+.product-image-lightbox-price { margin:5px 0 7px; }
+.product-image-lightbox-actions { flex:0 0 auto; gap:8px; padding:0 0 4px; }
+.product-image-lightbox-action {
+  min-height:38px;
+  margin-top:0;
+  padding:0 13px;
+  font-size:9px;
+}
+@media(max-width:760px) {
+  .product-image-card-copy { top:7px; right:7px; min-height:29px; padding:0 7px; font-size:7px; }
+  .product-image-lightbox { padding:56px 10px 14px; }
+  .product-image-lightbox-stage { height:54vh; min-height:160px; }
+  .product-image-lightbox-actions { gap:7px; padding-bottom:4px; }
+  .product-image-lightbox-actions .product-image-lightbox-action { width:100%; max-width:320px; min-height:39px; }
+}

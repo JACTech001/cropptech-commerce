@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { Check, ChevronDown, ChevronUp, ImagePlus, LoaderCircle, Plus, RotateCcw, Save, Trash2, Upload, WandSparkles } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Copy, ImagePlus, LoaderCircle, Plus, RotateCcw, Save, Trash2, Upload, WandSparkles } from "lucide-react";
 import CloudinaryMediaLibraryPicker from "./CloudinaryMediaLibraryPicker";
 
 const SLOTS = [
@@ -29,6 +29,7 @@ export default function AdminHomepageMediaManager() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [copiedProductKey, setCopiedProductKey] = useState("");
   const [uploadingKey, setUploadingKey] = useState("");
   const [adaptingHero, setAdaptingHero] = useState(false);
   const [adaptingSlideId, setAdaptingSlideId] = useState("");
@@ -56,6 +57,18 @@ export default function AdminHomepageMediaManager() {
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
+
+  async function copyStudioProductLink(product, key) {
+    if (!product?.slug) return;
+    try {
+      await navigator.clipboard.writeText(new URL("/shop/" + encodeURIComponent(product.slug), window.location.origin).toString());
+      setCopiedProductKey(key);
+      setNotice("Product link copied.");
+      setError("");
+    } catch {
+      setError("Could not copy this product link. Please try again.");
+    }
+  }
 
   function assignImage(key, asset) {
     setMedia((current) => ({ ...current, [key]: { ...current[key], url: asset.secureUrl, publicId: asset.cloudinaryPublicId, altText: asset.altText || "", width: asset.width || 0, height: asset.height || 0, ...(key === "hero_main" ? { desktopUrl: "", desktopPublicId: "", desktopWidth: 0, desktopHeight: 0 } : {}) } }));
@@ -326,10 +339,11 @@ export default function AdminHomepageMediaManager() {
                   </div>
                 </div>
                 <label className="admin-home-media-product-link">Link this hero outfit to a bespoke design
-                  <select value={slide.productId || ""} onChange={(event) => updateHeroSlide(index, { productId: event.target.value || "" })}>
+                  <select value={slide.productId || ""} onChange={(event) => { updateHeroSlide(index, { productId: event.target.value || "" }); setCopiedProductKey(""); }}>
                     <option value="">No linked design — explore collections</option>
                     {catalogueProducts.map((product) => <option key={product.id} value={product.id}>{product.name} · {product.category} · ₦{Number(product.price || 0).toLocaleString("en-NG")}</option>)}
                   </select>
+                  {slide.productId && (() => { const linkedProduct = catalogueProducts.find((product) => product.id === slide.productId); return linkedProduct ? <button type="button" className="admin-home-media-copy-link" onClick={() => copyStudioProductLink(linkedProduct, `slide-${slide.id || index}`)}><Copy size={13}/>{copiedProductKey === `slide-${slide.id || index}` ? "COPIED" : "COPY PRODUCT LINK"}</button> : null; })()}
                 </label>
                 {!slide.url && <p className="admin-hero-slide-warning">Choose the mobile/original image before saving this slide. The desktop image is optional.</p>}
               </article>
@@ -349,10 +363,11 @@ export default function AdminHomepageMediaManager() {
               <div className="admin-home-media-card-heading"><span>{slot.title}</span><small>{slot.ratio}</small></div>
               <div className="admin-home-media-location">{slot.location}</div>
               <label className="admin-home-media-product-link">{slot.key === "hero_main" ? "Link this hero to a design (optional)" : "Link this image to a design (required for price display)"}
-                <select required={slot.key !== "hero_main" && Boolean(item?.url)} value={item?.productId || ""} onChange={(event) => setMedia((current) => ({ ...current, [slot.key]: { ...current[slot.key], productId: event.target.value || "" } }))}>
+                <select required={slot.key !== "hero_main" && Boolean(item?.url)} value={item?.productId || ""} onChange={(event) => { setMedia((current) => ({ ...current, [slot.key]: { ...current[slot.key], productId: event.target.value || "" } })); setCopiedProductKey(""); }}>
                   <option value="">{slot.key === "hero_main" ? "No linked design — explore collections" : "Select a published design to show its price"}</option>
                   {catalogueProducts.map((product) => <option key={product.id} value={product.id}>{product.name} · {product.category} · ₦{Number(product.price || 0).toLocaleString("en-NG")}</option>)}
                 </select>
+                {item?.productId && (() => { const linkedProduct = catalogueProducts.find((product) => product.id === item.productId); return linkedProduct ? <button type="button" className="admin-home-media-copy-link" onClick={() => copyStudioProductLink(linkedProduct, slot.key)}><Copy size={13}/>{copiedProductKey === slot.key ? "COPIED" : "COPY PRODUCT LINK"}</button> : null; })()}
               </label>
               {slot.key !== "hero_main" && <small className="admin-home-media-price-hint">A published catalogue design with a valid price is required. Its garment type and price will appear directly on this image. The main hero/banner never displays a price.</small>}
               <div className="admin-home-media-preview">
