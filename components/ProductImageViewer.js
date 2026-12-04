@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { X } from "lucide-react";
+import { ProductPrice } from "./CurrencyProvider";
 
-export default function ProductImageViewer({ src, alt, className = "", sizes = "100vw", imageFit = "cover", productHref = "", customizeHref = "" }) {
+export default function ProductImageViewer({ src, alt, className = "", sizes = "100vw", imageFit = "cover", productHref = "", customizeHref = "", price = null }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -37,6 +38,7 @@ export default function ProductImageViewer({ src, alt, className = "", sizes = "
           {isVideo ? <video src={src} className="product-image-lightbox-video" controls autoPlay playsInline /> : <Image src={src} alt={alt} fill sizes="100vw" priority style={{ objectFit: "contain" }} />}
         </div>
         <p>{alt}</p>
+        {Number(price) > 0 && <div className="product-image-lightbox-price"><span>PRICE</span><strong><ProductPrice amount={price}/></strong></div>}
         <div className="product-image-lightbox-actions">
           {productHref && <Link className="product-image-lightbox-action product-image-lightbox-view-action" href={productHref}>VIEW DESIGN</Link>}
           {customizeHref && <Link className="product-image-lightbox-action" href={customizeHref}>CUSTOMISE THIS DESIGN</Link>}

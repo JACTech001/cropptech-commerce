@@ -1,6 +1,6 @@
 import { requireAppRole } from "../../../../lib/auth/user";
 import { prisma } from "../../../../lib/db";
-import { FIXED_GARMENT_PRICES, getProductPrice } from "../../../../lib/product-pricing";
+import { BESPOKE_PRODUCT_TYPES, getProductPrice } from "../../../../lib/product-pricing";
 
 const KEY = "homepage_featured_products";
 const ROLES = ["ADMIN", "SUPER_ADMIN"];
@@ -18,7 +18,7 @@ export async function GET() {
     const [setting, products] = await Promise.all([
       prisma.storeSetting.findUnique({ where: { key: KEY } }),
       prisma.product.findMany({
-        where: { status: "ACTIVE", productType: { in: Object.keys(FIXED_GARMENT_PRICES) } },
+        where: { status: "ACTIVE", productType: { in: BESPOKE_PRODUCT_TYPES } },
         orderBy: [{ updatedAt: "desc" }],
         include: {
           variants: { where: { isActive: true }, orderBy: [{ colour: "asc" }, { size: "asc" }] },
@@ -69,7 +69,7 @@ export async function PUT(request) {
 
   try {
     const products = productIds.length ? await prisma.product.findMany({
-      where: { id: { in: productIds }, status: "ACTIVE", productType: { in: Object.keys(FIXED_GARMENT_PRICES) } },
+      where: { id: { in: productIds }, status: "ACTIVE", productType: { in: BESPOKE_PRODUCT_TYPES } },
       include: {
         variants: { where: { isActive: true }, select: { stockQuantity: true } },
         images: { take: 1, select: { id: true } },

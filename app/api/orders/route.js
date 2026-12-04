@@ -3,26 +3,9 @@ import { Prisma } from "@prisma/client";
 import { decryptBankAccountNumber } from "../../../lib/security/bank-account-encryption";
 import { requireAppRole } from "../../../lib/auth/user";
 import { prisma } from "../../../lib/db";
-import { FIXED_GARMENT_PRICES, getProductPrice } from "../../../lib/product-pricing";
+import { BESPOKE_PRODUCT_TYPES, getProductPrice } from "../../../lib/product-pricing";
 
 const text = (value, max = 250) => typeof value === "string" ? value.trim().slice(0, max) : "";
-const measurementFields = {
-  SHIRTS: ["chest","waist","shoulder","sleeve","shirtLength","neck"],
-  TROUSERS: ["waist","hip","trouserLength","inseam"],
-  SHORTS: ["waist","hip","trouserLength"],
-  SETS: ["chest","waist","hip","shoulder","sleeve","shirtLength","trouserLength","inseam","neck"],
-  JACKETS: ["chest","waist","shoulder","sleeve","shirtLength","neck"],
-  DRESSES: ["chest","waist","hip","shoulder","sleeve","shirtLength"],
-  SKIRTS: ["waist","hip","trouserLength"],
-  BAGS: ["bagHeight","bagWidth","bagDepth","strapLength"],
-  SCARVES: ["length","width"],
-  HATS: ["headCircumference"],
-  BELTS: ["waist","length"],
-  JEWELLERY: ["length"],
-  ACCESSORIES: ["length","width"],
-  OTHER: ["length","width"],
-};
-
 function jsonError(message, status) {
   return Response.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
 }
@@ -130,7 +113,7 @@ export async function POST(request) {
       catch { throw new Error("BANK_ACCOUNT_ENCRYPTION_INVALID"); }
 
       const products = await tx.product.findMany({
-        where: { slug: { in: [...new Set(normalizedItems.map((item) => item.slug))] }, status: "ACTIVE", productType: { in: Object.keys(FIXED_GARMENT_PRICES) } },
+        where: { slug: { in: [...new Set(normalizedItems.map((item) => item.slug))] }, status: "ACTIVE", productType: { in: BESPOKE_PRODUCT_TYPES } },
         include: {
           variants: { where: { isActive: true } },
           images: true,
@@ -149,7 +132,9 @@ export async function POST(request) {
         );
         if (!variant) throw new Error("VARIANT_UNAVAILABLE");
 
-        const requiredMeasurements = measurementFields[product.productType] || measurementFields.OTHER;
+        const audience = product.category === "MEN" ? "Men" : product.category === "WOMEN" ? "Women" : "Unisex";
+        const measurementProfileFields = getMeasurementFields(product.productType, audience, product.measurementConfig || {});
+        const requiredMeasurements = measurementProfileFields.map(([key]) => key);
         if (requiredMeasurements.some(key => !Object.prototype.hasOwnProperty.call(item.customization.measurements, key))) {
           throw new Error("BESPOKE_MEASUREMENTS_REQUIRED");
         }
@@ -204,6 +189,12 @@ export async function POST(request) {
               measurementSnapshot: {
                 measurements: line.customization.measurements,
                 unit: line.customization.measurementUnit,
+                profile: {
+                  productType: line.product.productType,
+                  audience: line.product.category === "MEN" ? "Men" : line.product.category === "WOMEN" ? "Women" : "Unisex",
+                  configuration: line.product.measurementConfig || {},
+                  fields: getMeasurementFields(line.product.productType, line.product.category === "MEN" ? "Men" : line.product.category === "WOMEN" ? "Women" : "Unisex", line.product.measurementConfig || {}).map(([key, label]) => ({ key, label })),
+                },
               },
               customerRequest: line.customization.customerNote || null,
             },

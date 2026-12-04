@@ -5,26 +5,10 @@ import { useMemo, useState } from "react";
 import { ArrowLeft, ArrowUpRight, ShoppingBag } from "lucide-react";
 import { useCart } from "./CartProvider";
 import { ProductPrice } from "./CurrencyProvider";
-
-const measurementSets = {
-  SHIRTS: [["chest","Chest / bust"],["waist","Waist"],["shoulder","Shoulder width"],["sleeve","Sleeve length"],["shirtLength","Shirt length"],["neck","Neck"]],
-  TROUSERS: [["waist","Waist"],["hip","Hip"],["trouserLength","Trouser length"],["inseam","Inside leg"]],
-  SHORTS: [["waist","Waist"],["hip","Hip"],["trouserLength","Shorts length"]],
-  SETS: [["chest","Chest / bust"],["waist","Waist"],["hip","Hip"],["shoulder","Shoulder width"],["sleeve","Sleeve length"],["shirtLength","Top length"],["trouserLength","Trouser length"],["inseam","Inside leg"],["neck","Neck"]],
-  JACKETS: [["chest","Chest / bust"],["waist","Waist"],["shoulder","Shoulder width"],["sleeve","Sleeve length"],["shirtLength","Jacket length"],["neck","Neck"]],
-  DRESSES: [["chest","Bust"],["waist","Waist"],["hip","Hip"],["shoulder","Shoulder width"],["sleeve","Sleeve length"],["shirtLength","Dress length"]],
-  SKIRTS: [["waist","Waist"],["hip","Hip"],["trouserLength","Skirt length"]],
-  BAGS: [["bagHeight","Bag height"],["bagWidth","Bag width"],["bagDepth","Bag depth"],["strapLength","Strap length"]],
-  SCARVES: [["length","Scarf length"],["width","Scarf width"]],
-  HATS: [["headCircumference","Head circumference"]],
-  BELTS: [["waist","Waist"],["length","Belt length"]],
-  JEWELLERY: [["length","Item length"]],
-  ACCESSORIES: [["length","Item length"],["width","Item width"]],
-  OTHER: [["length","Item length"],["width","Item width"]],
-};
+import { getMeasurementFields } from "../lib/measurement-profiles";
 
 export default function CustomDesignRequestForm({ product, customerSignedIn }) {
-  const fields = measurementSets[product.productType] || measurementSets.OTHER;
+  const fields = getMeasurementFields(product.productType, product.audience, product.measurementConfig);
   const isGarment = ["SHIRTS","TROUSERS","SHORTS","SETS","JACKETS","DRESSES","SKIRTS"].includes(product.productType);
   const variants = useMemo(() => (product.variants || []).filter(variant => variant.isActive), [product.variants]);
   const colours = useMemo(() => [...new Set(variants.map(variant => variant.colour))], [variants]);
@@ -76,6 +60,7 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
       selectedOptions: Object.fromEntries(Object.entries(customValues).filter(([, value]) => Array.isArray(value) ? value.length : String(value ?? "").trim())),
       measurements: Object.fromEntries(fields.map(([key]) => [key, Number(measurements[key])])),
       measurementUnit: unit,
+      measurementProfile: { productType: product.productType, audience: product.audience, configuration: product.measurementConfig || {}, fields: fields.map(([key, label]) => ({ key, label })) },
       customerNote: note.trim(),
     };
     addItem(product, selectedVariant.size, selectedVariant.colour, customization, selectedVariant.id, selectedVariant.price);

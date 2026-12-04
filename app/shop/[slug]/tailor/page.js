@@ -5,7 +5,7 @@ import StorePageShell from "../../../../components/StorePageShell";
 import CustomDesignRequestForm from "../../../../components/CustomDesignRequestForm";
 import { getCurrentAppUser } from "../../../../lib/auth/user";
 import { prisma } from "../../../../lib/db";
-import { FIXED_GARMENT_PRICES, getProductPrice } from "../../../../lib/product-pricing";
+import { BESPOKE_PRODUCT_TYPES, getProductPrice } from "../../../../lib/product-pricing";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +13,7 @@ export default async function TailorProductPage({ params }) {
   const { slug } = await params;
   const [product, user] = await Promise.all([
     prisma.product.findFirst({
-      where: { slug, status: "ACTIVE", productType: { in: Object.keys(FIXED_GARMENT_PRICES) } },
+      where: { slug, status: "ACTIVE", productType: { in: BESPOKE_PRODUCT_TYPES } },
       include: {
         images: { orderBy: { sortOrder: "asc" }, take: 1 },
         customizationOptions: { where: { isActive: true }, orderBy: { sortOrder: "asc" } },
@@ -51,6 +51,7 @@ export default async function TailorProductPage({ params }) {
           name: product.name,
           slug: product.slug,
           productType: product.productType,
+          measurementConfig: product.measurementConfig || {},
           category: product.productType === "SETS" ? "Full set" : product.productType.charAt(0) + product.productType.slice(1).toLowerCase(),
           audience: product.category === "MEN" ? "Men" : product.category === "WOMEN" ? "Women" : "Unisex",
           image: product.images[0].secureUrl,

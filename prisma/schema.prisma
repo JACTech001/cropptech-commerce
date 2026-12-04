@@ -289,6 +289,7 @@ model Product {
   description String          @db.Text
   category    ProductCategory
   productType String          @default("OTHER")
+  measurementConfig Json?
   status      ProductStatus   @default(DRAFT)
   isFeatured  Boolean         @default(false)
   createdAt   DateTime        @default(now())
