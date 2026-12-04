@@ -326,7 +326,7 @@ export default function AdminProductsManager() {
                   <button type="button" className="admin-remove-variant" aria-label="Remove variant from this edit" onClick={() => removeVariant(index)}><Trash2 size={15}/></button>
                 </div>
               ))}
-              <p className="admin-muted">Fixed prices: Shirts / Tops ₦40,000 · Shorts ₦40,000 · Trousers ₦40,000 · Full set (Top + Bottom) ₦80,000. The price is assigned automatically and is not entered for each size or colour. These options describe the bespoke design, not ready-made stock.</p>
+              <p className="admin-muted">Prices: Shirts / Tops ₦40,000 · Shorts ₦40,000 · Trousers ₦40,000 · Full set (Top + Bottom) ₦80,000. The price is assigned automatically and is not entered for each size or colour. These options describe the bespoke design, not ready-made stock.</p>
             </div>
 
             <div className="admin-editor-section">
