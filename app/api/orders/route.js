@@ -90,20 +90,8 @@ export async function POST(request) {
   try {
     const result = await prisma.$transaction(async (tx) => {
       await tx.idempotencyRecord.create({ data: { customerId: access.user.id, scope, key: idempotencyKey, requestHash } });
-      const matchingLocations = await tx.shippingZoneLocation.findMany({
-        where: {
-          state: { equals: state, mode: "insensitive" },
-          OR: [{ city: { equals: city, mode: "insensitive" } }, { city: null }],
-        },
-        include: { zone: { include: { rates: { where: { isActive: true } } } } },
-      });
-      const rates = matchingLocations.filter((location) => location.zone.isActive)
-        .flatMap((location) => location.zone.rates);
-      const uniqueRates = [...new Map(rates.map((rate) => [rate.id, rate])).values()];
-      if (uniqueRates.length !== 1) {
-        throw new Error(uniqueRates.length === 0 ? "DELIVERY_NOT_CONFIGURED" : "DELIVERY_RATE_AMBIGUOUS");
-      }
-      const shippingRate = uniqueRates[0];
+      // Nationwide delivery is free. Keep a zero shipping amount on the order snapshot.
+      const shippingFee = new Prisma.Decimal(0);
 
       const bankAccounts = await tx.bankAccount.findMany({ where: { isActive: true }, orderBy: { createdAt: "desc" } });
       if (bankAccounts.length !== 1) throw new Error(bankAccounts.length === 0 ? "PAYMENT_ACCOUNT_NOT_CONFIGURED" : "PAYMENT_ACCOUNT_AMBIGUOUS");
@@ -202,7 +190,7 @@ export async function POST(request) {
         });
       }
 
-      const total = subtotal.add(shippingRate.fee);
+      const total = subtotal;
       const order = await tx.order.create({
         data: {
           orderNumber,
@@ -211,7 +199,7 @@ export async function POST(request) {
           paymentStatus: "UNPAID",
           currency: "NGN",
           subtotal,
-          shippingFee: shippingRate.fee,
+          shippingFee,
           discountTotal: 0,
           total,
           recipientName,
@@ -286,8 +274,6 @@ export async function POST(request) {
       }
     }
     const known = {
-      DELIVERY_NOT_CONFIGURED: [409, "Delivery is not yet configured for this location. Please contact the store before placing your order."],
-      DELIVERY_RATE_AMBIGUOUS: [409, "The delivery rate for this location needs store review. Please contact the store."],
       PAYMENT_ACCOUNT_NOT_CONFIGURED: [503, "The store has not configured a payment account yet. Please try again later."],
       PAYMENT_ACCOUNT_AMBIGUOUS: [503, "The store payment settings need review. Please try again later."],
       BANK_ACCOUNT_ENCRYPTION_INVALID: [503, "The store payment account is not configured correctly. Please contact the store."],
