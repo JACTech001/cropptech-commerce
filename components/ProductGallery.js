@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import ProductImageViewer from "./ProductImageViewer";
 
-export default function ProductGallery({ images, name, tag, customizeHref = "" }) {
+export default function ProductGallery({ images, name, tag, productHref = "", customizeHref = "" }) {
   const [active, setActive] = useState(0);
   const selected = images[active] || images[0];
   if (!selected) return null;
@@ -18,6 +18,7 @@ export default function ProductGallery({ images, name, tag, customizeHref = "" }
         className="product-detail-image product-gallery-main"
         sizes="(max-width: 760px) 100vw, 55vw"
         tag={tag}
+        productHref={productHref}
         imageFit="contain"
         customizeHref={customizeHref}
       />

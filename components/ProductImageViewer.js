@@ -3,11 +3,23 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { X } from "lucide-react";
+import { Copy, X } from "lucide-react";
 import { ProductPrice } from "./CurrencyProvider";
 
 export default function ProductImageViewer({ src, alt, className = "", sizes = "100vw", imageFit = "cover", productHref = "", customizeHref = "", price = null }) {
   const [open, setOpen] = useState(false);
+  const [copyStatus, setCopyStatus] = useState("");
+
+  async function copyProductLink() {
+    if (!productHref) return;
+    try {
+      const shareUrl = new URL(productHref, window.location.origin).toString();
+      await navigator.clipboard.writeText(shareUrl);
+      setCopyStatus("COPIED");
+    } catch {
+      setCopyStatus("COPY FAILED");
+    }
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -41,6 +53,7 @@ export default function ProductImageViewer({ src, alt, className = "", sizes = "
         {Number(price) > 0 && <div className="product-image-lightbox-price"><span>PRICE</span><strong><ProductPrice amount={price}/></strong></div>}
         <div className="product-image-lightbox-actions">
           {productHref && <Link className="product-image-lightbox-action product-image-lightbox-view-action" href={productHref}>VIEW DESIGN</Link>}
+          {productHref && <button type="button" className="product-image-lightbox-action product-image-lightbox-copy-action" onClick={copyProductLink}><Copy size={14}/>{copyStatus || "COPY PRODUCT LINK"}</button>}
           {customizeHref && <Link className="product-image-lightbox-action" href={customizeHref}>CUSTOMISE THIS DESIGN</Link>}
         </div>
       </div>}
