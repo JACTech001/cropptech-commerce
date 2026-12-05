@@ -27,7 +27,12 @@ export default function AdminReviewsManager() {
     } catch (cause) { setError(cause.message); }
     finally { setBusy(""); }
   }
-  async function removeReview(id) {\n    if (!window.confirm("Permanently remove this review? This cannot be undone.")) return;\n    setBusy(id); setError("");\n    try { const response = await fetch("/api/admin/reviews", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) }); const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.error || "Review could not be removed."); await load(); } catch (cause) { setError(cause.message); } finally { setBusy(""); }\n  }\n  const visible = reviews.filter((item) => filter === "ALL" || item.status === filter);
+  async function removeReview(id) {
+    if (!window.confirm("Permanently remove this review? This cannot be undone.")) return;
+    setBusy(id); setError("");
+    try { const response = await fetch("/api/admin/reviews", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) }); const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.error || "Review could not be removed."); await load(); } catch (cause) { setError(cause.message); } finally { setBusy(""); }
+  }
+  const visible = reviews.filter((item) => filter === "ALL" || item.status === filter);
   const counts = { PENDING: reviews.filter((item) => item.status === "PENDING").length, PUBLISHED: reviews.filter((item) => item.status === "PUBLISHED").length, HIDDEN: reviews.filter((item) => item.status === "HIDDEN").length };
   return <main className="admin-page admin-route-page"><div className="admin-wrap">
     <div className="admin-heading"><div><p className="eyebrow">CUSTOMER EXPERIENCE / MODERATION</p><h1>Customer <em>reviews</em></h1><p>Review customer feedback before it appears on the storefront.</p></div></div>
