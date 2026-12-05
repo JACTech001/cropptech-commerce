@@ -33,7 +33,7 @@ export default async function CustomerSupportPage() {
       <CustomerPageHeader backHref="/account" backLabel="MY ACCOUNT"/>
       <div className="account-wrap">
         <div className="account-heading">
-          <p className="eyebrow">CROPPTECH COMMERCE / CUSTOMER CARE</p>
+          <p className="eyebrow">CUSTOMER CARE</p>
           <h1>How can we <em>help?</em></h1>
         </div>
         <CustomerSupportWorkspace initialTickets={tickets.map((ticket) => ({...ticket, createdAt: ticket.createdAt.toISOString(), updatedAt: ticket.updatedAt.toISOString()}))} orders={orders}/>
