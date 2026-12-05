@@ -126,9 +126,6 @@ export default async function AccountPage() {
             </summary>
             <div className="account-accordion-content">
               <div className="account-profile-details">
-                <p className="eyebrow">YOUR CUSTOMER PROFILE</p>
-                <h2>{user.fullName || "CroppTech customer"}</h2>
-                <p className="account-email">{user.email}</p>
                 <span className="account-member-label">CUSTOMER ACCOUNT</span>
               </div>
               <div className="account-profile-actions">
@@ -171,7 +168,7 @@ export default async function AccountPage() {
               <div className="account-section-heading">
                 <div>
                   <p className="eyebrow">YOUR PURCHASES</p>
-                  <h2>Recent orders <span>({orders.length})</span></h2>
+                  <h2>Recent orders</h2>
                 </div>
                 <Link href="/shop" className="account-shop-link">SHOP COLLECTION <ArrowUpRight size={14} /></Link>
               </div>
