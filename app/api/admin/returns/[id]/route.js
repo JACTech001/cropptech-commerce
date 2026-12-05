@@ -1,5 +1,6 @@
 import { requireAppRole } from "../../../../../lib/auth/user";
 import { prisma } from "../../../../../lib/db";
+import { getNextRefundStatus, getNextReturnStatus } from "../../../../../lib/returns-refunds-status.js";
 
 const fail = (message, status = 400) => Response.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
 
@@ -20,12 +21,7 @@ export async function PATCH(request, context) {
       if (type === "RETURN") {
         const current = await tx.returnRequest.findUnique({ where: { id }, include: { order: { select: { orderNumber: true, customerId: true } } } });
         if (!current) throw new Error("RECORD_NOT_FOUND");
-        const transitions = {
-          SUBMITTED: { UNDER_REVIEW: "UNDER_REVIEW", APPROVE: "APPROVED", REJECT: "REJECTED" },
-          UNDER_REVIEW: { APPROVE: "APPROVED", REJECT: "REJECTED" },
-          APPROVED: { COMPLETE: "COMPLETED" },
-        };
-        const next = transitions[current.status]?.[action];
+        const next = getNextReturnStatus(current.status, action);
         if (!next) throw new Error("INVALID_TRANSITION");
         const updated = await tx.returnRequest.update({
           where: { id },
@@ -43,14 +39,7 @@ export async function PATCH(request, context) {
 
       const current = await tx.refund.findUnique({ where: { id }, include: { payment: { include: { order: { select: { orderNumber: true, customerId: true } } } } } });
       if (!current) throw new Error("RECORD_NOT_FOUND");
-      const transitions = {
-        REQUESTED: { UNDER_REVIEW: "UNDER_REVIEW", APPROVE: "APPROVED", REJECT: "REJECTED" },
-        UNDER_REVIEW: { APPROVE: "APPROVED", REJECT: "REJECTED" },
-        APPROVED: { PROCESS: "PROCESSING", REJECT: "REJECTED" },
-        PROCESSING: { COMPLETE: "COMPLETED", FAIL: "FAILED" },
-        FAILED: { RETRY: "PROCESSING" },
-      };
-      const next = transitions[current.status]?.[action];
+      const next = getNextRefundStatus(current.status, action);
       if (!next) throw new Error("INVALID_TRANSITION");
       if (next === "COMPLETED" && !externalReference) throw new Error("REFERENCE_REQUIRED");
       if (next === "COMPLETED") {
