@@ -36,3 +36,18 @@ export async function PATCH(request) {
   });
   return reply({ review, message: status === "PUBLISHED" ? "Review published." : "Review hidden." });
 }
+
+export async function DELETE(request) {
+  const access = await requireAppRole(["ADMIN", "SUPER_ADMIN"]);
+  if (access.status !== 200) return reply({ error: "You are not authorised to remove reviews." }, access.status);
+  const body = await request.json().catch(() => null);
+  const id = typeof body?.id === "string" ? body.id.trim() : "";
+  if (!id) return reply({ error: "A review ID is required." }, 400);
+  const existing = await prisma.customerReview.findUnique({ where: { id }, select: { id: true, status: true, reviewType: true } });
+  if (!existing) return reply({ error: "Review not found." }, 404);
+  await prisma.$transaction([
+    prisma.adminAuditLog.create({ data: { actorId: access.user.id, action: "CUSTOMER_REVIEW_REMOVED", entityType: "CustomerReview", entityId: id, metadata: { previousStatus: existing.status, reviewType: existing.reviewType } } }),
+    prisma.customerReview.delete({ where: { id } }),
+  ]);
+  return reply({ message: "Review removed." });
+}
