@@ -1,8 +1,8 @@
 import { requireAppRole } from "../../../../lib/auth/user";
 import { prisma } from "../../../../lib/db";
+import { canTransitionProductionStatus, PRODUCTION_STATUS_TRANSITIONS } from "../../../../lib/production-status.js";
 
 const roles = ["ADMIN", "SUPER_ADMIN"];
-const statuses = ["AWAITING_REVIEW", "AWAITING_QUOTE", "AWAITING_CUSTOMER_APPROVAL", "CONFIRMED", "IN_PROGRESS", "QUALITY_CHECK", "READY_FOR_DISPATCH", "DISPATCHED", "DELIVERED", "CANCELLED"];
 const reply = (body, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
 export async function GET() {
@@ -40,25 +40,46 @@ export async function PATCH(request) {
   if (access.status !== 200) return reply({ error: "You are not authorised to update production jobs." }, access.status);
   const body = await request.json().catch(() => null);
   const id = typeof body?.id === "string" ? body.id.trim() : "";
+  const expectedStatus = typeof body?.expectedStatus === "string" ? body.expectedStatus : "";
+  const expectedUpdatedAt = typeof body?.expectedUpdatedAt === "string" ? new Date(body.expectedUpdatedAt) : null;
   const productionStatus = body?.productionStatus;
   const internalNotes = typeof body?.internalNotes === "string" ? body.internalNotes.trim().slice(0, 4000) : "";
   const targetCompletionAt = body?.targetCompletionAt ? new Date(body.targetCompletionAt) : null;
-  if (!id || !statuses.includes(productionStatus)) return reply({ error: "Choose a valid production status." }, 400);
+
+  if (!id || !PRODUCTION_STATUS_TRANSITIONS[expectedStatus] || !expectedUpdatedAt || Number.isNaN(expectedUpdatedAt.getTime())) {
+    return reply({ error: "This production record is out of date. Refresh the page and try again." }, 400);
+  }
+  if (!canTransitionProductionStatus(expectedStatus, productionStatus)) {
+    return reply({ error: "That production stage is not a valid next step. Refresh the record and choose an available stage." }, 409);
+  }
   if (body?.targetCompletionAt && Number.isNaN(targetCompletionAt.getTime())) return reply({ error: "Enter a valid target completion date." }, 400);
+
   try {
-    const existing = await prisma.productionJob.findUnique({ where: { id }, include: { orderItem: { include: { order: true } } } });
-    if (!existing) return reply({ error: "Production job not found." }, 404);
     const updated = await prisma.$transaction(async tx => {
-      const job = await tx.productionJob.update({
+      const existing = await tx.productionJob.findUnique({
         where: { id },
+        include: { orderItem: { include: { order: true } } },
+      });
+      if (!existing) throw new Error("PRODUCTION_JOB_NOT_FOUND");
+
+      const claimed = await tx.productionJob.updateMany({
+        where: { id, productionStatus: expectedStatus, updatedAt: expectedUpdatedAt },
         data: {
           productionStatus,
           internalNotes: internalNotes || null,
           targetCompletionAt,
-          completedAt: productionStatus === "DELIVERED" ? new Date() : productionStatus === "CANCELLED" ? existing.completedAt : null,
+          completedAt: productionStatus === "DELIVERED"
+            ? (existing.productionStatus === "DELIVERED" ? existing.completedAt : new Date())
+            : productionStatus === "CANCELLED" ? existing.completedAt : null,
         },
-        select: { id: true, productionStatus: true, internalNotes: true, targetCompletionAt: true, completedAt: true },
       });
+      if (claimed.count !== 1) throw new Error("PRODUCTION_JOB_CHANGED");
+
+      const job = await tx.productionJob.findUnique({
+        where: { id },
+        select: { id: true, productionStatus: true, internalNotes: true, targetCompletionAt: true, completedAt: true, updatedAt: true },
+      });
+
       if (existing.productionStatus !== productionStatus) {
         await tx.adminAuditLog.create({
           data: {
@@ -80,9 +101,19 @@ export async function PATCH(request) {
         });
       }
       return job;
-    });
-    return reply({ job: { ...updated, targetCompletionAt: updated.targetCompletionAt?.toISOString() || null, completedAt: updated.completedAt?.toISOString() || null } });
+    }, { isolationLevel: "Serializable" });
+
+    return reply({ job: {
+      ...updated,
+      targetCompletionAt: updated.targetCompletionAt?.toISOString() || null,
+      completedAt: updated.completedAt?.toISOString() || null,
+      updatedAt: updated.updatedAt.toISOString(),
+    } });
   } catch (error) {
+    if (error?.message === "PRODUCTION_JOB_NOT_FOUND") return reply({ error: "Production job not found." }, 404);
+    if (error?.message === "PRODUCTION_JOB_CHANGED" || error?.code === "P2034") {
+      return reply({ error: "Another admin has updated this production job. Refresh it before saving again." }, 409);
+    }
     console.error("Production job update failed:", error);
     return reply({ error: "The production update could not be saved." }, 500);
   }
