@@ -61,6 +61,7 @@ export async function POST(request) {
     });
     return reply({ review, message: "Thank you. Your review has been submitted for moderation." }, 201);
   } catch (error) {
+    if (error?.code === "P2002") return reply({ error: "You have already submitted this review for that order." }, 409);
     console.error("Customer review submission failed:", error);
     return reply({ error: "Your review could not be submitted right now. Please try again." }, 500);
   }
