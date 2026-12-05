@@ -23,15 +23,21 @@ function error(message, status = 400) {
 }
 
 export async function GET() {
-  const access = await requireAppRole(ROLES);
-  if (access.status !== 200) return error("You are not authorised to manage homepage images.", access.status);
-  const setting = await prisma.storeSetting.findUnique({ where: { key: KEY } });
-  return Response.json({ media: setting?.value && typeof setting.value === "object" ? setting.value : {} }, {
-    headers: { "Cache-Control": "no-store" },
-  });
+  try {
+    const access = await requireAppRole(ROLES);
+    if (access.status !== 200) return error("You are not authorised to manage homepage images.", access.status);
+    const setting = await prisma.storeSetting.findUnique({ where: { key: KEY } });
+    return Response.json({ media: setting?.value && typeof setting.value === "object" ? setting.value : {} }, {
+      headers: { "Cache-Control": "no-store" },
+    });
+  } catch (cause) {
+    console.error("Homepage media load failed:", cause);
+    return error("Homepage image settings could not be loaded. Please refresh and try again.", 500);
+  }
 }
 
 export async function PUT(request) {
+  try {
   const access = await requireAppRole(ROLES);
   if (access.status !== 200) return error("You are not authorised to manage homepage images.", access.status);
 
@@ -147,5 +153,9 @@ export async function PUT(request) {
   } catch (cause) {
     console.error("Homepage media save failed:", cause);
     return error("Homepage image settings could not be saved.", 500);
+  }
+  } catch (cause) {
+    console.error("Homepage media request failed:", cause);
+    return error("Homepage image settings could not be saved. Please try again.", 500);
   }
 }
