@@ -37,6 +37,7 @@ export default function ShopPage() {
     const params = new URLSearchParams(window.location.search);
     const collection = (params.get("collection") || "all").toLowerCase();
     if (collection === "linen") startTransition(() => { setCollectionMode("linen"); setAudience("All"); });
+    else if (collection === "featured") startTransition(() => { setCollectionMode("all"); setAudience("Featured"); });
     else if (["men", "women", "unisex"].includes(collection)) startTransition(() => { setCollectionMode("all"); setAudience(collection.charAt(0).toUpperCase() + collection.slice(1)); });
     const selectedCategory = params.get("category");
     if (selectedCategory) startTransition(() => setCategory(selectedCategory));
