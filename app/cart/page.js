@@ -23,7 +23,7 @@ export default function CartPage() {
         <label className="cart-item-check" aria-label={"Include " + item.name + " in order"}><input type="checkbox" checked={item.selected !== false} onChange={() => toggleItem(item.key)}/><span></span></label>
         <Link href={"/shop/" + item.slug} className="cart-item-image"><Image src={item.image} alt={item.name} fill sizes="110px" style={{objectFit:"cover"}}/></Link>
         <div className="cart-item-details"><p>{item.audience} / {item.category}</p><h2><Link href={"/shop/" + item.slug}>{item.name}</Link></h2><span>{item.tone} · Size {item.size}</span>
-          {!item.customization?.measurements && <p className="cart-bespoke-missing">Bespoke measurements are still required. <Link href={"/shop/" + item.slug + "/tailor"}>Complete this design</Link>.</p>}
+          {!item.customization?.measurements && <p className="cart-bespoke-missing">Bespoke measurements are still required. <Link href={"/shop/" + item.slug + "/tailor?edit=" + encodeURIComponent(item.key)}>Customize this item</Link>.</p>}
           {item.customization && <div className="cart-bespoke-details">
             <strong>BESPOKE DETAILS</strong>
             <p>Measurements ({item.customization.measurementUnit || "CM"}): {Object.entries(item.customization.measurements || {}).map(([key,value]) => title(key) + " " + value).join(" · ")}</p>
