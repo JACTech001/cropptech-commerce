@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ArrowLeft, ArrowUpRight, Check, Info, UserRound } from "lucide-react";
 import StorePageShell from "../../../components/StorePageShell";
 import ProductGallery from "../../../components/ProductGallery";
+import ProductPurchaseActions from "../../../components/ProductPurchaseActions";
 import { CartLink } from "../../../components/CartProvider";
 import { CurrencySelector, ProductPrice } from "../../../components/CurrencyProvider";
 import { prisma } from "../../../lib/db";
@@ -63,6 +64,7 @@ export default async function ProductDetailPage({ params }) {
   const colours = allColours.filter((value) => value !== "Standard");
   const product = {
     id: record.id,
+    productType: record.productType,
     name: record.name,
     slug: record.slug,
     description: record.description,
@@ -109,9 +111,9 @@ export default async function ProductDetailPage({ params }) {
           <p className="product-detail-kicker">THE BESPOKE COLLECTION</p>
           <h1>{product.name}</h1>
           {product.colours.length > 0 && <p className="product-detail-tone">{product.colours.join(" · ")} colour options</p>}
-          {product.price !== null ? <><p className="product-detail-price"><ProductPrice amount={product.price} /></p><p className="product-price-note">Fixed garment price · select your size and colour in the order form</p></> : <p className="product-detail-price">PRICE ON REQUEST</p>}
+          {product.price !== null ? <><p className="product-detail-price"><ProductPrice amount={product.price} /></p><p className="product-price-note">Select your size and colour before adding this design to your cart.</p></> : <p className="product-detail-price">PRICE ON REQUEST</p>}
           <div className="product-detail-rule" />
-          <div className="product-tailor-panel"><p className="eyebrow">BESPOKE ORDER</p><h2>Make this design yours.</h2><p>Choose your design details and enter your measurements before adding it to your cart. Your selected price and bespoke specifications will be carried into checkout.</p><Link href={"/shop/" + product.slug + "/tailor"} className="product-tailor-link">CUSTOMISE & ORDER <ArrowUpRight size={16}/></Link><p className="product-tailor-extra">Looking for a design beyond this piece? <Link href="/contact">Make a custom design request</Link>.</p></div>
+          <ProductPurchaseActions product={product} customizeHref={"/shop/" + product.slug + "/tailor"} />
 
           <div className="product-detail-description-block">
             <p className="eyebrow">ABOUT THIS DESIGN</p>

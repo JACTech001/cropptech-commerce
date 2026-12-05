@@ -137,7 +137,7 @@ export default function CheckoutPage() {
               </section>
 
               {error && <p className="checkout-error" role="alert">{error}</p>}
-              <LoadingButton className="checkout-primary checkout-submit" type="submit" loading={submitting} loadingText="PLACING YOUR ORDER">PLACE ORDER <ArrowUpRight size={17}/></LoadingButton>
+              <LoadingButton className="checkout-primary checkout-submit" type="submit" loading={submitting} loadingText="PREPARING YOUR ORDER">CONTINUE TO PAYMENT <ArrowUpRight size={17}/></LoadingButton>
               <p className="checkout-disclaimer">No payment is taken here. After the server confirms your items and prices, you will receive an order number and secure bank-transfer instructions. Delivery is free nationwide. Your payment is only confirmed after an admin verifies the transfer.</p>
             </form>
 
