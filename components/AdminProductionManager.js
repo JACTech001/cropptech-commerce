@@ -3,21 +3,10 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Save } from "lucide-react";
+import { PRODUCTION_STATUS_TRANSITIONS } from "../lib/production-status.js";
 
-const transitions = {
-  AWAITING_REVIEW: ["AWAITING_QUOTE", "CONFIRMED", "CANCELLED"],
-  AWAITING_QUOTE: ["AWAITING_CUSTOMER_APPROVAL", "CANCELLED"],
-  AWAITING_CUSTOMER_APPROVAL: ["CONFIRMED", "CANCELLED"],
-  CONFIRMED: ["IN_PROGRESS", "CANCELLED"],
-  IN_PROGRESS: ["QUALITY_CHECK", "CANCELLED"],
-  QUALITY_CHECK: ["IN_PROGRESS", "READY_FOR_DISPATCH", "CANCELLED"],
-  READY_FOR_DISPATCH: ["DISPATCHED", "CANCELLED"],
-  DISPATCHED: ["DELIVERED"],
-  DELIVERED: [],
-  CANCELLED: [],
-};
 const label = value => value.toLowerCase().replaceAll("_", " ").replace(/\b\w/g, letter => letter.toUpperCase());
-const allStatuses = Object.keys(transitions);
+const allStatuses = Object.keys(PRODUCTION_STATUS_TRANSITIONS);
 
 export default function AdminProductionManager({ initialJobs = [] }) {
   const [jobs, setJobs] = useState(initialJobs);
@@ -59,7 +48,7 @@ export default function AdminProductionManager({ initialJobs = [] }) {
         const order = job.orderItem.order;
         const product = job.orderItem.product;
         const draft = drafts[job.id] || {};
-        const availableStatuses = [job.productionStatus, ...(transitions[job.productionStatus] || [])];
+        const availableStatuses = [job.productionStatus, ...(PRODUCTION_STATUS_TRANSITIONS[job.productionStatus] || [])];
         return <article className="admin-production-card" key={job.id}>
           <div className="admin-production-product">
             {product?.images?.[0]?.secureUrl && <img src={product.images[0].secureUrl} alt={product.name}/>}
