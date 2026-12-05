@@ -46,6 +46,8 @@ export async function PUT(request) {
   try { body = await request.json(); } catch { return error("Invalid homepage image settings."); }
   if (!body || typeof body.media !== "object" || Array.isArray(body.media)) return error("Provide valid homepage image settings.");
 
+  const rawSlides = Array.isArray(body.media.hero_slides) ? body.media.hero_slides.slice(0, 8) : [];
+  if (Array.isArray(body.media.hero_slides) && body.media.hero_slides.length > 8) return error("You can add up to 8 additional hero slides.");
   const requestedProductIds = [...new Set([
     ...SLOT_KEYS.map((key) => body.media[key]?.productId),
     ...(Array.isArray(body.media.hero_slides) ? body.media.hero_slides.map((slide) => slide?.productId) : []),
@@ -76,6 +78,13 @@ export async function PUT(request) {
       if (!linkedProduct || !linkedProduct.variants.length || !Number.isFinite(linkedProduct.displayPrice) || linkedProduct.displayPrice <= 0) {
         return error("Link every Store Front Studio product image to a published catalogue design with a valid price. The main hero/banner is excluded.");
       }
+    }
+  }
+  for (const item of rawSlides) {
+    if (!item?.url) continue;
+    const linkedProduct = activeProductsById.get(item.productId);
+    if (!linkedProduct || !linkedProduct.variants.length || !Number.isFinite(linkedProduct.displayPrice) || linkedProduct.displayPrice <= 0) {
+      return error("Link every additional hero outfit image to a published catalogue design with a valid price. The main hero/banner is excluded.");
     }
   }
 
@@ -116,8 +125,6 @@ export async function PUT(request) {
     };
   }
 
-  const rawSlides = Array.isArray(body.media.hero_slides) ? body.media.hero_slides.slice(0, 8) : [];
-  if (Array.isArray(body.media.hero_slides) && body.media.hero_slides.length > 8) return error("You can add up to 8 additional hero slides.");
   const slides = [];
   for (const item of rawSlides) {
     if (!item || !item.url) continue;
