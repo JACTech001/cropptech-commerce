@@ -29,6 +29,9 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
   const { items, addItem, updateItem, count, ready } = useCart();
   const editingItem = items.find(item => item.key === editKey);
 
+  const requestedSize = searchParams.get("size");
+  const requestedColour = searchParams.get("colour");
+
   useEffect(() => {
     if (!ready || !editingItem) return;
     setColour(editingItem.tone || colours[0] || "");
@@ -37,7 +40,19 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
     setMeasurements(editingItem.customization?.measurements || {});
     setCustomValues(editingItem.customization?.selectedOptions || {});
     setNote(editingItem.customization?.customerNote || "");
-  }, [ready, editKey]);
+  }, [ready, editKey, editingItem, colours]);
+
+  useEffect(() => {
+    if (editKey || (!requestedSize && !requestedColour)) return;
+    const match = variants.find(variant =>
+      (!requestedColour || variant.colour.toLowerCase() === requestedColour.toLowerCase()) &&
+      (!requestedSize || variant.size.toLowerCase() === requestedSize.toLowerCase())
+    );
+    if (match) {
+      setColour(match.colour);
+      setSize(match.size);
+    }
+  }, [editKey, requestedSize, requestedColour, variants]);
 
   const missingRequiredOption = product.customizationOptions.some(option => {
     const value = customValues[option.key];
