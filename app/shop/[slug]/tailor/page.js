@@ -28,10 +28,6 @@ export default async function TailorProductPage({ params }) {
   }
 
   const customerSignedIn = Boolean(user && user.isActive && user.role === "CUSTOMER");
-  const lowestPrice = getProductPrice(product.productType, product.variants.reduce((lowest, variant) => {
-    const amount = Number(variant.price);
-    return Number.isFinite(amount) && amount > 0 ? (lowest === null ? amount : Math.min(lowest, amount)) : lowest;
-  }, null));
   return (
     <main className="custom-design-page">
       <header className="shop-topbar">
@@ -55,7 +51,6 @@ export default async function TailorProductPage({ params }) {
           category: product.productType === "SETS" ? "Full set" : product.productType.charAt(0) + product.productType.slice(1).toLowerCase(),
           audience: product.category === "MEN" ? "Men" : product.category === "WOMEN" ? "Women" : "Unisex",
           image: product.images[0].secureUrl,
-          price: lowestPrice,
           variants: product.variants.map(variant => ({ id: variant.id, sku: variant.sku, size: variant.size, colour: variant.colour, price: getProductPrice(product.productType, variant.price), isActive: variant.isActive })),
           customizationOptions: product.customizationOptions.map(option => ({ id: option.id, key: option.key, label: option.label, type: option.type, configuration: option.configuration, isRequired: option.isRequired })),
         }} customerSignedIn={customerSignedIn}/>
