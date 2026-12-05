@@ -21,11 +21,10 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
   const [customValues, setCustomValues] = useState({});
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
-  const [added, setAdded] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
   const editKey = searchParams.get("edit");
-  const { items, addItem, updateItem, count, ready } = useCart();
+  const { items, addItem, updateItem, ready } = useCart();
   const editingItem = items.find(item => item.key === editKey);
 
   const requestedSize = searchParams.get("size");
@@ -63,7 +62,6 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
   function changeColour(value) {
     setColour(value);
     setSize(variants.find(variant => variant.colour === value)?.size || "");
-    setAdded(false);
   }
 
   function submit(event) {
@@ -98,7 +96,7 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
       return;
     }
     addItem(product, selectedVariant.size, selectedVariant.colour, customization, selectedVariant.id, selectedVariant.price);
-    setAdded(true);
+    router.push("/checkout");
   }
 
   return (
@@ -112,7 +110,7 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
         <h3>Choose your design details.</h3>
         <div className="custom-form-fields">
           {colours.length > 1 && <label className="custom-product-option">COLOUR<select value={colour} onChange={event => changeColour(event.target.value)} required>{colours.map(value => <option key={value} value={value}>{value}</option>)}</select></label>}
-          <label className="custom-product-option">SIZE<select value={size} onChange={event => { setSize(event.target.value); setAdded(false); }} required>{sizesForColour.map(variant => <option key={variant.id} value={variant.size}>{variant.size}</option>)}</select></label>
+          <label className="custom-product-option">SIZE<select value={size} onChange={event => { setSize(event.target.value); }} required>{sizesForColour.map(variant => <option key={variant.id} value={variant.size}>{variant.size}</option>)}</select></label>
         </div>
         {selectedVariant && <p className="product-purchase-availability">Price · <strong><ProductPrice amount={selectedVariant.price}/></strong></p>}
         {product.customizationOptions?.length > 0 && <div className="custom-form-fields">
@@ -142,8 +140,7 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
 
       {!customerSignedIn && <p className="custom-signin-note">Please <Link href={"/auth/sign-in?redirectTo=" + encodeURIComponent("/shop/" + product.slug + "/tailor" + (editKey ? "?edit=" + editKey : ""))}>sign in</Link> before adding your bespoke design to the cart.</p>}
       {error && <p className="checkout-error" role="alert">{error}</p>}
-      <button className="checkout-primary custom-submit" type="submit" disabled={!canAdd}><ShoppingBag size={17}/> {editKey ? "SAVE CUSTOMIZATION" : "ADD BESPOKE DESIGN TO CART"} <ArrowUpRight size={17}/></button>
-      {added && <div className="custom-request-success"><p className="eyebrow">ADDED TO YOUR CART</p><h2>Your bespoke design is in your <em>cart.</em></h2><p>Your measurements and design choices have been saved with this cart item.</p><Link href="/cart" className="checkout-primary">VIEW CART ({count}) <ArrowUpRight size={16}/></Link></div>}
+      <button className="checkout-primary custom-submit" type="submit" disabled={!canAdd}><ShoppingBag size={17}/> {editKey ? "SAVE CUSTOMIZATION" : "ADD DESIGN TO CART & PROCEED TO PAYMENT"} <ArrowUpRight size={17}/></button>
       <Link href={"/shop/" + product.slug} className="product-back-link"><ArrowLeft size={14}/> BACK TO SELECTED DESIGN</Link>
     </form>
   );
