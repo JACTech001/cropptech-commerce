@@ -7519,3 +7519,14 @@ html[data-customer-theme="dark"] .product-image-lightbox .product-image-lightbox
   .product-image-lightbox-actions { gap:7px; padding-bottom:4px; }
   .product-image-lightbox-actions .product-image-lightbox-action { width:100%; max-width:320px; min-height:39px; }
 }
+
+
+/* Product detail shared-cart purchase actions */
+.product-purchase-options { margin-top:14px; }
+.product-purchase-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.product-purchase-actions .product-tailor-link { width:100%; margin-top:12px; padding:0 12px; cursor:pointer; background:#fff; font:inherit; font-size:12px; font-weight:700; letter-spacing:.08em; }
+.product-purchase-actions .product-add-to-cart { background:#a40000; color:#fff; border-color:#a40000; }
+.product-purchase-actions button:disabled { opacity:.5; cursor:not-allowed; }
+@media (max-width:520px) {
+  .product-purchase-actions { grid-template-columns:1fr; }
+}
