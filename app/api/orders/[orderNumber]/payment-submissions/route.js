@@ -10,6 +10,14 @@ function error(message, status) {
   return Response.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
 }
 
+function hasValidReceiptSignature(buffer, mime) {
+  if (mime === "application/pdf") return buffer.subarray(0, 5).toString("ascii") === "%PDF-";
+  if (mime === "image/jpeg") return buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  if (mime === "image/png") return buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  if (mime === "image/webp") return buffer.length >= 12 && buffer.subarray(0, 4).toString("ascii") === "RIFF" && buffer.subarray(8, 12).toString("ascii") === "WEBP";
+  return false;
+}
+
 function uploadReceipt(buffer, resourceType) {
   cloudinary.config({
     cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -56,7 +64,18 @@ export async function POST(request, { params }) {
 
   const idempotencyKey = request.headers.get("idempotency-key") || "";
   if (!/^[A-Za-z0-9_-]{16,128}$/.test(idempotencyKey)) return error("Payment submission session expired. Refresh the page and try again.", 400);
-  const buffer = Buffer.from(await receipt.arrayBuffer());
+  let buffer;
+  try {
+    buffer = Buffer.from(await receipt.arrayBuffer());
+  } catch {
+    return error("We could not read the receipt file. Please choose it again and retry.", 400);
+  }
+  if (buffer.length < 1 || buffer.length > 5 * 1024 * 1024 || buffer.length !== receipt.size) {
+    return error("The receipt file is invalid or exceeds the 5 MB limit.", 400);
+  }
+  if (!hasValidReceiptSignature(buffer, mime)) {
+    return error("The receipt file content does not match its file type. Upload a genuine PDF, JPG, PNG or WEBP file.", 400);
+  }
   const receiptHash = createHash("sha256").update(buffer).digest("hex");
   const scope = "CUSTOMER_PAYMENT_SUBMISSION:" + orderNumber;
   const requestHash = createHash("sha256").update(JSON.stringify({
