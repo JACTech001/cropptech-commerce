@@ -7,6 +7,7 @@ import { decryptBankAccountNumber } from "../../../lib/security/bank-account-enc
 import { redirectAdminFromCustomerPages } from "../../../lib/auth/customer-access";
 import PaymentSubmissionForm from "../../../components/PaymentSubmissionForm";
 import CancelUnpaidOrderButton from "../../../components/CancelUnpaidOrderButton";
+import { canCustomerCancelOrder } from "../../../lib/order-cancellation.js";
 import CustomerPageHeader from "../../../components/CustomerPageHeader";
 
 export const dynamic = "force-dynamic";
@@ -56,10 +57,7 @@ export default async function OrderDetailsPage({ params }) {
   const hasPendingSubmission = order.payment?.submissions.some((submission) => submission.status === "PENDING");
   const canSubmitPayment = order.payment && order.payment.status !== "PAID" &&
     !hasPendingSubmission && !["CANCELLED", "EXPIRED", "DELIVERED"].includes(order.status);
-  const canCancelOrder = order.status === "AWAITING_PAYMENT" &&
-    order.paymentStatus === "UNPAID" &&
-    order.payment?.status === "UNPAID" &&
-    (order.payment?.submissions.length || 0) === 0;
+  const canCancelOrder = canCustomerCancelOrder(order);
 
   return (
     <main className="checkout-page order-details-page">
