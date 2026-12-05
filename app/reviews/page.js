@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, UserRound } from "lucide-react";
-import StorePageShell from "../../components/StorePageShell";
 import CustomerReviews from "../../components/CustomerReviews";
 import { CartLink } from "../../components/CartProvider";
 import { CurrencySelector } from "../../components/CurrencyProvider";
@@ -16,6 +15,6 @@ export default function StoreReviewsPage() {
       <div className="shop-header-actions"><Link href="/account" className="shop-back shop-account-link" aria-label="My account"><UserRound size={19}/></Link><CurrencySelector/><CartLink className="shop-cart-link"/></div>
     </header>
     <div className="store-reviews-page"><p className="eyebrow">CROPPTECH / CUSTOMER EXPERIENCES</p><h1>Real experiences.<br/><em>Made personal.</em></h1><p>Feedback from customers who have received their bespoke CroppTech orders.</p><CustomerReviews type="STORE"/></div>
-    <footer className="shop-footer"><span>© {new Date().getFullYear()} CROPPTECH COMMERCE STORE</span><Link href="/contact">CONTACT</Link></footer>
+    <footer className="shop-footer"><span>© {new Date().getFullYear()} CROPPTECH COMMERCE STORE</span><Link href="/reviews">CUSTOMER REVIEWS</Link><Link href="/contact">CONTACT</Link></footer>
   </main>;
 }
