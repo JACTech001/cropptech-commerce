@@ -3,12 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LoaderCircle, PackageCheck, Truck } from "lucide-react";
+import { getNextFulfillmentStatus } from "../lib/order-fulfillment.js";
 
-const nextSteps = {
-  CONFIRMED: { status: "PROCESSING", label: "Start processing" },
-  PROCESSING: { status: "SHIPPED", label: "Mark as shipped" },
-  SHIPPED: { status: "DELIVERED", label: "Mark as delivered" },
-};
 
 export default function FulfillmentControls({ orderNumber, status, shipment }) {
   const router = useRouter();
@@ -20,7 +16,8 @@ export default function FulfillmentControls({ orderNumber, status, shipment }) {
   const [trackingUrl, setTrackingUrl] = useState(shipment?.trackingUrl || "");
   const [note, setNote] = useState("");
 
-  const next = nextSteps[status];
+  const nextStatus = getNextFulfillmentStatus(status);
+  const next = nextStatus ? { status: nextStatus, label: nextStatus === "PROCESSING" ? "Start processing" : nextStatus === "SHIPPED" ? "Mark as shipped" : "Mark as delivered" } : null;
   if (!next) return null;
 
   async function advance() {
