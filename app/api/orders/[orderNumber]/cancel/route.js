@@ -127,6 +127,7 @@ export async function POST(request, { params }) {
         return Response.json(replay.response, { headers: { "Cache-Control": "no-store", "Idempotency-Replayed": "true" } });
       }
       if (error?.code === "P2034") return fail("Payment or order activity changed at the same time. Refresh the order and check its status.", 409);
+      if (error?.code === "P2002") return fail("This cancellation is already being processed. Refresh the order and check its status.", 409);
     }
     const known = {
       ORDER_NOT_FOUND: [404, "Order not found."],
