@@ -30,6 +30,7 @@ export default function CartPage() {
             {Object.keys(item.customization.selectedOptions || {}).length > 0 && <p>Design choices: {Object.entries(item.customization.selectedOptions).map(([key,value]) => title(key) + ": " + (Array.isArray(value) ? value.join(", ") : value)).join(" · ")}</p>}
             {item.customization.customerNote && <p>Notes: {item.customization.customerNote}</p>}
           </div>}
+          {item.customization?.measurements && <Link href={"/shop/" + item.slug + "/tailor?edit=" + encodeURIComponent(item.key)} className="product-back-link">EDIT CUSTOMIZATION</Link>}
           <strong className="cart-item-price"><ProductPrice amount={item.price}/></strong>
           <div className="cart-quantity"><button aria-label="Decrease quantity" onClick={() => changeQuantity(item.key, item.quantity - 1)} disabled={item.quantity <= 1}><Minus size={13}/></button><span>{item.quantity}</span><button aria-label="Increase quantity" onClick={() => changeQuantity(item.key, item.quantity + 1)} disabled={item.quantity >= 10}><Plus size={13}/></button></div>
         </div><button className="cart-remove" onClick={() => removeItem(item.key)} aria-label={"Remove " + item.name}><Trash2 size={16}/></button>
