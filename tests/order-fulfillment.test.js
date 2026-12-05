@@ -9,7 +9,7 @@ test("allows only the normal paid-order fulfilment sequence", () => {
 });
 
 test("does not allow payment, cancelled, expired or delivered orders to advance", () => {
-  for (const status of ["AWAITING_PAYMENT", "PAYMENT_UNDER_REVIEW", "CANCELLED", "EXPIRED", "DELIVERED", "UNKNOWN"]) {
+  for (const status of ["AWAITING_PAYMENT", "PAYMENT_UNDER_REVIEW", "CANCELLED", "EXPIRED", "DELIVERED", "UNKNOWN", "__proto__", "constructor", "toString"]) {
     assert.equal(getNextFulfillmentStatus(status), null);
   }
 });
