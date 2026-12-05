@@ -1,19 +1,8 @@
 import { requireAppRole } from "../../../../lib/auth/user";
 import { prisma } from "../../../../lib/db";
+import { canTransitionProductionStatus, PRODUCTION_STATUS_TRANSITIONS } from "../../../../lib/production-status.js";
 
 const roles = ["ADMIN", "SUPER_ADMIN"];
-const transitions = {
-  AWAITING_REVIEW: ["AWAITING_QUOTE", "CONFIRMED", "CANCELLED"],
-  AWAITING_QUOTE: ["AWAITING_CUSTOMER_APPROVAL", "CANCELLED"],
-  AWAITING_CUSTOMER_APPROVAL: ["CONFIRMED", "CANCELLED"],
-  CONFIRMED: ["IN_PROGRESS", "CANCELLED"],
-  IN_PROGRESS: ["QUALITY_CHECK", "CANCELLED"],
-  QUALITY_CHECK: ["IN_PROGRESS", "READY_FOR_DISPATCH", "CANCELLED"],
-  READY_FOR_DISPATCH: ["DISPATCHED", "CANCELLED"],
-  DISPATCHED: ["DELIVERED"],
-  DELIVERED: [],
-  CANCELLED: [],
-};
 const reply = (body, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
 export async function GET() {
@@ -57,10 +46,10 @@ export async function PATCH(request) {
   const internalNotes = typeof body?.internalNotes === "string" ? body.internalNotes.trim().slice(0, 4000) : "";
   const targetCompletionAt = body?.targetCompletionAt ? new Date(body.targetCompletionAt) : null;
 
-  if (!id || !transitions[expectedStatus] || !expectedUpdatedAt || Number.isNaN(expectedUpdatedAt.getTime())) {
+  if (!id || !PRODUCTION_STATUS_TRANSITIONS[expectedStatus] || !expectedUpdatedAt || Number.isNaN(expectedUpdatedAt.getTime())) {
     return reply({ error: "This production record is out of date. Refresh the page and try again." }, 400);
   }
-  if (productionStatus !== expectedStatus && !transitions[expectedStatus].includes(productionStatus)) {
+  if (!canTransitionProductionStatus(expectedStatus, productionStatus)) {
     return reply({ error: "That production stage is not a valid next step. Refresh the record and choose an available stage." }, 409);
   }
   if (body?.targetCompletionAt && Number.isNaN(targetCompletionAt.getTime())) return reply({ error: "Enter a valid target completion date." }, 400);
