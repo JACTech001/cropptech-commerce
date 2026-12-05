@@ -10,7 +10,6 @@ import { getMeasurementFields } from "../lib/measurement-profiles";
 
 export default function CustomDesignRequestForm({ product, customerSignedIn }) {
   const fields = getMeasurementFields(product.productType, product.audience, product.measurementConfig);
-  const isGarment = ["SHIRTS","TROUSERS","SHORTS","SETS","JACKETS","DRESSES","SKIRTS"].includes(product.productType);
   const variants = useMemo(() => (product.variants || []).filter(variant => variant.isActive), [product.variants]);
   const colours = useMemo(() => [...new Set(variants.map(variant => variant.colour))], [variants]);
   const [colour, setColour] = useState(colours[0] || "");
@@ -106,7 +105,6 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
     <form className="custom-design-form" onSubmit={submit}>
       <div className="custom-design-selected">
         <div><p className="eyebrow">{editKey ? "EDIT CART ITEM" : "YOUR SELECTED DESIGN"}</p><h2>{product.name}</h2><p>{product.category} · {product.audience}</p></div>
-        <div className="custom-design-price">{product.price !== null ? <><span>PRICE</span><strong><ProductPrice amount={product.price}/></strong></> : <span>PRICE UNAVAILABLE</span>}</div>
       </div>
 
       <section className="custom-form-section">
@@ -128,18 +126,18 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
       </section>
 
       <section className="custom-form-section">
-        <div className="custom-measurement-heading"><div><p className="eyebrow">REQUIRED MEASUREMENTS</p><h3>{isGarment ? "Made to your measurements." : "Made to your specifications."}</h3><p>Enter the required {isGarment ? "body and garment measurements" : "product dimensions"} so our team can prepare your bespoke order accurately.</p></div>
+        <div className="custom-measurement-heading"><div><p className="eyebrow">MEASUREMENTS</p><h3>Enter your measurements.</h3><p>Use the selected unit for every value.</p></div>
           <select value={unit} onChange={event => setUnit(event.target.value)} aria-label="Measurement unit"><option value="IN">Inches</option><option value="CM">Centimetres</option></select>
         </div>
         <div className="custom-form-fields custom-measurement-grid">
           {fields.map(([key,label]) => <label key={key}>{label} <span>REQUIRED</span><input type="number" min="1" max="500" step="0.1" required value={measurements[key] || ""} onChange={event => setMeasurements(current => ({...current,[key]:event.target.value}))} placeholder={unit}/></label>)}
         </div>
-        <p className="custom-private-note">Your measurements are attached to this order and shared only with authorised CroppTech staff fulfilling it.</p>
+        <p className="custom-private-note">Your measurements are saved with this cart item and shared only with authorised CroppTech staff fulfilling the order.</p>
       </section>
 
       <section className="custom-form-section">
         <p className="eyebrow">ADDITIONAL DESIGN NOTES</p>
-        <label className="custom-field-wide">Any other details for this design? <span className="checkout-optional">OPTIONAL</span><textarea value={note} onChange={event => setNote(event.target.value)} rows={4} maxLength={2000} placeholder="Share any additional preferences for your bespoke piece."/></label>
+        <label className="custom-field-wide">Any other details for this design? <span className="checkout-optional">OPTIONAL</span><textarea value={note} onChange={event => setNote(event.target.value)} rows={4} maxLength={2000} placeholder="Add details not covered by the options above."/></label>
       </section>
 
       {!customerSignedIn && <p className="custom-signin-note">Please <Link href={"/auth/sign-in?redirectTo=" + encodeURIComponent("/shop/" + product.slug + "/tailor" + (editKey ? "?edit=" + editKey : ""))}>sign in</Link> before adding your bespoke design to the cart.</p>}
