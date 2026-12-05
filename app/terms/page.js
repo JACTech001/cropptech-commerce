@@ -14,7 +14,7 @@ export default function TermsPage() {
         <article>
           <p className="eyebrow">PLACING AN ORDER</p>
           <h2>Your order is created at checkout.</h2>
-          <p>You must be signed in to place an order. You are responsible for providing accurate recipient, phone and Nigerian delivery details. The store checks product variants and available stock, then creates an order record with a unique reference. Delivery is available nationwide at no extra charge. Selected stock is reserved as part of this process.</p>
+          <p>You must be signed in to place an order. You are responsible for providing accurate recipient, phone and Nigerian delivery details. The store checks product variants and available stock, then creates an order record with a unique reference. Selected stock is reserved as part of this process.</p>
         </article>
         <article>
           <p className="eyebrow">PRICES & CURRENCY</p>
