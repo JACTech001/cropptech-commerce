@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import { requireAppRole } from "../../../../../lib/auth/user";
 import { prisma } from "../../../../../lib/db";
 import { hasValidReceiptSignature } from "../../../../../lib/security/receipt-signature";
+import { destroyReceiptIfUnreferenced } from "../../../../../lib/security/receipt-cleanup";
 
 export const runtime = "nodejs";
 
@@ -183,9 +184,12 @@ export async function POST(request, { params }) {
     }, { isolationLevel: "Serializable" });
     return Response.json(responsePayload, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (submitError) {
-    try {
-      await cloudinary.uploader.destroy(uploaded.public_id, { resource_type: resourceType, type: "authenticated" });
-    } catch {}
+    await destroyReceiptIfUnreferenced({
+      prisma,
+      uploader: cloudinary.uploader,
+      uploaded,
+      resourceType,
+    });
     if (submitError?.code === "P2002") {
       const replay = await prisma.idempotencyRecord.findUnique({
         where: { customerId_scope_key: { customerId: access.user.id, scope, key: idempotencyKey } },
