@@ -7530,3 +7530,10 @@ html[data-customer-theme="dark"] .product-image-lightbox .product-image-lightbox
 @media (max-width:520px) {
   .product-purchase-actions { grid-template-columns:1fr; }
 }
+
+
+/* Customer cancellation action on unpaid order details */
+.order-cancel-action { margin: 0 0 18px; padding: 14px; border: 1px solid #e7caca; }
+.order-cancel-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; padding: 10px 14px; border: 1px solid #a40000; background: #fff; color: #a40000; font: inherit; font-size: 12px; font-weight: 700; letter-spacing: .06em; cursor: pointer; }
+.order-cancel-button:hover { background: #a40000; color: #fff; }
+.order-cancel-button:disabled { opacity: .6; cursor: not-allowed; }
