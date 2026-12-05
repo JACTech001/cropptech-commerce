@@ -10,14 +10,14 @@ import { productSlug } from "../../data/products";
 import { CurrencySelector, ProductPrice } from "../../components/CurrencyProvider";
 import { ProductGridSkeleton } from "../../components/PageSkeleton";
 
-const audiences = ["All", "Men", "Women", "Unisex"];
+const audiences = ["Featured", "All", "Men", "Women", "Unisex"];
 
 export default function ShopPage() {
   const [audience, setAudience] = useState("All");
   const [collectionMode, setCollectionMode] = useState("all");
   const [category, setCategory] = useState("All categories");
   const [search, setSearch] = useState("");
-  const [sort, setSort] = useState("featured");
+  const [sort, setSort] = useState("default");
   const [products, setProducts] = useState([]);
   const [catalogueLoading, setCatalogueLoading] = useState(true);
   const categories = useMemo(() => ["All categories", ...new Set(products.map((product) => product.category).filter(Boolean).sort())], [products]);
@@ -37,6 +37,7 @@ export default function ShopPage() {
     const params = new URLSearchParams(window.location.search);
     const collection = (params.get("collection") || "all").toLowerCase();
     if (collection === "linen") startTransition(() => { setCollectionMode("linen"); setAudience("All"); });
+    else if (collection === "featured") startTransition(() => { setCollectionMode("all"); setAudience("Featured"); });
     else if (["men", "women", "unisex"].includes(collection)) startTransition(() => { setCollectionMode("all"); setAudience(collection.charAt(0).toUpperCase() + collection.slice(1)); });
     const selectedCategory = params.get("category");
     if (selectedCategory) startTransition(() => setCategory(selectedCategory));
@@ -49,7 +50,9 @@ export default function ShopPage() {
       const searchable = [product.name, product.description, product.tone, product.category].filter(Boolean).join(" ").toLowerCase();
       const collectionMatch = collectionMode === "linen"
         ? /\blinen\b/.test(searchable)
-        : audience === "All" || product.audience === audience;
+        : audience === "Featured"
+          ? product.featured === true
+          : audience === "All" || product.audience === audience;
       const categoryMatch = category === "All categories" || product.category === category;
       const searchMatch = !search.trim() || searchable.includes(search.toLowerCase());
       return collectionMatch && categoryMatch && searchMatch;
@@ -95,7 +98,7 @@ export default function ShopPage() {
           </div>
           <div className="catalogue-selects">
             <label><SlidersHorizontal size={15} /><select value={category} onChange={(event) => setCategory(event.target.value)} aria-label="Filter by category">{categories.map((item) => <option key={item}>{item}</option>)}</select></label>
-            <label className="sort-label"><span>SORT</span><select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort products"><option value="featured">Featured</option><option value="name">Name A–Z</option><option value="audience">Audience</option></select></label>
+            <label className="sort-label"><span>SORT</span><select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort products"><option value="default">Default order</option><option value="name">Name A–Z</option><option value="audience">Audience</option></select></label>
           </div>
           <label className="shop-search"><Search size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search designs" aria-label="Search designs" /></label>
         </div>
