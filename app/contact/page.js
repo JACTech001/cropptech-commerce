@@ -38,7 +38,6 @@ export default async function ContactPage({ searchParams }) {
       {selection && <div className="contact-selection">
         <p className="eyebrow"><ShoppingBag size={14} /> {isOrder ? "YOUR ORDER REQUEST" : "YOUR ENQUIRY SELECTION"}</p>
         <p>{selection}</p>
-        <p className="contact-selection-note">Your selection is also included in the pre-filled email when you choose Email us.</p>
       </div>}
       <div className="contact-back-row"><Link href="/shop" className="text-link">CONTINUE EXPLORING THE STORE <ArrowUpRight size={16} /></Link></div>
     </StorePageShell>

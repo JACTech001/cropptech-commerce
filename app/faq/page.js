@@ -2,7 +2,7 @@ import StorePageShell from "../../components/StorePageShell";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
-export const metadata = { title: "FAQs | CroppTech Commerce Store", description: "Answers about the CroppTech Commerce Store bespoke clothing collection and current order-request process." };
+export const metadata = { title: "FAQs | CroppTech Commerce Store", description: "Answers about shopping, orders, payments and delivery at CroppTech Commerce Store." };
 
 const faqs = [
   ["What does CroppTech Commerce Store sell?", "The store focuses exclusively on linen wear for men and women, including shirts and tops (short-sleeved and long-sleeved), shorts, trousers and complete top-and-bottom sets."],
@@ -17,10 +17,9 @@ const faqs = [
 
 export default function FAQPage() {
   return (
-    <StorePageShell eyebrow="CUSTOMER CARE / FREQUENTLY ASKED QUESTIONS" title={<>A few things<br /><em>worth knowing.</em></>} intro="Helpful information about shopping the CroppTech bespoke clothing collection and sending an order request.">
+    <StorePageShell eyebrow="CUSTOMER CARE / FREQUENTLY ASKED QUESTIONS" title={<>A few things<br /><em>worth knowing.</em></>} intro="Quick answers about products, orders, payments and delivery.">
       <div className="faq-page-heading">
         <div><p className="eyebrow">CUSTOMER SUPPORT</p><h2>Answers, without the guesswork.</h2></div>
-        <p>Open a question to read more. If you still need help, our team is one message away.</p>
       </div>
       <div className="faq-list">
         {faqs.map(([question, answer], index) => (

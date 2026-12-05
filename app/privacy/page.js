@@ -19,7 +19,7 @@ export default function PrivacyPage() {
         <article>
           <p className="eyebrow">HOW WE USE INFORMATION</p>
           <h2>To operate and support your order.</h2>
-          <p>Customer information is used to manage your account, validate and reserve selected stock, calculate delivery charges, process orders, verify transfers, arrange fulfilment, respond to enquiries and review customer support or return requests.</p>
+          <p>Customer information is used to manage your account, validate and reserve selected stock, coordinate delivery, process orders, verify transfers, arrange fulfilment, respond to enquiries and review customer support or return requests.</p>
         </article>
       </div>
       <div className="info-columns">

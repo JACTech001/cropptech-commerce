@@ -138,12 +138,11 @@ export default async function AccountPage() {
           <details className="account-accordion" name="customer-account-sections">
             <summary>
               <span className="account-accordion-icon"><Headset size={19} /></span>
-              <span className="account-accordion-copy"><strong>Customer care & support</strong><small>Ask a question, report an issue or follow your support requests.</small></span>
+              <span className="account-accordion-copy"><strong>Customer care & support</strong><small>Get help with an order, payment or product.</small></span>
               <span className="account-accordion-hint">HELP & ENQUIRIES</span>
             </summary>
             <div className="account-accordion-content account-support-content">
-              <p>Need help with an order, payment, delivery or product? Open your support space to create a request and follow the conversation with our team.</p>
-              <Link href="/support" className="account-support-entry"><span className="account-support-entry-icon"><Headset size={20}/></span><span><strong>Open customer care & support</strong><small>View your requests or send a new message to our team.</small></span><ArrowUpRight size={17}/></Link>
+              <Link href="/support" className="account-support-entry"><span className="account-support-entry-icon"><Headset size={20}/></span><span><strong>Open support requests</strong><small>Create a request or follow replies from our team.</small></span><ArrowUpRight size={17}/></Link>
             </div>
           </details>
 
