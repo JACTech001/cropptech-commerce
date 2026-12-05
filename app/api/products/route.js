@@ -53,6 +53,7 @@ export async function GET() {
       }, null)),
       availableSizes: [...new Set(product.variants.map((variant) => variant.size))],
       colours,
+      hasValidActiveVariantPrice: product.variants.some((variant) => Number(variant.price) > 0),
       variants: product.variants.map((variant) => ({
         id: variant.id,
         sku: variant.sku,
