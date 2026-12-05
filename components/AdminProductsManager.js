@@ -341,7 +341,7 @@ export default function AdminProductsManager() {
               {draft.variants.length === 0 && <p className="admin-muted">Add the available size and colour combinations for this design. Use “Standard” when a design has no size or colour choices.</p>}
               {draft.variants.map((variant, index) => (
                 <div className="admin-variant-row" key={variant.id || "new-" + index}>
-                  <label>SKU<input required value={variant.sku} onChange={(event) => updateVariant(index, "sku", event.target.value)} placeholder="CT-M-SAND-M"/></label>
+                  <label>SKU (optional)<input value={variant.sku} onChange={(event) => updateVariant(index, "sku", event.target.value)} placeholder="Generated automatically if left blank"/></label>
                   <label>Size<input value={variant.size} onChange={(event) => updateVariant(index, "size", event.target.value)} placeholder="M / One size"/></label>
                   <label>Colour<input value={variant.colour} onChange={(event) => updateVariant(index, "colour", event.target.value)} placeholder="Natural / Standard"/></label>
                   {getFixedGarmentPrice(draft.productType) === null && <label>Price (NGN)<input type="number" min="1" step="1" required value={variant.price} onChange={(event) => updateVariant(index, "price", event.target.value)} placeholder="e.g. 55000"/></label>}

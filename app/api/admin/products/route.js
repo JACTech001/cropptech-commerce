@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import { randomUUID } from "node:crypto";
 import { requireAppRole } from "../../../../lib/auth/user";
 import { prisma } from "../../../../lib/db";
 import { BESPOKE_PRODUCT_TYPES, getFixedGarmentPrice } from "../../../../lib/product-pricing";
@@ -28,13 +29,13 @@ function normalizeVariants(value, productType) {
   return value.map((variant) => {
     const size = clean(variant?.size, 30) || "Standard";
     const colour = clean(variant?.colour, 60) || "Standard";
-    const sku = clean(variant?.sku, 80).toUpperCase();
+    const sku = clean(variant?.sku, 80).toUpperCase() || "CT-" + randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase();
     const fixedPrice = getFixedGarmentPrice(productType);
     const priceText = String(variant?.price ?? "").trim();
     const price = fixedPrice ?? Number(priceText);
     const stockQuantity = Number(variant?.stockQuantity);
-    if (!size || !colour || !sku || !Number.isFinite(price) || price <= 0 || !Number.isInteger(stockQuantity) || stockQuantity < 0 || stockQuantity > 100000) {
-      throw new Error("Each variant needs a SKU, positive price and whole-number stock quantity. Use Standard for unspecified size or colour.");
+    if (!size || !colour || !Number.isFinite(price) || price <= 0 || !Number.isInteger(stockQuantity) || stockQuantity < 0 || stockQuantity > 100000) {
+      throw new Error("Each variant needs a positive price and whole-number stock quantity. Use Standard for unspecified size or colour. SKUs are generated automatically when left blank.");
     }
     return { id: clean(variant?.id, 80) || undefined, size, colour, sku, price: new Prisma.Decimal(price.toFixed(2)), stockQuantity, isActive: variant?.isActive !== false };
   });
