@@ -48,7 +48,7 @@ export default function CustomerReviews({ type = "PRODUCT", productId = "", prod
   return <section className="customer-reviews-section">
     <div className="customer-reviews-heading">
       <div><p className="eyebrow">{type === "STORE" ? "CUSTOMER EXPERIENCES" : "DESIGN FEEDBACK"}</p><h2>{type === "STORE" ? "What customers say" : "Customer reviews"}</h2></div>
-      <div className="customer-reviews-summary"><strong>{data.averageRating ? data.averageRating.toFixed(1) : "—"} <span> / 5</span></strong><div className="review-stars"><Star size={14} fill="currentColor"/><Star size={14} fill="currentColor"/><Star size={14} fill="currentColor"/><Star size={14} fill="currentColor"/><Star size={14} fill="currentColor"/></div><small>{data.reviewCount} {data.reviewCount === 1 ? "review" : "reviews"}</small></div>
+      <div className="customer-reviews-summary"><strong>{data.averageRating ? data.averageRating.toFixed(1) : "—"} <span> / 5</span></strong><div className="review-stars">{Array.from({ length: 5 }, (_, index) => <Star key={index} size={14} fill={index < Math.round(data.averageRating) ? "currentColor" : "none"} />)}</div><small>{data.reviewCount} {data.reviewCount === 1 ? "review" : "reviews"}</small></div>
     </div>
     <ReviewList reviews={data.reviews}/>
     <div className="customer-review-form-wrap">
