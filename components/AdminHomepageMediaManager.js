@@ -195,8 +195,14 @@ export default function AdminHomepageMediaManager() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ media: { ...media, hero_slides: heroSlides.filter((slide) => slide.url) } }),
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Store Front Studio changes could not be saved.");
+      const responseText = await response.text();
+      let data = {};
+      if (responseText) {
+        try { data = JSON.parse(responseText); }
+        catch { throw new Error(`The server returned an invalid response while saving Store Front Studio (HTTP ${response.status}). Please try again.`); }
+      }
+      if (!response.ok) throw new Error(data.error || `Store Front Studio changes could not be saved (HTTP ${response.status}).`);
+      if (!responseText) throw new Error(`The server returned an empty response while saving Store Front Studio (HTTP ${response.status}). Please try again.`);
       setMedia(data.media || {});
       setSavedMedia(data.media || {});
       setNotice("Store Front Studio changes saved successfully.");
