@@ -58,6 +58,7 @@ export default async function OrderDetailsPage({ params }) {
   const canSubmitPayment = order.payment && order.payment.status !== "PAID" &&
     !hasPendingSubmission && !["CANCELLED", "EXPIRED", "DELIVERED"].includes(order.status);
   const canCancelOrder = canCustomerCancelOrder(order);
+  const orderActivity = order.statusHistory.filter((entry, index) => !(index === 0 && entry.toStatus === order.status));
 
   return (
     <main className="checkout-page order-details-page">
@@ -142,17 +143,17 @@ export default async function OrderDetailsPage({ params }) {
           </aside>
         </div>
 
-        <section className="checkout-form-section order-history-section">
+        {orderActivity.length > 0 && <section className="checkout-form-section order-history-section">
           <p className="eyebrow">ORDER ACTIVITY</p>
           <div className="order-history-list">
-            {order.statusHistory.filter((entry, index) => !(index === 0 && entry.toStatus === order.status)).map((entry) => (
+            {orderActivity.map((entry) => (
               <div className="order-history-item" key={entry.id}>
                 <Truck size={16}/>
                 <div><strong>{orderStatusLabels[entry.toStatus] || entry.toStatus}</strong><span>{entry.note || "Order status updated"}</span><small>{new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeStyle: "short" }).format(entry.createdAt)}</small></div>
               </div>
             ))}
           </div>
-        </section>
+        </section>}
       </div>
       <footer className="shop-footer"><span>© {new Date().getFullYear()} CROPPTECH COMMERCE STORE</span><span>BUSINESS MOVES WITH COMMERCE.</span><Link href="/contact">CONTACT</Link></footer>
     </main>
