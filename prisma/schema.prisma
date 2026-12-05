@@ -462,7 +462,6 @@ model OrderItem {
   returnItems ReturnItem[]
   productionJob ProductionJob?
   reservations StockReservation[]
-  reviews      CustomerReview[]
 
   @@unique([id, orderId])
   @@unique([id, orderId, variantId])
