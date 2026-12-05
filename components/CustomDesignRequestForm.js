@@ -127,7 +127,7 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
         <label className="custom-field-wide">Any other details for this design? <span className="checkout-optional">OPTIONAL</span><textarea value={note} onChange={event => setNote(event.target.value)} rows={4} maxLength={2000} placeholder="Share any additional preferences for your bespoke piece."/></label>
       </section>
 
-      {!customerSignedIn && <p className="custom-signin-note">Please <Link href={"/auth/sign-in?redirectTo=" + encodeURIComponent("/shop/" + product.slug + "/tailor")}>sign in</Link> before adding your bespoke design to the cart.</p>}
+      {!customerSignedIn && <p className="custom-signin-note">Please <Link href={"/auth/sign-in?redirectTo=" + encodeURIComponent("/shop/" + product.slug + "/tailor" + (editKey ? "?edit=" + editKey : ""))}>sign in</Link> before adding your bespoke design to the cart.</p>}
       {error && <p className="checkout-error" role="alert">{error}</p>}
       <button className="checkout-primary custom-submit" type="submit" disabled={!canAdd}><ShoppingBag size={17}/> {editKey ? "SAVE CUSTOMIZATION" : "ADD BESPOKE DESIGN TO CART"} <ArrowUpRight size={17}/></button>
       {added && <div className="custom-request-success"><p className="eyebrow">ADDED TO YOUR CART</p><h2>Your bespoke design is in your <em>cart.</em></h2><p>Your measurements and design choices have been saved with this cart item.</p><Link href="/cart" className="checkout-primary">VIEW CART ({count}) <ArrowUpRight size={16}/></Link></div>}
