@@ -67,7 +67,7 @@ export default async function OrderDetailsPage({ params }) {
         <div className="checkout-heading">
           <p className="eyebrow">CROPPTECH COMMERCE STORE / ORDER CONFIRMATION</p>
           <h1>Order <em>received.</em></h1>
-          <p>Your order has been saved. Keep your order reference for future enquiries and payment updates.</p>
+          <p>Your order has been saved. Payment instructions are shown below when available.</p>
         </div>
 
         <section className="order-confirmation-card">
@@ -77,7 +77,6 @@ export default async function OrderDetailsPage({ params }) {
           </div>
           <div className="order-confirmation-grid">
             <div><span>ORDER TOTAL</span><strong>{money(order.total)}</strong></div>
-            <div><span>PAYMENT STATUS</span><strong>{order.paymentStatus.replaceAll("_", " ")}</strong></div>
             <div><span>PLACED</span><strong>{new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeStyle: "short" }).format(order.placedAt)}</strong></div>
           </div>
         </section>
@@ -146,7 +145,7 @@ export default async function OrderDetailsPage({ params }) {
         <section className="checkout-form-section order-history-section">
           <p className="eyebrow">ORDER ACTIVITY</p>
           <div className="order-history-list">
-            {order.statusHistory.map((entry) => (
+            {order.statusHistory.filter((entry, index) => !(index === 0 && entry.toStatus === order.status)).map((entry) => (
               <div className="order-history-item" key={entry.id}>
                 <Truck size={16}/>
                 <div><strong>{orderStatusLabels[entry.toStatus] || entry.toStatus}</strong><span>{entry.note || "Order status updated"}</span><small>{new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeStyle: "short" }).format(entry.createdAt)}</small></div>
