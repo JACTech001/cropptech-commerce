@@ -123,7 +123,7 @@ export default async function ProductDetailPage({ params }) {
         </section>
       </div>
       <div className="product-reviews-wrap"><CustomerReviews type="PRODUCT" productId={record.id} productName={product.name}/></div>
-      <footer className="shop-footer"><span>© {new Date().getFullYear()} CROPPTECH COMMERCE STORE</span><span>BUSINESS MOVES WITH COMMERCE.</span><Link href="/contact">CONTACT</Link></footer>
+      <footer className="shop-footer"><span>© {new Date().getFullYear()} CROPPTECH COMMERCE STORE</span><span>BUSINESS MOVES WITH COMMERCE.</span><Link href="/reviews">CUSTOMER REVIEWS</Link><Link href="/contact">CONTACT</Link></footer>
     </main>
   );
 }
