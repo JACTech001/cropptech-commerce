@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, ShoppingBag } from "lucide-react";
 import { useCart } from "./CartProvider";
 import { ProductPrice } from "./CurrencyProvider";
@@ -22,7 +23,21 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [added, setAdded] = useState(false);
-  const { addItem, count } = useCart();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const editKey = searchParams.get("edit");
+  const { items, addItem, updateItem, count, ready } = useCart();
+  const editingItem = items.find(item => item.key === editKey);
+
+  useEffect(() => {
+    if (!ready || !editingItem) return;
+    setColour(editingItem.tone || colours[0] || "");
+    setSize(editingItem.size || "");
+    setUnit(editingItem.customization?.measurementUnit || "IN");
+    setMeasurements(editingItem.customization?.measurements || {});
+    setCustomValues(editingItem.customization?.selectedOptions || {});
+    setNote(editingItem.customization?.customerNote || "");
+  }, [ready, editKey]);
 
   const missingRequiredOption = product.customizationOptions.some(option => {
     const value = customValues[option.key];
@@ -63,6 +78,11 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
       measurementProfile: { productType: product.productType, audience: product.audience, configuration: product.measurementConfig || {}, fields: fields.map(([key, label]) => ({ key, label })) },
       customerNote: note.trim(),
     };
+    if (editKey && editingItem) {
+      updateItem(editKey, product, selectedVariant.size, selectedVariant.colour, customization, selectedVariant.id, selectedVariant.price);
+      router.push("/cart");
+      return;
+    }
     addItem(product, selectedVariant.size, selectedVariant.colour, customization, selectedVariant.id, selectedVariant.price);
     setAdded(true);
   }
@@ -70,7 +90,7 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
   return (
     <form className="custom-design-form" onSubmit={submit}>
       <div className="custom-design-selected">
-        <div><p className="eyebrow">YOUR SELECTED DESIGN</p><h2>{product.name}</h2><p>{product.category} · {product.audience}</p></div>
+        <div><p className="eyebrow">{editKey ? "EDIT CART ITEM" : "YOUR SELECTED DESIGN"}</p><h2>{product.name}</h2><p>{product.category} · {product.audience}</p></div>
         <div className="custom-design-price">{product.price !== null ? <><span>PRICE</span><strong><ProductPrice amount={product.price}/></strong></> : <span>PRICE UNAVAILABLE</span>}</div>
       </div>
 
@@ -109,7 +129,7 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
 
       {!customerSignedIn && <p className="custom-signin-note">Please <Link href={"/auth/sign-in?redirectTo=" + encodeURIComponent("/shop/" + product.slug + "/tailor")}>sign in</Link> before adding your bespoke design to the cart.</p>}
       {error && <p className="checkout-error" role="alert">{error}</p>}
-      <button className="checkout-primary custom-submit" type="submit" disabled={!canAdd}><ShoppingBag size={17}/> ADD BESPOKE DESIGN TO CART <ArrowUpRight size={17}/></button>
+      <button className="checkout-primary custom-submit" type="submit" disabled={!canAdd}><ShoppingBag size={17}/> {editKey ? "SAVE CUSTOMIZATION" : "ADD BESPOKE DESIGN TO CART"} <ArrowUpRight size={17}/></button>
       {added && <div className="custom-request-success"><p className="eyebrow">ADDED TO YOUR CART</p><h2>Your bespoke design is in your <em>cart.</em></h2><p>Your measurements and design choices have been saved with this cart item.</p><Link href="/cart" className="checkout-primary">VIEW CART ({count}) <ArrowUpRight size={16}/></Link></div>}
       <Link href={"/shop/" + product.slug} className="product-back-link"><ArrowLeft size={14}/> BACK TO SELECTED DESIGN</Link>
     </form>
