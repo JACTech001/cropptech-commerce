@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { requireAppRole } from "../../../../../lib/auth/user";
 import { prisma } from "../../../../../lib/db";
+import { canCustomerCancelOrder } from "../../../../../lib/order-cancellation.js";
 
 const fail = (message, status) => Response.json(
   { error: message },
@@ -39,11 +40,8 @@ export async function POST(request, { params }) {
         include: { payment: { include: { submissions: { select: { id: true } } } } },
       });
       if (!order) throw new Error("ORDER_NOT_FOUND");
-      if (order.status !== "AWAITING_PAYMENT" || order.paymentStatus !== "UNPAID") {
-        throw new Error("ORDER_NOT_CANCELLABLE");
-      }
-      if (!order.payment || order.payment.status !== "UNPAID" || order.payment.submissions.length > 0) {
-        throw new Error("PAYMENT_EVIDENCE_EXISTS");
+      if (!canCustomerCancelOrder(order)) {
+        throw new Error(order.payment?.submissions?.length ? "PAYMENT_EVIDENCE_EXISTS" : "ORDER_NOT_CANCELLABLE");
       }
 
       const changed = await tx.order.updateMany({
