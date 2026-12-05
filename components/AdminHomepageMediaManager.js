@@ -5,6 +5,29 @@ import Image from "next/image";
 import { Check, ChevronDown, ChevronUp, Copy, ImagePlus, LoaderCircle, Plus, RotateCcw, Save, Trash2, Upload, WandSparkles } from "lucide-react";
 import CloudinaryMediaLibraryPicker from "./CloudinaryMediaLibraryPicker";
 
+const MATCH_STOP_WORDS = new Set(["the", "and", "for", "with", "wear", "wears", "linen", "bespoke", "cropptech", "fashion", "collection", "design", "men", "women", "unisex", "shirt", "shirts", "trouser", "trousers", "set", "sets", "dress", "dresses", "style"]);
+
+function studioMatchTokens(value) {
+  return String(value || "").toLowerCase().replace(/\.[a-z0-9]{2,5}$/i, " ").replace(/[^a-z0-9]+/g, " ").split(/\s+/).filter((token) => token.length > 2 && !MATCH_STOP_WORDS.has(token));
+}
+
+function findStudioProductMatch(item, products) {
+  if (!item?.url || !Array.isArray(products) || !products.length) return null;
+  const exact = products.find((product) => (product.images || []).some((image) => image.url === item.url));
+  if (exact && exact.hasValidActiveVariantPrice && Number(exact.price) > 0) return exact;
+  const sourceTokens = new Set(studioMatchTokens([item.altText, item.publicId, item.url].join(" ")));
+  if (sourceTokens.size < 2) return null;
+  const ranked = products.filter((product) => product.hasValidActiveVariantPrice && Number(product.price) > 0).map((product) => {
+    const productTokens = new Set(studioMatchTokens([product.name, product.slug, product.description, ...(product.images || []).map((image) => image.altText)].join(" ")));
+    const overlap = [...sourceTokens].filter((token) => productTokens.has(token)).length;
+    const score = overlap / Math.max(2, Math.min(sourceTokens.size, productTokens.size));
+    return { product, score, overlap };
+  }).sort((a, b) => b.score - a.score || b.overlap - a.overlap);
+  const best = ranked[0];
+  const second = ranked[1];
+  return best && best.overlap >= 2 && best.score >= 0.72 && (!second || best.score - second.score >= 0.2) ? best.product : null;
+}
+
 const SLOTS = [
   { key: "hero_main", title: "Main homepage hero", location: "The large first image at the very top of the homepage. Adjust its focal point separately for desktop and mobile.", ratio: "Landscape · 16:9", frame: "16 / 9", fallback: "No image assigned" },
   { key: "collection_men", title: "Men's collection card", location: "First image in the fashion collections section.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" },
@@ -49,9 +72,23 @@ export default function AdminHomepageMediaManager() {
         if (!mediaResponse.ok) throw new Error(data.error || "Store Front Studio content could not be loaded.");
         if (!productsResponse.ok) throw new Error(catalogue.error || "The bespoke catalogue could not be loaded.");
         if (active) {
-          setMedia(data.media || {});
+          const products = Array.isArray(catalogue.products) ? catalogue.products : [];
+          const initialMedia = { ...(data.media || {}) };
+          for (const slot of SLOTS) {
+            const item = initialMedia[slot.key];
+            if (slot.key !== "hero_main" && item?.url && !item.productId) {
+              const match = findStudioProductMatch(item, products);
+              if (match) initialMedia[slot.key] = { ...item, productId: match.id };
+            }
+          }
+          if (Array.isArray(initialMedia.hero_slides)) initialMedia.hero_slides = initialMedia.hero_slides.map((slide) => {
+            if (!slide?.url || slide.productId) return slide;
+            const match = findStudioProductMatch(slide, products);
+            return match ? { ...slide, productId: match.id } : slide;
+          });
+          setMedia(initialMedia);
           setSavedMedia(data.media || {});
-          setCatalogueProducts(Array.isArray(catalogue.products) ? catalogue.products : []);
+          setCatalogueProducts(products);
         }
       })
       .catch((cause) => { if (active) setError(cause.message); })
@@ -72,7 +109,9 @@ export default function AdminHomepageMediaManager() {
   }
 
   function assignImage(key, asset) {
-    setMedia((current) => ({ ...current, [key]: { ...current[key], url: asset.secureUrl, publicId: asset.cloudinaryPublicId, altText: asset.altText || "", width: asset.width || 0, height: asset.height || 0, ...(key === "hero_main" ? { desktopUrl: "", desktopPublicId: "", desktopWidth: 0, desktopHeight: 0 } : {}) } }));
+    const nextItem = { ...(media[key] || {}), url: asset.secureUrl, publicId: asset.cloudinaryPublicId, altText: asset.altText || "", width: asset.width || 0, height: asset.height || 0, ...(key === "hero_main" ? { desktopUrl: "", desktopPublicId: "", desktopWidth: 0, desktopHeight: 0 } : {}) };
+    if (key !== "hero_main") nextItem.productId = findStudioProductMatch(nextItem, validCatalogueProducts)?.id || "";
+    setMedia((current) => ({ ...current, [key]: nextItem }));
     setNotice("");
     setError("");
   }
@@ -181,9 +220,24 @@ export default function AdminHomepageMediaManager() {
   }
 
   async function saveChanges() {
+    const resolvedMedia = { ...media };
+    for (const slot of SLOTS) {
+      const item = resolvedMedia[slot.key];
+      if (slot.key !== "hero_main" && item?.url && !validCatalogueProducts.some((product) => product.id === item.productId)) {
+        const match = findStudioProductMatch(item, validCatalogueProducts);
+        if (match) resolvedMedia[slot.key] = { ...item, productId: match.id };
+      }
+    }
+    const resolvedSlides = (Array.isArray(resolvedMedia.hero_slides) ? resolvedMedia.hero_slides : []).map((slide) => {
+      if (!slide?.url || validCatalogueProducts.some((product) => product.id === slide.productId)) return slide;
+      const match = findStudioProductMatch(slide, validCatalogueProducts);
+      return match ? { ...slide, productId: match.id } : slide;
+    });
+    resolvedMedia.hero_slides = resolvedSlides;
+    setMedia(resolvedMedia);
     const missingPriceLinks = [
-      ...SLOTS.filter((slot) => slot.key !== "hero_main" && media[slot.key]?.url && !validCatalogueProducts.some((product) => product.id === media[slot.key]?.productId)).map((slot) => slot.title),
-      ...heroSlides.filter((slide) => slide.url && !validCatalogueProducts.some((product) => product.id === slide.productId)).map((slide, index) => `Additional hero slide ${index + 2}`),
+      ...SLOTS.filter((slot) => slot.key !== "hero_main" && resolvedMedia[slot.key]?.url && !validCatalogueProducts.some((product) => product.id === resolvedMedia[slot.key]?.productId)).map((slot) => slot.title),
+      ...resolvedSlides.filter((slide) => slide.url && !validCatalogueProducts.some((product) => product.id === slide.productId)).map((slide, index) => `Additional hero slide ${index + 2}`),
     ];
     if (missingPriceLinks.length) {
       setError(`Link each image to a published design with an active, priced variant before saving: ${missingPriceLinks.join(", ")}. The main hero/banner is excluded.`);
@@ -197,7 +251,7 @@ export default function AdminHomepageMediaManager() {
       const response = await fetch("/api/admin/homepage-media", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ media: { ...media, hero_slides: heroSlides.filter((slide) => slide.url) } }),
+        body: JSON.stringify({ media: { ...resolvedMedia, hero_slides: resolvedSlides.filter((slide) => slide.url) } }),
       });
       const responseText = await response.text();
       let data = {};
@@ -262,9 +316,11 @@ export default function AdminHomepageMediaManager() {
   }
 
   function selectHeroSlideImage(index, field, asset) {
-    updateHeroSlide(index, field === "mobile"
-      ? { url: asset.secureUrl, publicId: asset.cloudinaryPublicId, altText: asset.altText || "", width: asset.width || 0, height: asset.height || 0 }
-      : { desktopUrl: asset.secureUrl, desktopPublicId: asset.cloudinaryPublicId, desktopWidth: asset.width || 0, desktopHeight: asset.height || 0 });
+    if (field === "mobile") {
+      const next = { ...heroSlides[index], url: asset.secureUrl, publicId: asset.cloudinaryPublicId, altText: asset.altText || "", width: asset.width || 0, height: asset.height || 0 };
+      next.productId = findStudioProductMatch(next, validCatalogueProducts)?.id || "";
+      updateHeroSlide(index, { url: next.url, publicId: next.publicId, altText: next.altText, width: next.width, height: next.height, productId: next.productId });
+    } else updateHeroSlide(index, { desktopUrl: asset.secureUrl, desktopPublicId: asset.cloudinaryPublicId, desktopWidth: asset.width || 0, desktopHeight: asset.height || 0 });
   }
 
   const hasIncompleteHeroSlides = heroSlides.some((slide) => !slide.url);
