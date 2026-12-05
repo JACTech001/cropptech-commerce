@@ -8,7 +8,7 @@ import CloudinaryMediaLibraryPicker from "./CloudinaryMediaLibraryPicker";
 const MATCH_STOP_WORDS = new Set(["the", "and", "for", "with", "wear", "wears", "linen", "bespoke", "cropptech", "fashion", "collection", "design", "men", "women", "unisex", "shirt", "shirts", "trouser", "trousers", "set", "sets", "dress", "dresses", "style"]);
 
 function studioMatchTokens(value) {
-  return String(value || "").toLowerCase().replace(/\\.[a-z0-9]{2,5}$/i, " ").replace(/[^a-z0-9]+/g, " ").split(/\\s+/).filter((token) => token.length > 2 && !MATCH_STOP_WORDS.has(token));
+  return String(value || "").toLowerCase().replace(/\.[a-z0-9]{2,5}$/i, " ").replace(/[^a-z0-9]+/g, " ").split(/\s+/).filter((token) => token.length > 2 && !MATCH_STOP_WORDS.has(token));
 }
 
 function findStudioProductMatch(item, products) {
