@@ -111,7 +111,6 @@ export default async function ProductDetailPage({ params }) {
           <p className="product-detail-kicker">THE BESPOKE COLLECTION</p>
           <h1>{product.name}</h1>
           {product.colours.length > 0 && <p className="product-detail-tone">{product.colours.join(" · ")} colour options</p>}
-          {product.price !== null ? <><p className="product-detail-price"><ProductPrice amount={product.price} /></p><p className="product-price-note">Select your size and colour before adding this design to your cart.</p></> : <p className="product-detail-price">PRICE ON REQUEST</p>}
           <div className="product-detail-rule" />
           <ProductPurchaseActions product={product} customizeHref={"/shop/" + product.slug + "/tailor"} />
 

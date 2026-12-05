@@ -156,7 +156,6 @@ export default function CheckoutPage() {
                   </article>
                 ))}
               </div>
-              <div className="checkout-summary-foot"><span>ITEMS</span><strong>{lines.reduce((sum, item) => sum + item.quantity, 0)}</strong></div>
               <div className="checkout-summary-foot"><span>PRICING & DELIVERY</span><strong>Verified by store database</strong></div>
               <Link href="/cart" className="checkout-edit-link"><ArrowLeft size={14}/> EDIT YOUR BAG</Link>
             </aside>
