@@ -1,17 +1,12 @@
 import { createHash } from "node:crypto";
 import { requireAppRole } from "../../../../../../lib/auth/user";
 import { prisma } from "../../../../../../lib/db";
+import { canMarkShipmentDelivered, getNextFulfillmentStatus } from "../../../../../../lib/order-fulfillment.js";
 
 const fail = (message, status) => Response.json(
   { error: message },
   { status, headers: { "Cache-Control": "no-store" } }
 );
-
-const transitions = {
-  CONFIRMED: "PROCESSING",
-  PROCESSING: "SHIPPED",
-  SHIPPED: "DELIVERED",
-};
 
 export async function POST(request, { params }) {
   const access = await requireAppRole(["ADMIN", "SUPER_ADMIN"]);
@@ -58,7 +53,7 @@ export async function POST(request, { params }) {
       if (order.status !== expectedStatus) throw new Error("ORDER_STATUS_CHANGED");
       if (order.paymentStatus !== "PAID") throw new Error("PAYMENT_NOT_CONFIRMED");
 
-      const nextStatus = transitions[order.status];
+      const nextStatus = getNextFulfillmentStatus(order.status);
       if (!nextStatus) throw new Error("INVALID_TRANSITION");
 
       const now = new Date();
@@ -77,6 +72,7 @@ export async function POST(request, { params }) {
       } else if (nextStatus === "DELIVERED") {
         const shipment = order.shipments[0];
         if (!shipment) throw new Error("SHIPMENT_REQUIRED");
+        if (!canMarkShipmentDelivered(shipment.status)) throw new Error("SHIPMENT_NOT_DELIVERABLE");
         await tx.shipment.update({
           where: { id: shipment.id },
           data: { status: "DELIVERED", deliveredAt: now, adminNote: note || shipment.adminNote },
@@ -129,12 +125,14 @@ export async function POST(request, { params }) {
         return Response.json(replay.response, { headers: { "Cache-Control": "no-store", "Idempotency-Replayed": "true" } });
       }
     }
+    if (error?.code === "P2034") return fail("Another admin updated this order at the same time. Refresh the order before trying again.", 409);
     const known = {
       ORDER_NOT_FOUND: [404, "Order not found."],
       ORDER_STATUS_CHANGED: [409, "The order status has changed. Refresh the order before making another update."],
       PAYMENT_NOT_CONFIRMED: [409, "Payment must be verified before fulfilment can begin."],
       INVALID_TRANSITION: [409, "This order cannot move to another fulfilment stage."],
       SHIPMENT_REQUIRED: [409, "A shipment record is required before marking this order delivered."],
+      SHIPMENT_NOT_DELIVERABLE: [409, "This shipment is not in a state that can be marked delivered."],
     };
     const mapped = known[error?.message];
     if (mapped) return fail(mapped[1], mapped[0]);
