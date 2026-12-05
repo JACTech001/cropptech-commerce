@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ArrowUpRight, Check, Info, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, UserRound } from "lucide-react";
 import StorePageShell from "../../../components/StorePageShell";
 import ProductGallery from "../../../components/ProductGallery";
 import ProductPurchaseActions from "../../../components/ProductPurchaseActions";
@@ -83,7 +83,6 @@ export default async function ProductDetailPage({ params }) {
       return Number.isFinite(amount) && amount > 0 ? (lowest === null ? amount : Math.min(lowest, amount)) : lowest;
     }, null)),
     colours,
-    availableSizes: [...new Set(record.variants.map((variant) => variant.size))],
     variants: record.variants.map((variant) => ({
       id: variant.id, sku: variant.sku, size: variant.size, colour: variant.colour,
       price: getProductPrice(record.productType, variant.price), stockQuantity: variant.stockQuantity, isActive: variant.isActive,
@@ -119,17 +118,6 @@ export default async function ProductDetailPage({ params }) {
             <p className="product-detail-description">{product.description}</p>
           </div>
 
-          <div className="product-detail-specs">
-            <div><span>COLLECTION</span><strong>{product.audience} fashion</strong></div>
-            <div><span>PRODUCT TYPE</span><strong>{product.category}</strong></div>
-            <div><span>AVAILABLE SIZES</span><strong>{product.availableSizes.filter((value) => value !== "Standard").join(" · ") || "Not size-specific"}</strong></div>
-          </div>
-
-          
-
-
-          <p className="product-detail-note"><Check size={15} /> A bespoke design, made around you.</p>
-          
           <Link href="/shop" className="product-back-link"><ArrowLeft size={14} /> CONTINUE SHOPPING</Link>
         </section>
       </div>
