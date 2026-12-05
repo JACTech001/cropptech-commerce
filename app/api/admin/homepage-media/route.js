@@ -127,19 +127,21 @@ export async function PUT(request) {
   if (slides.length) media.hero_slides = slides;
 
   try {
-    await prisma.storeSetting.upsert({
-      where: { key: KEY },
-      create: { key: KEY, value: media, description: "Images and placement assignments for the customer homepage." },
-      update: { value: media, description: "Images and placement assignments for the customer homepage." },
-    });
-    await prisma.adminAuditLog.create({
-      data: {
-        actorId: access.user.id,
-        action: "HOMEPAGE_MEDIA_UPDATED",
-        entityType: "StoreSetting",
-        entityId: KEY,
-        metadata: { assignedSlots: Object.keys(media) },
-      },
+    await prisma.$transaction(async (tx) => {
+      await tx.storeSetting.upsert({
+        where: { key: KEY },
+        create: { key: KEY, value: media, description: "Images and placement assignments for the customer homepage." },
+        update: { value: media, description: "Images and placement assignments for the customer homepage." },
+      });
+      await tx.adminAuditLog.create({
+        data: {
+          actorId: access.user.id,
+          action: "HOMEPAGE_MEDIA_UPDATED",
+          entityType: "StoreSetting",
+          entityId: KEY,
+          metadata: { assignedSlots: Object.keys(media) },
+        },
+      });
     });
     return Response.json({ success: true, media }, { headers: { "Cache-Control": "no-store" } });
   } catch (cause) {
