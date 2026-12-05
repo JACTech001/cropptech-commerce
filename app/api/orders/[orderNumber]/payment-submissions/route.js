@@ -118,6 +118,13 @@ export async function POST(request, { params }) {
       await tx.idempotencyRecord.create({
         data: { customerId: access.user.id, scope, key: idempotencyKey, requestHash },
       });
+      const currentOrder = await tx.order.findFirst({
+        where: { id: order.id, customerId: access.user.id },
+        include: { payment: true },
+      });
+      if (!currentOrder?.payment || ["CANCELLED", "EXPIRED", "DELIVERED"].includes(currentOrder.status) || currentOrder.paymentStatus === "PAID") {
+        throw new Error("ORDER_NOT_PAYABLE");
+      }
       const pending = await tx.paymentSubmission.findFirst({ where: { paymentId: order.payment.id, status: "PENDING" }, select: { id: true } });
       if (pending) throw new Error("PAYMENT_ALREADY_PENDING");
       const createdSubmission = await tx.paymentSubmission.create({
@@ -152,18 +159,25 @@ export async function POST(request, { params }) {
           skipDuplicates: true,
         });
       }
-      await tx.payment.update({
-        where: { id: order.payment.id },
-        data: { status: "SUBMITTED" },
-      });
-      await tx.order.update({
-        where: { id: order.id },
+      const orderChanged = await tx.order.updateMany({
+        where: {
+          id: order.id,
+          customerId: access.user.id,
+          status: currentOrder.status,
+          paymentStatus: currentOrder.paymentStatus,
+        },
         data: { status: "PAYMENT_UNDER_REVIEW", paymentStatus: "SUBMITTED" },
       });
+      if (orderChanged.count !== 1) throw new Error("ORDER_STATE_CHANGED");
+      const paymentChanged = await tx.payment.updateMany({
+        where: { id: order.payment.id, status: currentOrder.payment.status },
+        data: { status: "SUBMITTED" },
+      });
+      if (paymentChanged.count !== 1) throw new Error("ORDER_STATE_CHANGED");
       await tx.orderStatusHistory.create({
         data: {
           orderId: order.id,
-          fromStatus: order.status,
+          fromStatus: currentOrder.status,
           toStatus: "PAYMENT_UNDER_REVIEW",
           note: "Customer submitted bank-transfer details for review.",
         },
@@ -198,7 +212,8 @@ export async function POST(request, { params }) {
         return Response.json(replay.response, { status: 201, headers: { "Cache-Control": "no-store", "Idempotency-Replayed": "true" } });
       }
     }
-    if (submitError?.message === "PAYMENT_ALREADY_PENDING" || submitError?.code === "P2034") return error("A payment submission is already being processed for this order. Refresh the page and check its status.", 409);
+    if (submitError?.message === "ORDER_NOT_PAYABLE") return error("This order is no longer available for payment.", 409);
+    if (submitError?.message === "ORDER_STATE_CHANGED" || submitError?.message === "PAYMENT_ALREADY_PENDING" || submitError?.code === "P2034") return error("The order or payment status changed while your submission was being processed. Refresh the order and check its status.", 409);
     if (submitError?.code === "P2002") return error("This bank transaction reference has already been submitted. Check the reference and try again.", 409);
     console.error("Payment submission failed:", submitError);
     return error("We could not save your payment submission. Please try again.", 500);
