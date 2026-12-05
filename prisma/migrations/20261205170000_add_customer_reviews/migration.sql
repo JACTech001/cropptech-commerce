@@ -33,3 +33,11 @@ ALTER TABLE "CustomerReview"
   ADD CONSTRAINT "CustomerReview_customerId_fkey" FOREIGN KEY ("customerId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT "CustomerReview_orderId_fkey" FOREIGN KEY ("orderId") REFERENCES "Order"("id") ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT "CustomerReview_productId_fkey" FOREIGN KEY ("productId") REFERENCES "Product"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- Prevent duplicate reviews for the same purchased product/order and store/order.
+CREATE UNIQUE INDEX "CustomerReview_product_order_unique"
+  ON "CustomerReview"("customerId", "orderId", "productId")
+  WHERE "reviewType" = 'PRODUCT';
+CREATE UNIQUE INDEX "CustomerReview_store_order_unique"
+  ON "CustomerReview"("customerId", "orderId")
+  WHERE "reviewType" = 'STORE';
