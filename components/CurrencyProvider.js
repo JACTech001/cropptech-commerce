@@ -36,7 +36,7 @@ export function CurrencySelector() {
     <div className="currency-selector" aria-label="Currency: Nigerian naira" role="group">
       <span className="currency-selector-label">CURRENCY</span>
       <span className="currency-selector-value">
-        <span>₦ NGN</span>
+        <span>NGN</span>
         <span className="currency-selector-chevron" aria-hidden="true" />
       </span>
     </div>
