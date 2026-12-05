@@ -43,7 +43,7 @@ export default async function TailorProductPage({ params }) {
         <div className="custom-design-intro">
           <p className="eyebrow">CROPPTECH / BESPOKE DESIGN</p>
           <h1>Your design.<br/><em>Made for you.</em></h1>
-          <p>Choose your design details and provide your measurements. Your selected design and details will travel with your order.</p>
+          <p>Choose your options and enter the measurements for this design.</p>
           <div className="custom-design-image"><Image src={product.images[0].secureUrl} alt={product.images[0].altText || product.name} fill sizes="(max-width: 900px) 100vw, 42vw" priority style={{objectFit:"cover"}}/></div>
         </div>
         <CustomDesignRequestForm product={{
