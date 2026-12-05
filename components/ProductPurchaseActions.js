@@ -36,7 +36,7 @@ export default function ProductPurchaseActions({ product, customizeHref }) {
       </div>
       {selectedVariant && <p className="product-purchase-availability">Price · <strong><ProductPrice amount={selectedVariant.price}/></strong></p>}
       <div className="product-purchase-actions">
-        <Link href={customizeHref} className="product-tailor-link">CUSTOMIZE <ArrowUpRight size={16}/></Link>
+        <Link href={customizeHref + "?size=" + encodeURIComponent(size) + "&colour=" + encodeURIComponent(colour)} className="product-tailor-link">CUSTOMIZE <ArrowUpRight size={16}/></Link>
         <button type="button" className="product-tailor-link product-add-to-cart" onClick={addToCart} disabled={!selectedVariant}><ShoppingBag size={17}/> ADD TO CART</button>
       </div>
       {added && <p className="product-tailor-extra" role="status">Added to your cart.</p>}
