@@ -6,6 +6,7 @@ import { prisma } from "../../../lib/db";
 import { decryptBankAccountNumber } from "../../../lib/security/bank-account-encryption";
 import { redirectAdminFromCustomerPages } from "../../../lib/auth/customer-access";
 import PaymentSubmissionForm from "../../../components/PaymentSubmissionForm";
+import CancelUnpaidOrderButton from "../../../components/CancelUnpaidOrderButton";
 import CustomerPageHeader from "../../../components/CustomerPageHeader";
 
 export const dynamic = "force-dynamic";
@@ -55,6 +56,10 @@ export default async function OrderDetailsPage({ params }) {
   const hasPendingSubmission = order.payment?.submissions.some((submission) => submission.status === "PENDING");
   const canSubmitPayment = order.payment && order.payment.status !== "PAID" &&
     !hasPendingSubmission && !["CANCELLED", "EXPIRED", "DELIVERED"].includes(order.status);
+  const canCancelOrder = order.status === "AWAITING_PAYMENT" &&
+    order.paymentStatus === "UNPAID" &&
+    order.payment?.status === "UNPAID" &&
+    (order.payment?.submissions.length || 0) === 0;
 
   return (
     <main className="checkout-page order-details-page">
@@ -110,6 +115,8 @@ export default async function OrderDetailsPage({ params }) {
 
           <aside className="order-payment-panel">
             <p className="eyebrow">BANK TRANSFER PAYMENT</p>
+            {canCancelOrder && <CancelUnpaidOrderButton orderNumber={order.orderNumber}/>}
+            {order.status === "CANCELLED" && <div className="order-payment-state"><h3>Order cancelled</h3><p>This order is no longer awaiting payment.</p></div>}
             {order.payment?.status === "PAID" ? (
               <><div className="order-payment-state"><CheckCircle2 size={28}/><h3>Payment confirmed</h3><p>Your transfer has been verified by the store. We will update your order as it moves through processing and delivery.</p></div>
               <a href={"/api/orders/" + encodeURIComponent(order.orderNumber) + "/receipt"} target="_blank" rel="noreferrer" className="checkout-edit-link">VIEW OFFICIAL PAYMENT RECEIPT <ArrowLeft size={14}/></a></>
