@@ -10,7 +10,6 @@ import { getMeasurementFields } from "../lib/measurement-profiles";
 
 export default function CustomDesignRequestForm({ product, customerSignedIn }) {
   const fields = getMeasurementFields(product.productType, product.audience, product.measurementConfig);
-  const isGarment = ["SHIRTS","TROUSERS","SHORTS","SETS","JACKETS","DRESSES","SKIRTS"].includes(product.productType);
   const variants = useMemo(() => (product.variants || []).filter(variant => variant.isActive), [product.variants]);
   const colours = useMemo(() => [...new Set(variants.map(variant => variant.colour))], [variants]);
   const [colour, setColour] = useState(colours[0] || "");
