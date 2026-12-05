@@ -40,4 +40,6 @@ test("rejects skipped, reversed, and unknown stages", () => {
   assert.equal(canTransitionProductionStatus("AWAITING_REVIEW", "IN_PROGRESS"), false);
   assert.equal(canTransitionProductionStatus("DISPATCHED", "READY_FOR_DISPATCH"), false);
   assert.equal(canTransitionProductionStatus("UNKNOWN", "DELIVERED"), false);
+  assert.equal(canTransitionProductionStatus("__proto__", "DELIVERED"), false);
+  assert.equal(canTransitionProductionStatus("constructor", "constructor"), false);
 });
