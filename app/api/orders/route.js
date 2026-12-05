@@ -59,7 +59,10 @@ export async function POST(request) {
       }
       measurements[key] = amount;
     }
-    if (!Object.keys(measurements).length) return jsonError("Bespoke measurements are required for every item.", 400);
+    const customerDesignNote = text(custom.customerNote, 2000);
+    if (!Object.keys(measurements).length && !customerDesignNote) {
+      return jsonError("Enter at least one measurement or describe the change you want made to this design.", 400);
+    }
     normalizedItems.push({
       slug, size, colour, quantity,
       variantId: text(item?.variantId, 100),
@@ -67,7 +70,7 @@ export async function POST(request) {
         measurements,
         measurementUnit: custom.measurementUnit,
         selectedOptions: custom.selectedOptions,
-        customerNote: text(custom.customerNote, 2000),
+        customerNote: customerDesignNote,
       },
     });
   }
@@ -122,11 +125,11 @@ export async function POST(request) {
 
         const audience = product.category === "MEN" ? "Men" : product.category === "WOMEN" ? "Women" : "Unisex";
         const measurementProfileFields = getMeasurementFields(product.productType, audience, product.measurementConfig || {});
-        const requiredMeasurements = measurementProfileFields.map(([key]) => key);
-        if (requiredMeasurements.some(key => !Object.prototype.hasOwnProperty.call(item.customization.measurements, key))) {
+        const allowedMeasurements = measurementProfileFields.map(([key]) => key);
+        if (!Object.keys(item.customization.measurements).length && !item.customization.customerNote) {
           throw new Error("BESPOKE_MEASUREMENTS_REQUIRED");
         }
-        if (Object.keys(item.customization.measurements).some(key => !requiredMeasurements.includes(key))) {
+        if (Object.keys(item.customization.measurements).some(key => !allowedMeasurements.includes(key))) {
           throw new Error("BESPOKE_MEASUREMENTS_INVALID");
         }
 
@@ -181,7 +184,7 @@ export async function POST(request) {
                   productType: line.product.productType,
                   audience: line.product.category === "MEN" ? "Men" : line.product.category === "WOMEN" ? "Women" : "Unisex",
                   configuration: line.product.measurementConfig || {},
-                  fields: getMeasurementFields(line.product.productType, line.product.category === "MEN" ? "Men" : line.product.category === "WOMEN" ? "Women" : "Unisex", line.product.measurementConfig || {}).map(([key, label]) => ({ key, label })),
+                  fields: getMeasurementFields(line.product.productType, line.product.category === "MEN" ? "Men" : line.product.category === "WOMEN" ? "Women" : "Unisex", line.product.measurementConfig || {}).filter(([key]) => Object.prototype.hasOwnProperty.call(line.customization.measurements, key)).map(([key, label]) => ({ key, label })),
                 },
               },
               customerRequest: line.customization.customerNote || null,
@@ -281,7 +284,7 @@ export async function POST(request) {
       PRODUCT_PRICING_NOT_CONFIGURED: [409, "The price for one of the selected designs is not configured. Please contact the store."],
       PRODUCT_IMAGE_UNAVAILABLE: [409, "A selected product is waiting for an approved product photo. Please contact the store before ordering."],
       VARIANT_UNAVAILABLE: [409, "One of the selected sizes or colours is not currently available. Please update your cart."],
-      BESPOKE_MEASUREMENTS_REQUIRED: [400, "Complete every required measurement for this garment before placing the order."],
+      BESPOKE_MEASUREMENTS_REQUIRED: [400, "Enter at least one measurement or describe the change you want made to this design."],
       BESPOKE_MEASUREMENTS_INVALID: [400, "The measurements submitted do not match this garment. Return to the design form and check them."],
       BESPOKE_OPTIONS_REQUIRED: [400, "Complete every required design option before placing the order."],
       BESPOKE_OPTIONS_INVALID: [400, "One or more design choices are no longer valid. Refresh the design and try again."],
