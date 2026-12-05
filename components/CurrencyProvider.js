@@ -32,7 +32,15 @@ export function useCurrency() {
 }
 
 export function CurrencySelector() {
-  return <span className="currency-selector" aria-label="Currency: Nigerian naira">₦ NGN</span>;
+  return (
+    <div className="currency-selector" aria-label="Currency: Nigerian naira" role="group">
+      <span className="currency-selector-label">CURRENCY</span>
+      <span className="currency-selector-value">
+        <span>₦ NGN</span>
+        <span className="currency-selector-chevron" aria-hidden="true" />
+      </span>
+    </div>
+  );
 }
 
 export function ProductPrice({ amount, className = "" }) {
