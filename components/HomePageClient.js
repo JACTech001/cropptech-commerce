@@ -188,7 +188,6 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
       <HeroCarousel homepageMedia={homepageMedia} products={products} />
 
       <section className="intro-strip" id="story">
-        <p>BUSINESS MOVES WITH COMMERCE.</p>
         <span>Discover your style. Make it your own.</span>
       </section>
 
@@ -264,7 +263,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
               <div className="home-featured-meta">
                 <p className="home-product-category">{product.audience} / {product.category}</p>
                 <h3><Link href={"/shop/" + slug}>{product.name}</Link></h3>
-                <span className="home-product-tone">{product.tone} · Bespoke design</span>
+                <span className="home-product-tone">{product.tone}</span>
                 
               </div>
               <Link className="home-card-tailor-link" href={"/shop/" + slug + "/tailor"}>CUSTOMISE & ORDER <ArrowUpRight size={14}/></Link>
@@ -355,7 +354,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
             />
             <button type="submit" aria-label="Subscribe"><ArrowRight size={20} /></button>
           </div>
-          <small>No automatic subscription yet. Your email app will open so you can send the request.</small>\n          {newsletterMessage && <small role="status">{newsletterMessage}</small>}
+          <small role={newsletterMessage ? "status" : undefined}>{newsletterMessage || "No automatic subscription yet. Your email app will open so you can send the request."}</small>
         </form>
       </section>
 
