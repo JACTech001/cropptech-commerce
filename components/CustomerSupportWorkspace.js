@@ -45,20 +45,20 @@ export default function CustomerSupportWorkspace({ initialTickets, orders }) {
   return (
     <div className="customer-support-workspace">
       <div className="customer-support-toolbar">
-        <div><p className="eyebrow">YOUR SUPPORT HISTORY</p><h2>Support requests <span>({tickets.length})</span></h2></div>
+        <div><p className="eyebrow">SUPPORT CENTRE</p><h2>Support requests <span>({tickets.length})</span></h2></div>
         <button type="button" className="customer-support-primary" onClick={() => { setShowForm((value) => !value); setError(""); }}><Plus size={16}/>{showForm ? "CLOSE FORM" : "NEW REQUEST"}</button>
       </div>
       {success && <p className="customer-support-success" role="status">{success}</p>}
       {error && <p className="customer-support-error" role="alert">{error}</p>}
       {showForm && <form className="customer-support-form" onSubmit={submit}>
         <div className="customer-support-form-heading"><Ticket size={20}/><div><h3>Send a support request</h3><p>Tell us what happened. Our team will reply here.</p></div></div>
-        <label>SUBJECT<input required minLength={4} maxLength={140} value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="What do you need help with?"/></label>
-        <label>COMPLAINT / ENQUIRY TYPE<select required value={issueType} onChange={(event) => setIssueType(event.target.value)}>{issueTypes.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select><small>Choose the closest match.</small></label>
+        <label>SUBJECT (SHORT SUMMARY)<input required minLength={4} maxLength={140} value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="e.g. Delivery update for my order"/></label>
+        <label>ISSUE TYPE<select required value={issueType} onChange={(event) => setIssueType(event.target.value)}>{issueTypes.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select><small>Choose the closest match.</small></label>
         <div className="customer-support-form-grid">
-          <label>AREA OF SUPPORT<select value={category} onChange={(event) => setCategory(event.target.value)}>{categories.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+          <label>SUPPORT TOPIC<select value={category} onChange={(event) => setCategory(event.target.value)}>{categories.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
           <label>RELATED ORDER (OPTIONAL)<select value={orderId} onChange={(event) => setOrderId(event.target.value)}><option value="">Not order-related</option>{orders.map((order) => <option key={order.id} value={order.id}>{order.orderNumber}</option>)}</select></label>
         </div>
-        <label>MESSAGE<textarea required minLength={10} maxLength={5000} rows={5} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Describe the issue or question in detail..."/></label>
+        <label>MESSAGE<textarea required minLength={10} maxLength={5000} rows={5} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Add details to help us resolve your request."/></label>
         <LoadingButton className="customer-support-primary" type="submit" loading={busy} loadingText="SENDING"><Send size={15}/>SUBMIT REQUEST</LoadingButton>
       </form>}
       {tickets.length ? <div className="customer-support-ticket-list">{tickets.map((ticket) => <Link className="customer-support-ticket-card" href={"/support/" + ticket.id} key={ticket.id}>
