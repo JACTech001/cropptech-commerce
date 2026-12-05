@@ -369,7 +369,6 @@ export default function AdminHomepageMediaManager() {
                 </select>
                 {item?.productId && (() => { const linkedProduct = catalogueProducts.find((product) => product.id === item.productId); return linkedProduct ? <button type="button" className="admin-home-media-copy-link" onClick={() => copyStudioProductLink(linkedProduct, slot.key)}><Copy size={13}/>{copiedProductKey === slot.key ? "COPIED" : "COPY PRODUCT LINK"}</button> : null; })()}
               </label>
-              {slot.key !== "hero_main" && <small className="admin-home-media-price-hint">A published catalogue design with a valid price is required. Its garment type and price will appear directly on this image. The main hero/banner never displays a price.</small>}
               <div className="admin-home-media-preview">
                 {item?.url ? <Image src={item.url} alt={item.altText || slot.title} fill sizes="(max-width: 700px) 100vw, 33vw" style={{ objectFit: item.fitMode === "contain" ? "contain" : "cover", objectPosition: item.position || (slot.key === "hero_main" ? (item.positionDesktop || "center center") : "center center") }} unoptimized /> : <div className="admin-home-media-empty"><ImagePlus size={25}/><span>Not assigned to the homepage yet</span><small>Choose an image above to display this position.</small></div>}
               </div>
