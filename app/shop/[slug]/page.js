@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowUpRight, UserRound } from "lucide-react";
 import StorePageShell from "../../../components/StorePageShell";
 import ProductGallery from "../../../components/ProductGallery";
 import ProductPurchaseActions from "../../../components/ProductPurchaseActions";
+import CustomerReviews from "../../../components/CustomerReviews";
 import { CartLink } from "../../../components/CartProvider";
 import { CurrencySelector, ProductPrice } from "../../../components/CurrencyProvider";
 import { prisma } from "../../../lib/db";
@@ -121,7 +122,8 @@ export default async function ProductDetailPage({ params }) {
           <Link href="/shop" className="product-back-link"><ArrowLeft size={14} /> CONTINUE SHOPPING</Link>
         </section>
       </div>
-      <footer className="shop-footer"><span>© {new Date().getFullYear()} CROPPTECH COMMERCE STORE</span><span>BUSINESS MOVES WITH COMMERCE.</span><Link href="/contact">CONTACT</Link></footer>
+      <div className="product-reviews-wrap"><CustomerReviews type="PRODUCT" productId={record.id} productName={product.name}/></div>
+      <footer className="shop-footer"><span>© {new Date().getFullYear()} CROPPTECH COMMERCE STORE</span><span>BUSINESS MOVES WITH COMMERCE.</span><Link href="/reviews">CUSTOMER REVIEWS</Link><Link href="/contact">CONTACT</Link></footer>
     </main>
   );
 }

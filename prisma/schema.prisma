@@ -220,6 +220,17 @@ enum SupportMessageSender {
   STAFF
 }
 
+enum CustomerReviewType {
+  PRODUCT
+  STORE
+}
+
+enum CustomerReviewStatus {
+  PENDING
+  PUBLISHED
+  HIDDEN
+}
+
 model User {
   id           String   @id @default(cuid())
   authProvider String
@@ -253,6 +264,7 @@ model User {
   customFashionRequests CustomFashionRequest[]
   assignedProductionJobs ProductionJob[]       @relation("ProductionJobAssignee")
   idempotencyRecords    IdempotencyRecord[]
+  customerReviews       CustomerReview[]
 
   @@unique([authProvider, authSubject])
   @@index([role, isActive])
@@ -308,6 +320,7 @@ model Product {
   variants   ProductVariant[]
   images     ProductImage[]
   orderItems OrderItem[]
+  reviews    CustomerReview[]
 
   @@index([status, category])
   @@index([status, productType])
@@ -418,6 +431,7 @@ model Order {
   shipments       Shipment[]
   returnRequests  ReturnRequest[]
   supportTickets CustomerSupportTicket[]
+  reviews        CustomerReview[]
 
   @@index([customerAddressId, customerId])
   @@index([shippingRateId])
@@ -960,4 +974,31 @@ model CustomFashionRequest {
   @@index([customerId, createdAt])
   @@index([productId, createdAt])
   @@index([status, createdAt])
+}
+
+
+model CustomerReview {
+  id          String               @id @default(cuid())
+  customerId  String
+  orderId     String
+  productId   String?
+  reviewType  CustomerReviewType
+  rating      Int
+  title       String?
+  comment     String               @db.Text
+  status      CustomerReviewStatus @default(PENDING)
+  publishedAt DateTime?
+  moderatedAt DateTime?
+  moderatedBy String?
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+
+  customer User    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  order    Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product  Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([reviewType, status, createdAt])
+  @@index([productId, status, createdAt])
+  @@index([customerId, createdAt])
+  @@index([orderId, reviewType])
 }

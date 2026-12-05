@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { ChevronLeft, ChevronRight, ChevronDown, Bell, Command, ImagePlus, LayoutDashboard, Package, Boxes, BarChart3, RotateCcw, Search, Settings2, ShoppingBag, Truck, UserRound, Users, X, Star, Headset, Scissors } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronDown, Bell, Command, ImagePlus, LayoutDashboard, Package, Boxes, BarChart3, RotateCcw, Search, Settings2, ShoppingBag, Truck, UserRound, Users, X, Star, Headset, Scissors, MessageSquareText } from "lucide-react";
 import AdminNotificationBell from "./AdminNotificationBell";
 import AccountSignOutButton from "./AccountSignOutButton";
 
@@ -16,6 +16,7 @@ const sections = [
     { href: "/admin/inventory", title: "Inventory", icon: Boxes },
     { href: "/admin/analytics", title: "Analytics", icon: BarChart3 },
     { href: "/admin/reports", title: "Reports", icon: BarChart3 },
+    { href: "/admin/reviews", title: "Customer Reviews", icon: MessageSquareText },
   ]},
   { id: "bespoke", label: "BESPOKE STUDIO", items: [
     { href: "/admin/custom-requests", title: "Custom Requests", icon: Scissors },
@@ -83,6 +84,7 @@ export default function AdminShell({ children, email, adminName, isSuperAdmin = 
   const commands = [
     { title: "Overview", detail: "Dashboard summary", href: "/admin" },
     { title: "Manage products", detail: "Create, edit and publish products", href: "/admin/products" },
+    { title: "Customer reviews", detail: "Moderate product and store reviews", href: "/admin/reviews" },
     { title: "Inventory", detail: "Stock levels, adjustments and low-stock variants", href: "/admin/inventory" },
     { title: "Store analytics", detail: "Customer growth, sales, popular products and activity", href: "/admin/analytics" },
     { title: "Business reports", detail: "Verified revenue, order trends and product performance", href: "/admin/reports" },
