@@ -56,8 +56,11 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
     const value = customValues[option.key];
     return option.isRequired && (value === undefined || value === "" || (Array.isArray(value) && value.length === 0));
   });
-  const missingMeasurement = fields.some(([key]) => !measurements[key] || Number(measurements[key]) <= 0);
-  const canAdd = Boolean(customerSignedIn && selectedVariant && !missingRequiredOption && !missingMeasurement);
+  const providedMeasurementKeys = fields
+    .filter(([key]) => measurements[key] !== undefined && String(measurements[key]).trim() !== "" && Number(measurements[key]) > 0)
+    .map(([key]) => key);
+  const hasDesignDetails = providedMeasurementKeys.length > 0 || Boolean(note.trim());
+  const canAdd = Boolean(customerSignedIn && selectedVariant && !missingRequiredOption && hasDesignDetails);
 
   function changeColour(value) {
     setColour(value);
@@ -79,15 +82,17 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
       setError("Complete every required design option.");
       return;
     }
-    if (missingMeasurement) {
-      setError("Enter all measurements requested for this garment.");
+    if (!hasDesignDetails) {
+      setError("Enter at least one measurement or describe the change you want made to this design.");
       return;
     }
     const customization = {
       selectedOptions: Object.fromEntries(Object.entries(customValues).filter(([, value]) => Array.isArray(value) ? value.length : String(value ?? "").trim())),
-      measurements: Object.fromEntries(fields.map(([key]) => [key, Number(measurements[key])])),
+      measurements: Object.fromEntries(fields
+        .filter(([key]) => providedMeasurementKeys.includes(key))
+        .map(([key]) => [key, Number(measurements[key])])),
       measurementUnit: unit,
-      measurementProfile: { productType: product.productType, audience: product.audience, configuration: product.measurementConfig || {}, fields: fields.map(([key, label]) => ({ key, label })) },
+      measurementProfile: { productType: product.productType, audience: product.audience, configuration: product.measurementConfig || {}, fields: fields.filter(([key]) => providedMeasurementKeys.includes(key)).map(([key, label]) => ({ key, label })) },
       customerNote: note.trim(),
     };
     if (editKey && editingItem) {
@@ -124,18 +129,18 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
       </section>
 
       <section className="custom-form-section">
-        <div className="custom-measurement-heading"><div><p className="eyebrow">MEASUREMENTS</p><h3>Enter your measurements.</h3><p>Use the selected unit for every value.</p></div>
+        <div className="custom-measurement-heading"><div><p className="eyebrow">MEASUREMENTS</p><h3>Choose the measurements to provide.</h3><p>Only fill in the measurements relevant to your requested design. Leave the rest blank.</p></div>
           <select value={unit} onChange={event => setUnit(event.target.value)} aria-label="Measurement unit"><option value="IN">Inches</option><option value="CM">Centimetres</option></select>
         </div>
         <div className="custom-form-fields custom-measurement-grid">
-          {fields.map(([key,label]) => <label key={key}>{label} <span>REQUIRED</span><input type="number" min="1" max="500" step="0.1" required value={measurements[key] || ""} onChange={event => setMeasurements(current => ({...current,[key]:event.target.value}))} placeholder={unit}/></label>)}
+          {fields.map(([key,label]) => <label key={key}>{label} <span>OPTIONAL</span><input type="number" min="1" max="500" step="0.1" value={measurements[key] || ""} onChange={event => setMeasurements(current => ({...current,[key]:event.target.value}))} placeholder={unit}/></label>)}
         </div>
-        <p className="custom-private-note">Your measurements are saved with this cart item and shared only with authorised CroppTech staff fulfilling the order.</p>
+        <p className="custom-private-note">Fill in only the measurements that apply to your requested changes. Your measurements and design instructions are saved with this cart item.</p>
       </section>
 
       <section className="custom-form-section">
-        <p className="eyebrow">ADDITIONAL DESIGN NOTES</p>
-        <label className="custom-field-wide">Any other details for this design? <span className="checkout-optional">OPTIONAL</span><textarea value={note} onChange={event => setNote(event.target.value)} rows={4} maxLength={2000} placeholder="Add details not covered by the options above."/></label>
+        <p className="eyebrow">DESIGN CHANGES</p>
+        <label className="custom-field-wide">What would you like changed from the pictured design? <span className="checkout-optional">OPTIONAL</span><textarea value={note} onChange={event => setNote(event.target.value)} rows={4} maxLength={2000} placeholder="For example: change the short sleeves to long sleeves, make the trousers wide-leg, or adjust the garment length."/></label>
       </section>
 
       {!customerSignedIn && <p className="custom-signin-note">Please <Link href={"/auth/sign-in?redirectTo=" + encodeURIComponent("/shop/" + product.slug + "/tailor" + (editKey ? "?edit=" + editKey : ""))}>sign in</Link> before adding your bespoke design to the cart.</p>}
