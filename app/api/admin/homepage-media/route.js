@@ -1,5 +1,6 @@
 import { requireAppRole } from "../../../../lib/auth/user";
 import { prisma } from "../../../../lib/db";
+import { getProductPrice } from "../../../../lib/product-pricing";
 
 const KEY = "homepage_media";
 const ROLES = ["ADMIN", "SUPER_ADMIN"];
@@ -50,16 +51,29 @@ export async function PUT(request) {
     ...(Array.isArray(body.media.hero_slides) ? body.media.hero_slides.map((slide) => slide?.productId) : []),
   ].filter((id) => typeof id === "string" && id.trim()))];
   const linkedProducts = requestedProductIds.length
-    ? await prisma.product.findMany({ where: { id: { in: requestedProductIds }, status: "ACTIVE" }, select: { id: true, price: true } })
+    ? await prisma.product.findMany({
+        where: { id: { in: requestedProductIds }, status: "ACTIVE" },
+        select: {
+          id: true,
+          productType: true,
+          variants: { where: { isActive: true }, select: { price: true } },
+        },
+      })
     : [];
   const activeProductIds = new Set(linkedProducts.map((product) => product.id));
-  const activeProductsById = new Map(linkedProducts.map((product) => [product.id, product]));
+  const activeProductsById = new Map(linkedProducts.map((product) => {
+    const lowestVariantPrice = product.variants.reduce((lowest, variant) => {
+      const amount = Number(variant.price);
+      return Number.isFinite(amount) && amount > 0 ? (lowest === null ? amount : Math.min(lowest, amount)) : lowest;
+    }, null);
+    return [product.id, { ...product, displayPrice: getProductPrice(product.productType, lowestVariantPrice) }];
+  }));
   if (requestedProductIds.some((id) => !activeProductIds.has(id))) return error("Choose a currently published bespoke design for each linked outfit.");
   for (const key of SLOT_KEYS) {
     const item = body.media[key];
     if (key !== "hero_main" && item?.url) {
       const linkedProduct = activeProductsById.get(item.productId);
-      if (!linkedProduct || Number(linkedProduct.price) <= 0) {
+      if (!linkedProduct || !linkedProduct.variants.length || !Number.isFinite(linkedProduct.displayPrice) || linkedProduct.displayPrice <= 0) {
         return error("Link every Store Front Studio product image to a published catalogue design with a valid price. The main hero/banner is excluded.");
       }
     }
