@@ -131,6 +131,7 @@ export default function ShopPage() {
         <div className="shop-product-grid">
           {catalogueLoading ? <ProductGridSkeleton count={8} /> : visibleProducts.map((product) => {
             const video = product.images?.find((media) => media.resourceType === "video" || /\/video\/upload\//.test(media.url || ""));
+            const videoOnly = product.isVideoOnly === true || product.getReadyWithMeDisplayMode === "VIDEO_ONLY";
             if (shopMode === "ready-to-wear" && videoOnly) {
               return <div className="shop-ready-video-only" key={product.id} style={{ position: "relative" }}>
                 <video src={video?.url} muted autoPlay loop playsInline preload="metadata" aria-label={`${product.name} video`} style={{ display: "block", width: "100%", aspectRatio: "3 / 4", objectFit: "cover" }} />
