@@ -68,7 +68,7 @@ export default function AdminHomepageMediaManager() {
     setError("");
     setNotice("");
     try {
-      const signatureResponse = await fetch("/api/admin/products/upload-signature", { method: "POST", cache: "no-store" });
+      const signatureResponse = await fetch("/api/admin/homepage-media/video-upload-signature", { method: "POST", cache: "no-store" });
       const config = await signatureResponse.json();
       if (!signatureResponse.ok) throw new Error(config.error || "Cloudinary upload is not available.");
       const form = new FormData();
