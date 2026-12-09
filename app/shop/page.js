@@ -119,20 +119,22 @@ export default function ShopPage() {
         <div className="shop-product-grid">
           {catalogueLoading ? <ProductGridSkeleton count={8} /> : visibleProducts.map((product) => (
             <article className="shop-product-card" key={product.id}>
-              <div className="shop-product-image-wrap">
-                <ProductImageViewer src={product.image} alt={product.name} className="shop-product-image" sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 33vw" tag={product.hasVideo ? "VIDEO AVAILABLE" : product.tag} productHref={`/shop/${product.slug || productSlug(product.name)}`} customizeHref={`/shop/${product.slug || productSlug(product.name)}/tailor`} />
-                <span className="shop-product-mode-label">{shopMode === "ready-to-wear" ? "READY TO WEAR" : "BESPOKE"}</span>
-              </div>
+              <div className="product-card-price-top"><span>PRICE</span>{Number(product.price) > 0 ? <ProductPrice amount={product.price} className="product-card-price-value" /> : <strong>PRICE ON REQUEST</strong>}</div>
+              <ProductImageViewer
+                src={product.image}
+                alt={product.name}
+                className="shop-product-image"
+                sizes="(max-width: 640px) 50vw, (max-width: 900px) 33vw, 25vw"
+                tag={product.hasVideo ? "VIDEO AVAILABLE" : product.tag}
+                productHref={`/shop/${product.slug || productSlug(product.name)}`}
+                customizeHref={`/shop/${product.slug || productSlug(product.name)}/tailor`}
+              />
               <div className="shop-product-info">
-                <p className="shop-product-category">{product.audience} <span>/</span> {product.category}</p>
+                <p className="shop-product-category">{product.audience} / {product.category}</p>
                 <h3><Link href={`/shop/${product.slug || productSlug(product.name)}`}>{product.name}</Link></h3>
-                <p className="shop-product-tone">{product.tone || "CroppTech collection"}</p>
-                <div className="shop-product-card-bottom">
-                  <div className="shop-product-card-price"><span>PRICE</span>{Number(product.price) > 0 ? <ProductPrice amount={product.price} className="product-card-price-value" /> : <strong>PRICE ON REQUEST</strong>}</div>
-                  <Link className="shop-product-card-cta" href={shopMode === "ready-to-wear" ? `/shop/${product.slug || productSlug(product.name)}` : `/shop/${product.slug || productSlug(product.name)}/tailor`}>{shopMode === "ready-to-wear" ? "SHOP THIS PIECE" : "CUSTOMIZE & ORDER"} <ArrowUpRight size={15}/></Link>
-                </div>
+                <span className="shop-product-tone">{product.tone} · Bespoke design</span>
               </div>
-
+              <Link className="shop-tailor-link" href={`/shop/${product.slug || productSlug(product.name)}/tailor`}>CUSTOMISE & ORDER <ArrowUpRight size={14}/></Link>
             </article>
           ))}
           {!catalogueLoading && visibleProducts.length === 0 && <div className="shop-empty"><h3>{shopMode === "ready-to-wear" ? "No available pieces yet." : "No bespoke designs found."}</h3><p>{shopMode === "ready-to-wear" ? "New ready-to-wear pieces will appear here as they become available." : "Try another search or clear your filters."}</p><button onClick={() => { setAudience("All"); setCollectionMode("all"); setCategory("All categories"); setSearch(""); window.history.replaceState({}, "", `/shop?mode=${shopMode}`); }}>EXPLORE THIS COLLECTION</button></div>}
