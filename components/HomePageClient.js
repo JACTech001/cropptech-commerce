@@ -309,7 +309,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
             {homepageMedia.get_ready_with_me.filter((clip) => clip?.active !== false && clip?.url).map((clip) => (
               <article className="get-ready-card" key={clip.id || clip.publicId}>
                 <div className="get-ready-video-frame">
-                  <video data-get-ready-video src={clip.url} poster={clip.posterUrl || undefined} autoPlay muted loop playsInline controls preload="metadata" aria-label={clip.title || "CroppTech Get Ready With Me video"} />
+                  <video data-get-ready-video src={clip.url} poster={clip.posterUrl || undefined} muted loop playsInline controls preload="metadata" aria-label={clip.title || "CroppTech Get Ready With Me video"} />
                 </div>
                 <div className="get-ready-card-copy">
                   <span>{clip.audience || "CROPPTECH STYLE"}</span>
