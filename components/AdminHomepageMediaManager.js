@@ -23,6 +23,7 @@ const SLOTS = [
 export default function AdminHomepageMediaManager() {
   const [activeStudioView, setActiveStudioView] = useState("storefront");
   const [media, setMedia] = useState({});
+  const [catalogueProducts, setCatalogueProducts] = useState([]);
   const [savedMedia, setSavedMedia] = useState({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -36,6 +37,14 @@ export default function AdminHomepageMediaManager() {
   const [adaptationMode, setAdaptationMode] = useState("blur");
   const [slideAdaptationModes, setSlideAdaptationModes] = useState({});
   const fileRefs = useRef({});
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/admin/products", { cache: "no-store" })
+      .then(async (response) => { const data = await response.json(); if (!response.ok) throw new Error(data.error || "Product catalogue could not be loaded."); if (active) setCatalogueProducts((data.products || []).filter((product) => product.status === "ACTIVE")); })
+      .catch((cause) => { if (active) setError(cause.message); });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -423,6 +432,7 @@ export default function AdminHomepageMediaManager() {
                     <label>VIDEO TITLE<input value={clip.title || ""} maxLength={120} onChange={(event) => updateGetReadyClip(index, { title: event.target.value })} placeholder="e.g. Getting ready for the day"/></label>
                     <label>CAPTION<textarea value={clip.caption || ""} maxLength={240} onChange={(event) => updateGetReadyClip(index, { caption: event.target.value })} rows={3} placeholder="A short note about the look or routine"/></label>
                     <label>AUDIENCE<select value={clip.audience || "All"} onChange={(event) => updateGetReadyClip(index, { audience: event.target.value })}><option>All</option><option>Men</option><option>Women</option><option>Unisex</option></select></label>
+                    <label>ORDER THIS LOOK<select value={clip.productSlug || ""} onChange={(event) => updateGetReadyClip(index, { productSlug: event.target.value })}><option value="">No linked product</option>{catalogueProducts.map((product) => <option key={product.id} value={product.slug}>{product.name} · {product.supportsReadyMade ? "Ready to Wear" : "Bespoke"}</option>)}</select></label>
                     <label className="admin-get-ready-publish"><input type="checkbox" checked={clip.active !== false} onChange={(event) => updateGetReadyClip(index, { active: event.target.checked })}/> PUBLISHED ON HOMEPAGE</label>
                     <button type="button" className="admin-outline-button" onClick={() => removeGetReadyClip(index)}><Trash2 size={14}/> REMOVE VIDEO</button>
                   </div>
