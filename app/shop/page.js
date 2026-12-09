@@ -3,7 +3,7 @@
 import { startTransition, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ArrowUpRight, Search, SlidersHorizontal, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Copy, Search, SlidersHorizontal, UserRound } from "lucide-react";
 import ProductImageViewer from "../../components/ProductImageViewer";
 import { CartLink } from "../../components/CartProvider";
 import { productSlug } from "../../data/products";
@@ -21,6 +21,18 @@ export default function ShopPage() {
   const [sort, setSort] = useState("default");
   const [products, setProducts] = useState([]);
   const [catalogueLoading, setCatalogueLoading] = useState(true);
+  const [copiedVideoProductId, setCopiedVideoProductId] = useState("");
+  async function copyVideoProductLink(product) {
+    try {
+      const url = new URL(`/shop/${product.slug || productSlug(product.name)}`, window.location.origin).toString();
+      await navigator.clipboard.writeText(url);
+      setCopiedVideoProductId(product.id);
+      window.setTimeout(() => setCopiedVideoProductId((current) => current === product.id ? "" : current), 1800);
+    } catch {
+      setCopiedVideoProductId("");
+    }
+  }
+
   const modeProducts = useMemo(() => products.filter((product) => shopMode === "ready-to-wear" ? product.supportsReadyMade && product.images?.some((media) => media.resourceType === "video" || /\/video\/upload\//.test(media.url || "")) : product.supportsBespoke), [products, shopMode]);
   const categories = useMemo(() => ["All categories", ...new Set(modeProducts.map((product) => product.category).filter(Boolean).sort())], [modeProducts]);
 
@@ -122,6 +134,7 @@ export default function ShopPage() {
             if (shopMode === "ready-to-wear" && product.getReadyWithMeDisplayMode === "VIDEO_ONLY") {
               return <div className="shop-ready-video-only" key={product.id}>
                 <video src={video?.url} muted autoPlay loop playsInline preload="metadata" aria-label={`${product.name} video`} style={{ display: "block", width: "100%", aspectRatio: "3 / 4", objectFit: "cover" }} />
+                <button type="button" className="product-image-card-copy" onClick={() => void copyVideoProductLink(product)} aria-label={`Copy link for ${product.name}`}><Copy size={13}/>{copiedVideoProductId === product.id ? "COPIED" : "COPY LINK"}</button>
               </div>;
             }
             return (
