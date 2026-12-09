@@ -1,6 +1,5 @@
 import { requireAppRole } from "../../../../lib/auth/user";
 import { prisma } from "../../../../lib/db";
-import { getProductPrice } from "../../../../lib/product-pricing";
 
 const KEY = "homepage_media";
 const ROLES = ["ADMIN", "SUPER_ADMIN"];
@@ -48,46 +47,6 @@ export async function PUT(request) {
 
   const rawSlides = Array.isArray(body.media.hero_slides) ? body.media.hero_slides.slice(0, 8) : [];
   if (Array.isArray(body.media.hero_slides) && body.media.hero_slides.length > 8) return error("You can add up to 8 additional hero slides.");
-  const requestedProductIds = [...new Set([
-    ...SLOT_KEYS.map((key) => body.media[key]?.productId),
-    ...(Array.isArray(body.media.hero_slides) ? body.media.hero_slides.map((slide) => slide?.productId) : []),
-  ].filter((id) => typeof id === "string" && id.trim()))];
-  const linkedProducts = requestedProductIds.length
-    ? await prisma.product.findMany({
-        where: { id: { in: requestedProductIds }, status: "ACTIVE" },
-        select: {
-          id: true,
-          productType: true,
-          variants: { where: { isActive: true }, select: { price: true } },
-        },
-      })
-    : [];
-  const activeProductIds = new Set(linkedProducts.map((product) => product.id));
-  const activeProductsById = new Map(linkedProducts.map((product) => {
-    const lowestVariantPrice = product.variants.reduce((lowest, variant) => {
-      const amount = Number(variant.price);
-      return Number.isFinite(amount) && amount > 0 ? (lowest === null ? amount : Math.min(lowest, amount)) : lowest;
-    }, null);
-    return [product.id, { ...product, displayPrice: getProductPrice(product.productType, lowestVariantPrice) }];
-  }));
-  if (requestedProductIds.some((id) => !activeProductIds.has(id))) return error("Choose a currently published bespoke design for each linked outfit.");
-  for (const key of SLOT_KEYS) {
-    const item = body.media[key];
-    if (key !== "hero_main" && item?.url) {
-      const linkedProduct = activeProductsById.get(item.productId);
-      if (!linkedProduct || !linkedProduct.variants.length || !Number.isFinite(linkedProduct.displayPrice) || linkedProduct.displayPrice <= 0) {
-        return error("Link every Store Front Studio product image to a published catalogue design with a valid price. The main hero/banner is excluded.");
-      }
-    }
-  }
-  for (const item of rawSlides) {
-    if (!item?.url) continue;
-    const linkedProduct = activeProductsById.get(item.productId);
-    if (!linkedProduct || !linkedProduct.variants.length || !Number.isFinite(linkedProduct.displayPrice) || linkedProduct.displayPrice <= 0) {
-      return error("Link every additional hero outfit image to a published catalogue design with a valid price. The main hero/banner is excluded.");
-    }
-  }
-
   const media = {};
   for (const key of SLOT_KEYS) {
     const item = body.media[key];
@@ -107,7 +66,6 @@ export async function PUT(request) {
       altText: typeof item.altText === "string" ? item.altText.trim().slice(0, 250) : "",
       width: Number.isFinite(Number(item.width)) ? Math.max(0, Math.min(20000, Math.round(Number(item.width)))) : 0,
       height: Number.isFinite(Number(item.height)) ? Math.max(0, Math.min(20000, Math.round(Number(item.height)))) : 0,
-      ...(item.productId && activeProductIds.has(item.productId) ? { productId: item.productId } : {}),
       ...(key !== "hero_main" ? {
         fitMode: item.fitMode === "contain" ? "contain" : "cover",
         position: ["center center", "center top", "center bottom", "left center", "right center"].includes(item.position) ? item.position : "center center",
@@ -148,10 +106,30 @@ export async function PUT(request) {
       desktopWidth: Number.isFinite(Number(item.desktopWidth)) ? Math.max(0, Math.min(20000, Math.round(Number(item.desktopWidth)))) : 0,
       desktopHeight: Number.isFinite(Number(item.desktopHeight)) ? Math.max(0, Math.min(20000, Math.round(Number(item.desktopHeight)))) : 0,
       active: item.active !== false,
-      ...(typeof item.productId === "string" && activeProductIds.has(item.productId) ? { productId: item.productId } : {}),
     });
   }
   if (slides.length) media.hero_slides = slides;
+
+  const clips = Array.isArray(body.media.get_ready_with_me) ? body.media.get_ready_with_me.slice(0, 12) : [];
+  if (Array.isArray(body.media.get_ready_with_me) && body.media.get_ready_with_me.length > 12) return error("You can add up to 12 Get Ready With Me videos.");
+  const savedClips = [];
+  for (const clip of clips) {
+    if (!clip || !clip.url) continue;
+    if (typeof clip.url !== "string" || !clip.url.startsWith("https://res.cloudinary.com/") ||
+        typeof clip.publicId !== "string" || !clip.publicId.trim()) {
+      return error("Every Get Ready With Me video must be a valid Cloudinary video.");
+    }
+    savedClips.push({
+      id: typeof clip.id === "string" && clip.id.trim() ? clip.id.trim().slice(0, 80) : `get-ready-${savedClips.length + 1}`,
+      url: clip.url,
+      publicId: clip.publicId.trim().slice(0, 250),
+      title: typeof clip.title === "string" ? clip.title.trim().slice(0, 120) : "",
+      caption: typeof clip.caption === "string" ? clip.caption.trim().slice(0, 240) : "",
+      audience: ["Men", "Women", "Unisex", "All"].includes(clip.audience) ? clip.audience : "All",
+      active: clip.active !== false,
+    });
+  }
+  if (savedClips.length) media.get_ready_with_me = savedClips;
 
   try {
     await prisma.$transaction(async (tx) => {
