@@ -15,7 +15,7 @@ const blankProduct = () => ({
   description: "",
   category: "MEN",
   productType: "SHIRTS",
-  measurementConfig: { sleeveStyle: "LONG", topSleeveStyle: "LONG" },
+  measurementConfig: { sleeveStyle: "LONG", topSleeveStyle: "LONG", getReadyWithMeDisplayMode: "PRODUCT" },
   status: "DRAFT",
   isFeatured: false,
   supportsReadyMade: false,
@@ -97,7 +97,7 @@ export default function AdminProductsManager() {
       description: product.description,
       category: product.category,
       productType: product.productType || "OTHER",
-      measurementConfig: product.measurementConfig || { sleeveStyle: "LONG", topSleeveStyle: "LONG" },
+      measurementConfig: product.measurementConfig || { sleeveStyle: "LONG", topSleeveStyle: "LONG", getReadyWithMeDisplayMode: "PRODUCT" },
       status: product.status,
       isFeatured: product.isFeatured,
       supportsReadyMade: product.supportsReadyMade === true,
@@ -314,6 +314,10 @@ export default function AdminProductsManager() {
                     <span className="admin-product-mode-indicator" aria-hidden="true"/>
                   </label>
                 </fieldset>
+                {draft.supportsReadyMade && <div className="admin-product-fields">
+                  <label>How should this video appear in the Shop?<select value={draft.measurementConfig?.getReadyWithMeDisplayMode || "PRODUCT"} onChange={(event) => update("measurementConfig", { ...draft.measurementConfig, getReadyWithMeDisplayMode: event.target.value })}><option value="VIDEO_ONLY">Video only — no price or ordering</option><option value="PRODUCT">Display as a product — show price and ordering</option></select></label>
+                  <p className="admin-muted">{draft.measurementConfig?.getReadyWithMeDisplayMode === "VIDEO_ONLY" ? "Customers can watch this video in the Get Ready With Me section. It will not show a price or purchase link." : "Customers can view the video, see the product price and open the product to order."}</p>
+                </div>}
               </section>
               <label className={"admin-featured-product-card " + (draft.isFeatured ? "is-featured" : "")}>
                 <span className="admin-featured-product-icon" aria-hidden="true"><span>✦</span></span>
@@ -357,7 +361,7 @@ export default function AdminProductsManager() {
               </div>)}
             </div>
 
-            <div className="admin-editor-section">
+            {!(draft.supportsReadyMade && draft.measurementConfig?.getReadyWithMeDisplayMode === "VIDEO_ONLY") && <div className="admin-editor-section">
               <div className="admin-editor-section-head"><div><p className="eyebrow">DESIGN OPTIONS</p><h3>Sizes & colours</h3></div><button type="button" className="admin-outline-button" onClick={addVariant}><Plus size={14}/> ADD OPTION</button></div>
               {draft.variants.length === 0 && <p className="admin-muted">Add the available size and colour combinations for this design. Use “Standard” when a design has no size or colour choices.</p>}
               {draft.variants.map((variant, index) => (
@@ -370,7 +374,8 @@ export default function AdminProductsManager() {
                 </div>
               ))}
               <p className="admin-muted">Prices: Shirts / Tops ₦40,000 · Shorts ₦40,000 · Trousers ₦40,000 · Full set (Top + Bottom) ₦80,000. These prices are assigned automatically. For other garment types, enter a price for each size and colour option.</p>
-            </div>
+            </div>}
+            {draft.supportsReadyMade && draft.measurementConfig?.getReadyWithMeDisplayMode === "VIDEO_ONLY" && <div className="admin-editor-section"><p className="admin-muted">Video-only display is enabled. No product price or size/colour options are needed.</p></div>}
 
             <div className="admin-editor-section">
               <div className="admin-editor-section-head"><div><p className="eyebrow">CLOUDINARY</p><h3>{draft.supportsReadyMade ? "Get Ready With Me Video" : "Design photos"}</h3></div><div className="admin-editor-image-actions"><CloudinaryMediaLibraryPicker onSelect={addCloudinaryImages} onError={setError} disabled={uploading || saving} remaining={30 - draft.images.length}/><label className="admin-outline-button admin-upload-label"><ImagePlus size={14}/> {uploading ? "UPLOADING…" : draft.supportsReadyMade ? "UPLOAD GET READY WITH ME VIDEO / PHOTOS" : "UPLOAD PHOTOS / CLIPS"}<input type="file" accept="image/*,video/mp4,video/quicktime,video/webm" multiple disabled={uploading || saving || draft.images.length >= 30} onChange={uploadImages}/></label></div></div>
