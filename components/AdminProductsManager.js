@@ -305,7 +305,7 @@ export default function AdminProductsManager() {
                 <fieldset className="admin-product-mode-options"><legend className="sr-only">Choose shopping experience</legend>
                   <label className={"admin-product-mode-option " + (draft.supportsReadyMade ? "is-selected" : "")}>
                     <input type="radio" name="productMode" checked={draft.supportsReadyMade} onChange={() => { update("supportsReadyMade", true); update("supportsBespoke", false); }}/>
-                    <span className="admin-product-mode-option-copy"><strong>Ready to Wear</strong><small>Sell available pieces customers can purchase directly.</small></span>
+                    <span className="admin-product-mode-option-copy"><strong>Ready to Wear</strong><small>Show this design in Ready to Wear with its uploaded video clip.</small></span>
                     <span className="admin-product-mode-indicator" aria-hidden="true"/>
                   </label>
                   <label className={"admin-product-mode-option " + (!draft.supportsReadyMade ? "is-selected" : "")}>
