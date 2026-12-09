@@ -8,7 +8,7 @@ import CustomerReviews from "../../../components/CustomerReviews";
 import { CartLink } from "../../../components/CartProvider";
 import { CurrencySelector, ProductPrice } from "../../../components/CurrencyProvider";
 import { prisma } from "../../../lib/db";
-import { BESPOKE_PRODUCT_TYPES, getProductPrice } from "../../../lib/product-pricing";
+import { getProductPrice } from "../../../lib/product-pricing";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +44,7 @@ export async function generateMetadata({ params }) {
 export default async function ProductDetailPage({ params }) {
   const { slug } = await params;
   const record = await prisma.product.findFirst({
-    where: { slug, status: "ACTIVE", productType: { in: BESPOKE_PRODUCT_TYPES } },
+    where: { slug, status: "ACTIVE", OR: [{ supportsReadyMade: true }, { supportsBespoke: true }] },
     include: {
       variants: { where: { isActive: true }, orderBy: [{ colour: "asc" }, { size: "asc" }] },
       images: { orderBy: { sortOrder: "asc" } },
