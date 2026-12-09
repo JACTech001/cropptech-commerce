@@ -119,10 +119,10 @@ export default function ShopPage() {
         <div className="shop-product-grid">
           {catalogueLoading ? <ProductGridSkeleton count={8} /> : visibleProducts.map((product) => (
             <article className={`shop-product-card ${shopMode === "ready-to-wear" ? "shop-ready-video-card" : ""}`} key={product.id}>
-              <div className="product-card-price-top"><span>PRICE</span>{Number(product.price) > 0 ? <ProductPrice amount={product.price} className="product-card-price-value" /> : <strong>PRICE ON REQUEST</strong>}</div>
+              {!(shopMode === "ready-to-wear" && product.getReadyWithMeDisplayMode === "VIDEO_ONLY") && <div className="product-card-price-top"><span>PRICE</span>{Number(product.price) > 0 ? <ProductPrice amount={product.price} className="product-card-price-value" /> : <strong>PRICE ON REQUEST</strong>}</div>}
               {shopMode === "ready-to-wear" ? (() => {
                 const video = product.images?.find((media) => media.resourceType === "video" || /\/video\/upload\//.test(media.url || ""));
-                return <Link href={`/shop/${product.slug || productSlug(product.name)}`} className="shop-ready-video-frame" aria-label={`View and order ${product.name}`}>
+                return product.getReadyWithMeDisplayMode === "VIDEO_ONLY" ? <div className="shop-ready-video-frame"><video src={video?.url} muted autoPlay loop playsInline preload="metadata" aria-label={`${product.name} video`} /></div> : <Link href={`/shop/${product.slug || productSlug(product.name)}`} className="shop-ready-video-frame" aria-label={`View and order ${product.name}`}>
                   <video src={video?.url} muted autoPlay loop playsInline preload="metadata" aria-label={`${product.name} video`} />
                   <span>WATCH DESIGN <ArrowUpRight size={13} /></span>
                 </Link>;
@@ -137,10 +137,10 @@ export default function ShopPage() {
               /> }
               <div className="shop-product-info">
                 <p className="shop-product-category">{product.audience} / {product.category}</p>
-                <h3><Link href={`/shop/${product.slug || productSlug(product.name)}`}>{product.name}</Link></h3>
+                <h3>{shopMode === "ready-to-wear" && product.getReadyWithMeDisplayMode === "VIDEO_ONLY" ? product.name : <Link href={`/shop/${product.slug || productSlug(product.name)}`}>{product.name}</Link>}</h3>
                 <span className="shop-product-tone">{shopMode === "ready-to-wear" ? `${product.tone} · Get Ready With Me` : `${product.tone} · Bespoke design`}</span>
               </div>
-              <Link className="shop-tailor-link" href={shopMode === "ready-to-wear" ? `/shop/${product.slug || productSlug(product.name)}` : `/shop/${product.slug || productSlug(product.name)}/tailor`}>{shopMode === "ready-to-wear" ? "VIEW & ORDER" : "CUSTOMISE & ORDER"} <ArrowUpRight size={14}/></Link>
+              {!(shopMode === "ready-to-wear" && product.getReadyWithMeDisplayMode === "VIDEO_ONLY") && <Link className="shop-tailor-link" href={shopMode === "ready-to-wear" ? `/shop/${product.slug || productSlug(product.name)}` : `/shop/${product.slug || productSlug(product.name)}/tailor`}>{shopMode === "ready-to-wear" ? "VIEW & ORDER" : "CUSTOMISE & ORDER"} <ArrowUpRight size={14}/></Link>}
             </article>
           ))}
           {!catalogueLoading && visibleProducts.length === 0 && <div className="shop-empty"><h3>{shopMode === "ready-to-wear" ? "No Get Ready With Me videos yet." : "No bespoke designs found."}</h3><p>{shopMode === "ready-to-wear" ? "Add a video clip to a Get Ready With Me product in Product Catalogue to feature it here." : "Try another search or clear your filters."}</p><button onClick={() => { setAudience("All"); setCollectionMode("all"); setCategory("All categories"); setSearch(""); window.history.replaceState({}, "", `/shop?mode=${shopMode}`); }}>EXPLORE THIS COLLECTION</button></div>}
