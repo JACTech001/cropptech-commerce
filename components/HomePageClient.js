@@ -226,8 +226,6 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
               <article className="collection-card" key={item.title}>
                 <div className="collection-image">
                   {media?.url && <ProductImageViewer src={media.url} alt={media.altText || item.title} className="homepage-media-viewer" sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 33vw" imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref="" />}
-                  {media?.url && homepageSlotPrice(slotKey) !== null && <div className="homepage-studio-price"><span>{homepageSlotPriceLabel(slotKey)}</span><strong><ProductPrice amount={homepageSlotPrice(slotKey)} /></strong></div>}
-                {media?.url && homepageSlotCustomizeHref(slotKey) && <Link className="homepage-studio-customize" href={homepageSlotCustomizeHref(slotKey)}>CUSTOMISE <ArrowUpRight size={13}/></Link>}
 
                   <Link className="round-arrow" href={designHref} aria-label={`View ${item.title}`}><ArrowUpRight size={20} /></Link>
                 </div>
@@ -244,8 +242,6 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
       <section className="linen-section" id="linen">
         <div className="linen-photo-wrap">
         <ProductImageViewer src={homepageMedia.linen_feature?.url} alt={homepageMedia.linen_feature?.altText || "Featured bespoke linen design"} className="linen-photo" sizes="(max-width: 760px) 100vw, 55vw" imageFit={homepageMedia.linen_feature?.fitMode === "contain" ? "contain" : "cover"} productHref="" />
-        {homepageMedia.linen_feature?.url && homepageSlotPrice("linen_feature") !== null && <div className="homepage-studio-price linen-studio-price"><span>{homepageSlotPriceLabel("linen_feature")}</span><strong><ProductPrice amount={homepageSlotPrice("linen_feature")} /></strong></div>}
-        {homepageMedia.linen_feature?.url && homepageSlotCustomizeHref("linen_feature") && <Link className="homepage-studio-customize linen-studio-customize" href={homepageSlotCustomizeHref("linen_feature")}>CUSTOMISE <ArrowUpRight size={13}/></Link>}
         </div>
         <div className="linen-copy">
           <p className="eyebrow">BESPOKE LINEN WEAR</p>
@@ -296,8 +292,6 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
             const designHref = homepageSlotHref(tile.key, "/shop?collection=linen");
             return <div key={tile.key} className={`moodboard-tile${tile.tall ? " moodboard-tile-tall" : ""}${media?.url ? " has-image" : ""}`}>
               {media?.url && <ProductImageViewer src={media.url} alt={media.altText || tile.alt} className="homepage-media-viewer" sizes={tile.sizes} imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref="" />}
-              {media?.url && homepageSlotPrice(tile.key) !== null && <div className="homepage-studio-price"><span>{homepageSlotPriceLabel(tile.key)}</span><strong><ProductPrice amount={homepageSlotPrice(tile.key)} /></strong></div>}
-              {media?.url && homepageSlotCustomizeHref(tile.key) && <Link className="homepage-studio-customize" href={homepageSlotCustomizeHref(tile.key)}>CUSTOMISE <ArrowUpRight size={13}/></Link>}
               <Link href={designHref} className="moodboard-tile-link">{tile.label}</Link>
             </div>;
           })}
@@ -344,8 +338,6 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
             return <article className="category-card" key={category.name}>
               <div className="category-image">
                 {media?.url && <ProductImageViewer src={media.url} alt={media.altText || category.name} className="homepage-media-viewer" sizes="(max-width: 760px) 80vw, 33vw" imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref="" />}
-                {media?.url && homepageSlotPrice(slotKey) !== null && <div className="homepage-studio-price"><span>{homepageSlotPriceLabel(slotKey)}</span><strong><ProductPrice amount={homepageSlotPrice(slotKey)} /></strong></div>}
-                {media?.url && homepageSlotCustomizeHref(slotKey) && <Link className="homepage-studio-customize" href={homepageSlotCustomizeHref(slotKey)}>CUSTOMISE <ArrowUpRight size={13}/></Link>}
               </div>
               <Link href={designHref} className="category-meta">
                 <div><h3>{category.name}</h3><p>{category.detail}</p></div>
