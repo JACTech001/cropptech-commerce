@@ -7781,3 +7781,36 @@ html[data-customer-theme="dark"] .product-image-lightbox .product-image-lightbox
 .admin-featured-product-card>input:checked+.admin-featured-product-switch:after{transform:translateX(16px);background:#fff}
 .admin-featured-product-card>input:focus-visible+.admin-featured-product-switch{outline:2px solid var(--red);outline-offset:3px}
 @media(max-width:650px){.admin-product-mode-panel{padding:14px}.admin-product-mode-heading{flex-direction:column;gap:10px}.admin-product-mode-options{grid-template-columns:1fr}.admin-product-mode-option{min-height:76px;padding:12px}.admin-featured-product-card{padding:12px}}
+
+
+/* Ready to Wear is a video-led product experience; homepage Get Ready With Me stays separate. */
+.shop-ready-video-frame {
+  position:relative;
+  display:block;
+  width:100%;
+  aspect-ratio:4 / 5;
+  overflow:hidden;
+  background:#080808;
+}
+.shop-ready-video-frame video {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  background:#080808;
+}
+.shop-ready-video-frame > span {
+  position:absolute;
+  right:12px;
+  bottom:12px;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:9px 11px;
+  background:rgba(0,0,0,.72);
+  color:#fff;
+  font-size:8px;
+  font-weight:800;
+  letter-spacing:1px;
+}
+.shop-ready-video-card .shop-product-tone { color:#858585; }
