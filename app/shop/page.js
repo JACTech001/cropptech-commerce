@@ -97,13 +97,13 @@ export default function ShopPage() {
       <section className="shop-hero">
         <div>
           <p className="eyebrow">CROPPTECH / THE COLLECTION</p>
-          <h1>{shopMode === "ready-to-wear" ? <>Ready to wear.<br /><em>In motion.</em></> : <>Your style.<br /><em>Your design.</em> Made for you.</>}</h1>
-          <p>{shopMode === "ready-to-wear" ? "Watch the collection come to life." : "Explore designs. Customise your look. Wear it your way."}</p>
+          <h1>{shopMode === "ready-to-wear" ? <>Get Ready<br /><em>With Me.</em></> : <>Your style.<br /><em>Your design.</em> Made for you.</>}</h1>
+          <p>{shopMode === "ready-to-wear" ? "Explore the collection in motion." : "Explore designs. Customise your look. Wear it your way."}</p>
         </div>
       </section>
       <section className="shop-catalogue">
         <div className="shop-mode-switch" role="group" aria-label="Choose your shopping experience">
-          <button type="button" className={shopMode === "ready-to-wear" ? "active" : ""} aria-pressed={shopMode === "ready-to-wear"} onClick={() => chooseShopMode("ready-to-wear")}><strong>READY TO WEAR</strong><span>Watch the collection</span></button>
+          <button type="button" className={shopMode === "ready-to-wear" ? "active" : ""} aria-pressed={shopMode === "ready-to-wear"} onClick={() => chooseShopMode("ready-to-wear")}><strong>GET READY WITH ME</strong><span>Watch the collection in motion</span></button>
           <button type="button" className={shopMode === "bespoke" ? "active" : ""} aria-pressed={shopMode === "bespoke"} onClick={() => chooseShopMode("bespoke")}><strong>BESPOKE</strong><span>Customize your design</span></button>
         </div>
         <div className="shop-controls">
@@ -138,12 +138,12 @@ export default function ShopPage() {
               <div className="shop-product-info">
                 <p className="shop-product-category">{product.audience} / {product.category}</p>
                 <h3><Link href={`/shop/${product.slug || productSlug(product.name)}`}>{product.name}</Link></h3>
-                <span className="shop-product-tone">{shopMode === "ready-to-wear" ? `${product.tone} · Ready to Wear` : `${product.tone} · Bespoke design`}</span>
+                <span className="shop-product-tone">{shopMode === "ready-to-wear" ? `${product.tone} · Get Ready With Me` : `${product.tone} · Bespoke design`}</span>
               </div>
               <Link className="shop-tailor-link" href={shopMode === "ready-to-wear" ? `/shop/${product.slug || productSlug(product.name)}` : `/shop/${product.slug || productSlug(product.name)}/tailor`}>{shopMode === "ready-to-wear" ? "VIEW & ORDER" : "CUSTOMISE & ORDER"} <ArrowUpRight size={14}/></Link>
             </article>
           ))}
-          {!catalogueLoading && visibleProducts.length === 0 && <div className="shop-empty"><h3>{shopMode === "ready-to-wear" ? "No Ready to Wear videos yet." : "No bespoke designs found."}</h3><p>{shopMode === "ready-to-wear" ? "Add a video clip to a Ready to Wear product in Product Catalogue to feature it here." : "Try another search or clear your filters."}</p><button onClick={() => { setAudience("All"); setCollectionMode("all"); setCategory("All categories"); setSearch(""); window.history.replaceState({}, "", `/shop?mode=${shopMode}`); }}>EXPLORE THIS COLLECTION</button></div>}
+          {!catalogueLoading && visibleProducts.length === 0 && <div className="shop-empty"><h3>{shopMode === "ready-to-wear" ? "No Get Ready With Me videos yet." : "No bespoke designs found."}</h3><p>{shopMode === "ready-to-wear" ? "Add a video clip to a Get Ready With Me product in Product Catalogue to feature it here." : "Try another search or clear your filters."}</p><button onClick={() => { setAudience("All"); setCollectionMode("all"); setCategory("All categories"); setSearch(""); window.history.replaceState({}, "", `/shop?mode=${shopMode}`); }}>EXPLORE THIS COLLECTION</button></div>}
         </div>
       </section>
       <footer className="shop-footer"><span>© {new Date().getFullYear()} CROPPTECH COMMERCE STORE</span><Link href="/reviews">CUSTOMER REVIEWS</Link><Link href="/contact">CONTACT</Link></footer>
