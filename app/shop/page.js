@@ -121,7 +121,7 @@ export default function ShopPage() {
             const video = product.images?.find((media) => media.resourceType === "video" || /\/video\/upload\//.test(media.url || ""));
             if (shopMode === "ready-to-wear" && product.getReadyWithMeDisplayMode === "VIDEO_ONLY") {
               return <div className="shop-ready-video-only" key={product.id}>
-                <video src={video?.url} muted autoPlay loop playsInline preload="metadata" aria-label={`${product.name} video`} />
+                <video src={video?.url} muted autoPlay loop playsInline preload="metadata" aria-label={`${product.name} video`} style={{ display: "block", width: "100%", aspectRatio: "3 / 4", objectFit: "cover" }} />
               </div>;
             }
             return (
