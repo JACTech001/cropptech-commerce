@@ -15,7 +15,7 @@ export default async function ReadyToWearOrderPage({ params }) {
   const record = await prisma.product.findFirst({
     where: { slug, status: "ACTIVE", supportsReadyMade: true },
     include: {
-      variants: { where: { isActive: true }, orderBy: [{ colour: "asc" }, { size: "asc" }] },
+      variants: { where: { isActive: true, stockQuantity: { gt: 0 } }, orderBy: [{ colour: "asc" }, { size: "asc" }] },
       images: { orderBy: { sortOrder: "asc" } },
     },
   });
