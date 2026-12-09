@@ -7644,3 +7644,6 @@ html[data-customer-theme="dark"] .product-image-lightbox .product-image-lightbox
 .admin-get-ready-fields .admin-get-ready-publish input { accent-color:var(--red); }
 @media(max-width:760px) { .admin-get-ready-grid { grid-template-columns:1fr; } }
 @media(max-width:460px) { .admin-get-ready-card { grid-template-columns:100px minmax(0,1fr); gap:10px; padding:10px; } .admin-get-ready-fields { gap:9px; } }
+
+.admin-home-media-tabs { grid-template-columns:repeat(3,minmax(0,1fr)); }
+@media(max-width:540px) { .admin-home-media-tabs { grid-template-columns:1fr; } }
