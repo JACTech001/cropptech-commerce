@@ -126,6 +126,7 @@ export async function PUT(request) {
       title: typeof clip.title === "string" ? clip.title.trim().slice(0, 120) : "",
       caption: typeof clip.caption === "string" ? clip.caption.trim().slice(0, 240) : "",
       audience: ["Men", "Women", "Unisex", "All"].includes(clip.audience) ? clip.audience : "All",
+      productSlug: typeof clip.productSlug === "string" ? clip.productSlug.trim().slice(0, 180) : "",
       active: clip.active !== false,
     });
   }
