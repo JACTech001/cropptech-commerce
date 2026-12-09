@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { Check, ChevronDown, ChevronUp, Copy, ImagePlus, LoaderCircle, Plus, RotateCcw, Save, Trash2, Upload, WandSparkles } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, ImagePlus, LoaderCircle, Plus, RotateCcw, Save, Trash2, Upload, WandSparkles, Video } from "lucide-react";
 import CloudinaryMediaLibraryPicker from "./CloudinaryMediaLibraryPicker";
 
 const SLOTS = [
@@ -24,14 +24,13 @@ export default function AdminHomepageMediaManager() {
   const [activeStudioView, setActiveStudioView] = useState("storefront");
   const [media, setMedia] = useState({});
   const [savedMedia, setSavedMedia] = useState({});
-  const [catalogueProducts, setCatalogueProducts] = useState([]);
-  const validCatalogueProducts = catalogueProducts.filter((product) => product.hasValidActiveVariantPrice && Number(product.price) > 0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [copiedProductKey, setCopiedProductKey] = useState("");
   const [uploadingKey, setUploadingKey] = useState("");
+  const [uploadingVideo, setUploadingVideo] = useState(false);
+  const videoFileRef = useRef(null);
   const [adaptingHero, setAdaptingHero] = useState(false);
   const [adaptingSlideId, setAdaptingSlideId] = useState("");
   const [adaptationMode, setAdaptationMode] = useState("blur");
@@ -40,18 +39,13 @@ export default function AdminHomepageMediaManager() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      fetch("/api/admin/homepage-media", { cache: "no-store" }),
-      fetch("/api/products", { cache: "no-store" }),
-    ])
-      .then(async ([mediaResponse, productsResponse]) => {
-        const [data, catalogue] = await Promise.all([mediaResponse.json(), productsResponse.json()]);
-        if (!mediaResponse.ok) throw new Error(data.error || "Store Front Studio content could not be loaded.");
-        if (!productsResponse.ok) throw new Error(catalogue.error || "The bespoke catalogue could not be loaded.");
+    fetch("/api/admin/homepage-media", { cache: "no-store" })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Store Front Studio content could not be loaded.");
         if (active) {
           setMedia(data.media || {});
           setSavedMedia(data.media || {});
-          setCatalogueProducts(Array.isArray(catalogue.products) ? catalogue.products : []);
         }
       })
       .catch((cause) => { if (active) setError(cause.message); })
@@ -59,20 +53,10 @@ export default function AdminHomepageMediaManager() {
     return () => { active = false; };
   }, []);
 
-  async function copyStudioProductLink(product, key) {
-    if (!product?.slug) return;
-    try {
-      await navigator.clipboard.writeText(new URL("/shop/" + encodeURIComponent(product.slug), window.location.origin).toString());
-      setCopiedProductKey(key);
-      setNotice("Product link copied.");
-      setError("");
-    } catch {
-      setError("Could not copy this product link. Please try again.");
-    }
-  }
 
   function assignImage(key, asset) {
-    setMedia((current) => ({ ...current, [key]: { ...current[key], url: asset.secureUrl, publicId: asset.cloudinaryPublicId, altText: asset.altText || "", width: asset.width || 0, height: asset.height || 0, ...(key === "hero_main" ? { desktopUrl: "", desktopPublicId: "", desktopWidth: 0, desktopHeight: 0 } : {}) } }));
+    const nextItem = { ...(media[key] || {}), url: asset.secureUrl, publicId: asset.cloudinaryPublicId, altText: asset.altText || "", width: asset.width || 0, height: asset.height || 0, ...(key === "hero_main" ? { desktopUrl: "", desktopPublicId: "", desktopWidth: 0, desktopHeight: 0 } : {}) };
+    setMedia((current) => ({ ...current, [key]: nextItem }));
     setNotice("");
     setError("");
   }
@@ -105,6 +89,72 @@ export default function AdminHomepageMediaManager() {
       setUploadingKey("");
       if (fileRefs.current[key]) fileRefs.current[key].value = "";
     }
+  }
+
+  async function uploadGetReadyVideo(file) {
+    if (!file) return;
+    if (!["video/mp4", "video/quicktime", "video/webm"].includes(file.type)) {
+      setError("Choose an MP4, MOV or WebM video.");
+      return;
+    }
+    if (file.size > 50 * 1024 * 1024) {
+      setError("Get Ready With Me videos must be 50 MB or smaller.");
+      return;
+    }
+    setUploadingVideo(true);
+    setError("");
+    setNotice("");
+    try {
+      const signatureResponse = await fetch("/api/admin/homepage-media/video-upload-signature", { method: "POST", cache: "no-store" });
+      const config = await signatureResponse.json();
+      if (!signatureResponse.ok) throw new Error(config.error || "Cloudinary upload is not available.");
+      const form = new FormData();
+      form.append("file", file);
+      form.append("api_key", config.apiKey);
+      form.append("timestamp", String(config.timestamp));
+      form.append("folder", config.folder);
+      form.append("allowed_formats", config.allowed_formats);
+      form.append("signature", config.signature);
+      const uploadResponse = await fetch("https://api.cloudinary.com/v1_1/" + config.cloudName + "/video/upload", { method: "POST", body: form });
+      const asset = await uploadResponse.json();
+      if (!uploadResponse.ok || !asset.secure_url || !asset.public_id) throw new Error(asset.error?.message || "Cloudinary could not upload this video.");
+      setMedia((current) => ({
+        ...current,
+        get_ready_with_me: [...(Array.isArray(current.get_ready_with_me) ? current.get_ready_with_me : []), {
+          id: `get-ready-${Date.now()}`,
+          url: asset.secure_url,
+          publicId: asset.public_id,
+          title: file.name.replace(/\\.[^.]+$/, "").replace(/[-_]+/g, " "),
+          caption: "",
+          audience: "All",
+          active: true,
+        }],
+      }));
+      setNotice("Video uploaded. Add its details and save to publish it on the homepage.");
+    } catch (cause) {
+      setError(cause.message || "Video upload failed.");
+    } finally {
+      setUploadingVideo(false);
+      if (videoFileRef.current) videoFileRef.current.value = "";
+    }
+  }
+
+  function updateGetReadyClip(index, patch) {
+    setMedia((current) => ({
+      ...current,
+      get_ready_with_me: (Array.isArray(current.get_ready_with_me) ? current.get_ready_with_me : []).map((clip, clipIndex) =>
+        clipIndex === index ? { ...clip, ...patch } : clip
+      ),
+    }));
+    setNotice("");
+  }
+
+  function removeGetReadyClip(index) {
+    setMedia((current) => ({
+      ...current,
+      get_ready_with_me: (Array.isArray(current.get_ready_with_me) ? current.get_ready_with_me : []).filter((_, clipIndex) => clipIndex !== index),
+    }));
+    setNotice("");
   }
 
   async function createDesktopAdaptation(sourceUrl, mode, filename) {
@@ -181,15 +231,6 @@ export default function AdminHomepageMediaManager() {
   }
 
   async function saveChanges() {
-    const missingPriceLinks = [
-      ...SLOTS.filter((slot) => slot.key !== "hero_main" && media[slot.key]?.url && !validCatalogueProducts.some((product) => product.id === media[slot.key]?.productId)).map((slot) => slot.title),
-      ...heroSlides.filter((slide) => slide.url && !validCatalogueProducts.some((product) => product.id === slide.productId)).map((slide, index) => `Additional hero slide ${index + 2}`),
-    ];
-    if (missingPriceLinks.length) {
-      setError(`Link each image to a published design with an active, priced variant before saving: ${missingPriceLinks.join(", ")}. The main hero/banner is excluded.`);
-      setNotice("");
-      return;
-    }
     setSaving(true);
     setError("");
     setNotice("");
@@ -197,7 +238,7 @@ export default function AdminHomepageMediaManager() {
       const response = await fetch("/api/admin/homepage-media", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ media: { ...media, hero_slides: heroSlides.filter((slide) => slide.url) } }),
+        body: JSON.stringify({ media: { ...media, hero_slides: (Array.isArray(media.hero_slides) ? media.hero_slides : []).filter((slide) => slide.url) } }),
       });
       const responseText = await response.text();
       let data = {};
@@ -262,9 +303,9 @@ export default function AdminHomepageMediaManager() {
   }
 
   function selectHeroSlideImage(index, field, asset) {
-    updateHeroSlide(index, field === "mobile"
-      ? { url: asset.secureUrl, publicId: asset.cloudinaryPublicId, altText: asset.altText || "", width: asset.width || 0, height: asset.height || 0 }
-      : { desktopUrl: asset.secureUrl, desktopPublicId: asset.cloudinaryPublicId, desktopWidth: asset.width || 0, desktopHeight: asset.height || 0 });
+    if (field === "mobile") {
+      updateHeroSlide(index, { url: asset.secureUrl, publicId: asset.cloudinaryPublicId, altText: asset.altText || "", width: asset.width || 0, height: asset.height || 0 });
+    } else updateHeroSlide(index, { desktopUrl: asset.secureUrl, desktopPublicId: asset.cloudinaryPublicId, desktopWidth: asset.width || 0, desktopHeight: asset.height || 0 });
   }
 
   const hasIncompleteHeroSlides = heroSlides.some((slide) => !slide.url);
@@ -294,6 +335,10 @@ export default function AdminHomepageMediaManager() {
         <button type="button" className={activeStudioView === "hero" ? "is-active" : ""} aria-pressed={activeStudioView === "hero"} onClick={() => setActiveStudioView("hero")}>
           <WandSparkles size={15}/> HERO SLIDE SETTINGS
           <span>Slider and desktop adaptation</span>
+        </button>
+        <button type="button" className={activeStudioView === "get-ready" ? "is-active" : ""} aria-pressed={activeStudioView === "get-ready"} onClick={() => setActiveStudioView("get-ready")}>
+          <Video size={15}/> GET READY WITH ME
+          <span>Homepage video stories</span>
         </button>
       </nav>
 
@@ -348,13 +393,6 @@ export default function AdminHomepageMediaManager() {
                     </div><button type="button" className="admin-outline-button" onClick={() => updateHeroSlide(index, { desktopUrl: "", desktopPublicId: "", desktopWidth: 0, desktopHeight: 0 })}>USE MOBILE IMAGE INSTEAD</button></>}
                   </div>
                 </div>
-                <label className="admin-home-media-product-link">Link this hero outfit to a published design (required)
-                  <select required={Boolean(slide.url)} value={slide.productId || ""} onChange={(event) => { updateHeroSlide(index, { productId: event.target.value || "" }); setCopiedProductKey(""); }}>
-                    <option value="">Select a published design with a valid price</option>
-                    {validCatalogueProducts.map((product) => <option key={product.id} value={product.id}>{product.name} · {product.category} · ₦{Number(product.price || 0).toLocaleString("en-NG")}</option>)}
-                  </select>
-                  {slide.productId && (() => { const linkedProduct = validCatalogueProducts.find((product) => product.id === slide.productId); return linkedProduct ? <button type="button" className="admin-home-media-copy-link" onClick={() => copyStudioProductLink(linkedProduct, `slide-${slide.id || index}`)}><Copy size={13}/>{copiedProductKey === `slide-${slide.id || index}` ? "COPIED" : "COPY PRODUCT LINK"}</button> : null; })()}
-                </label>
                 {!slide.url && <p className="admin-hero-slide-warning">Choose the mobile/original image before saving this slide. The desktop image is optional.</p>}
               </article>
             ))}
@@ -364,6 +402,36 @@ export default function AdminHomepageMediaManager() {
 
       </>}
 
+      {activeStudioView === "get-ready" && <>
+        <section className="admin-get-ready">
+          <div className="admin-hero-slides-heading">
+            <div><strong>Get Ready With Me videos</strong><span>Upload short vertical videos. Published clips autoplay muted when visitors scroll them into view.</span></div>
+            <label className="admin-primary-button admin-get-ready-upload">
+              {uploadingVideo ? <LoaderCircle size={15} className="admin-spin"/> : <Upload size={15}/>} {uploadingVideo ? "UPLOADING VIDEO…" : "UPLOAD VIDEO"}
+              <input ref={videoFileRef} type="file" accept="video/mp4,video/quicktime,video/webm" hidden disabled={uploadingVideo || saving} onChange={(event) => uploadGetReadyVideo(event.target.files?.[0])}/>
+            </label>
+          </div>
+          <p className="admin-home-media-footnote">MP4, MOV or WebM · Maximum 50 MB per video · Up to 12 videos. Add a title and optional caption; choose the audience and publish status.</p>
+          {(Array.isArray(media.get_ready_with_me) ? media.get_ready_with_me : []).length === 0 ? (
+            <p className="admin-hero-slides-empty">No Get Ready With Me videos yet. Upload your first video to add it to the homepage.</p>
+          ) : (
+            <div className="admin-get-ready-grid">
+              {media.get_ready_with_me.map((clip, index) => (
+                <article className="admin-get-ready-card" key={clip.id || clip.publicId}>
+                  <div className="admin-get-ready-preview"><video src={clip.url} controls muted playsInline preload="metadata"/></div>
+                  <div className="admin-get-ready-fields">
+                    <label>VIDEO TITLE<input value={clip.title || ""} maxLength={120} onChange={(event) => updateGetReadyClip(index, { title: event.target.value })} placeholder="e.g. Getting ready for the day"/></label>
+                    <label>CAPTION<textarea value={clip.caption || ""} maxLength={240} onChange={(event) => updateGetReadyClip(index, { caption: event.target.value })} rows={3} placeholder="A short note about the look or routine"/></label>
+                    <label>AUDIENCE<select value={clip.audience || "All"} onChange={(event) => updateGetReadyClip(index, { audience: event.target.value })}><option>All</option><option>Men</option><option>Women</option><option>Unisex</option></select></label>
+                    <label className="admin-get-ready-publish"><input type="checkbox" checked={clip.active !== false} onChange={(event) => updateGetReadyClip(index, { active: event.target.checked })}/> PUBLISHED ON HOMEPAGE</label>
+                    <button type="button" className="admin-outline-button" onClick={() => removeGetReadyClip(index)}><Trash2 size={14}/> REMOVE VIDEO</button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      </>}
       {activeStudioView === "storefront" && <>
       <div className="admin-home-media-grid">
         {SLOTS.map((slot, index) => {
@@ -372,13 +440,7 @@ export default function AdminHomepageMediaManager() {
             <article className="admin-home-media-card" key={slot.key}>
               <div className="admin-home-media-card-heading"><span>{slot.title}</span><small>{slot.ratio}</small></div>
               <div className="admin-home-media-location">{slot.location}</div>
-              <label className="admin-home-media-product-link">{slot.key === "hero_main" ? "Link this hero to a design (optional)" : "Link this image to a design (required for price display)"}
-                <select required={slot.key !== "hero_main" && Boolean(item?.url)} value={item?.productId || ""} onChange={(event) => { setMedia((current) => ({ ...current, [slot.key]: { ...current[slot.key], productId: event.target.value || "" } })); setCopiedProductKey(""); }}>
-                  <option value="">{slot.key === "hero_main" ? "No linked design — explore collections" : "Select a published design to show its price"}</option>
-                  {validCatalogueProducts.map((product) => <option key={product.id} value={product.id}>{product.name} · {product.category} · ₦{Number(product.price || 0).toLocaleString("en-NG")}</option>)}
-                </select>
-                {item?.productId && (() => { const linkedProduct = validCatalogueProducts.find((product) => product.id === item.productId); return linkedProduct ? <button type="button" className="admin-home-media-copy-link" onClick={() => copyStudioProductLink(linkedProduct, slot.key)}><Copy size={13}/>{copiedProductKey === slot.key ? "COPIED" : "COPY PRODUCT LINK"}</button> : null; })()}
-              </label>
+              <p className="admin-home-media-location">Showcase image only · no price or purchase link is displayed.</p>
               <div className="admin-home-media-preview">
                 {item?.url ? <Image src={item.url} alt={item.altText || slot.title} fill sizes="(max-width: 700px) 100vw, 33vw" style={{ objectFit: item.fitMode === "contain" ? "contain" : "cover", objectPosition: item.position || (slot.key === "hero_main" ? (item.positionDesktop || "center center") : "center center") }} unoptimized /> : <div className="admin-home-media-empty"><ImagePlus size={25}/><span>Not assigned to the homepage yet</span><small>Choose an image above to display this position.</small></div>}
               </div>
@@ -429,7 +491,7 @@ export default function AdminHomepageMediaManager() {
         })}
       </div>
       </>}
-      <p className="admin-home-media-footnote">Link each outfit image to its published bespoke design. Customers can then open the real product gallery and customise that design. Images remain managed here; product details and videos stay in Product Catalogue.</p>
+      <p className="admin-home-media-footnote">Storefront Studio images are visual showcases only. Prices, product links and checkout remain in the Shop and Product Catalogue. Get Ready With Me videos are managed in their own section.</p>
     </section>
   );
 }
