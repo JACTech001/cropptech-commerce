@@ -10,7 +10,7 @@ import { ProductPrice } from "./CurrencyProvider";
 export default function ProductPurchaseActions({ product, customizeHref }) {
   const router = useRouter();
   const { addItem } = useCart();
-  const variants = useMemo(() => (product.variants || []).filter(variant => variant.isActive), [product.variants]);
+  const variants = useMemo(() => (product.variants || []).filter(variant => variant.isActive && (!product.supportsReadyMade || Number(variant.stockQuantity) > 0)), [product.variants, product.supportsReadyMade]);
   const colours = useMemo(() => [...new Set(variants.map(variant => variant.colour))], [variants]);
   const [colour, setColour] = useState(colours[0] || "");
   const [size, setSize] = useState(variants.find(variant => variant.colour === (colours[0] || ""))?.size || "");
