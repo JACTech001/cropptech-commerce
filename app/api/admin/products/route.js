@@ -140,10 +140,10 @@ export async function POST(request) {
         data: {
           name, slug, description, category, productType, measurementConfig, status,
           isFeatured: body.isFeatured === true,
-          supportsReadyMade: false,
+          supportsReadyMade: body.supportsReadyMade === true,
           supportsMadeToOrder: false,
           supportsMadeToMeasure: false,
-          supportsBespoke: true,
+          supportsBespoke: body.supportsReadyMade !== true,
           quoteRequiredForCustomRequest: body.quoteRequiredForCustomRequest !== false,
           productionLeadTimeMinDays: optionalDays(body.productionLeadTimeMinDays),
           productionLeadTimeMaxDays: optionalDays(body.productionLeadTimeMaxDays),
