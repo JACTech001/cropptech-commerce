@@ -1,12 +1,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, UserRound } from "lucide-react";
-import StorePageShell from "../../../../../components/StorePageShell";
-import ProductPurchaseActions from "../../../../../components/ProductPurchaseActions";
-import { CartLink } from "../../../../../components/CartProvider";
-import { CurrencySelector } from "../../../../../components/CurrencyProvider";
-import { prisma } from "../../../../../lib/db";
-import { getProductPrice } from "../../../../../lib/product-pricing";
+import StorePageShell from "../../../../components/StorePageShell";
+import ProductPurchaseActions from "../../../../components/ProductPurchaseActions";
+import { CartLink } from "../../../../components/CartProvider";
+import { CurrencySelector } from "../../../../components/CurrencyProvider";
+import { prisma } from "../../../../lib/db";
+import { getProductPrice } from "../../../../lib/product-pricing";
 
 export const dynamic = "force-dynamic";
 
