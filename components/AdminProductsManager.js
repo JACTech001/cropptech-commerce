@@ -100,10 +100,10 @@ export default function AdminProductsManager() {
       measurementConfig: product.measurementConfig || { sleeveStyle: "LONG", topSleeveStyle: "LONG" },
       status: product.status,
       isFeatured: product.isFeatured,
-      supportsReadyMade: false,
+      supportsReadyMade: product.supportsReadyMade === true,
       supportsMadeToOrder: false,
       supportsMadeToMeasure: false,
-      supportsBespoke: true,
+      supportsBespoke: product.supportsBespoke !== false,
       quoteRequiredForCustomRequest: product.quoteRequiredForCustomRequest !== false,
       productionLeadTimeMinDays: product.productionLeadTimeMinDays ?? "",
       productionLeadTimeMaxDays: product.productionLeadTimeMaxDays ?? "",
@@ -118,6 +118,7 @@ export default function AdminProductsManager() {
     try {
       await navigator.clipboard.writeText(new URL("/shop/" + encodeURIComponent(product.slug), window.location.origin).toString());
       setCopiedProductId(product.id);
+      window.setTimeout(() => setCopiedProductId((current) => current === product.id ? "" : current), 1800);
     } catch {
       setError("Could not copy the product link. Please copy the product URL from the storefront.");
     }
@@ -299,6 +300,7 @@ export default function AdminProductsManager() {
               <label>Product type<select value={draft.productType} onChange={(event) => update("productType", event.target.value)}>{BESPOKE_PRODUCT_TYPES.map((type) => <option key={type} value={type}>{type === "SHIRTS" ? "Shirts / Tops" : type === "SETS" ? "Full set (Top + Bottom)" : type.charAt(0) + type.slice(1).toLowerCase()}</option>)}</select></label>
               <label>Publication status<select value={draft.status} onChange={(event) => update("status", event.target.value)}><option value="DRAFT">Draft — not for sale</option><option value="ACTIVE">Active — publish</option><option value="ARCHIVED">Archived</option></select></label>
               <label className="admin-product-description">Description<textarea required rows={4} maxLength={5000} value={draft.description} onChange={(event) => update("description", event.target.value)} placeholder="Describe the product, materials, finish, fit or other relevant details."/></label>
+              <fieldset className="admin-product-mode-field"><legend>SHOPPING EXPERIENCE</legend><label><input type="radio" name="productMode" checked={draft.supportsReadyMade} onChange={() => { update("supportsReadyMade", true); update("supportsBespoke", false); }}/> Ready to Wear — shop available pieces</label><label><input type="radio" name="productMode" checked={!draft.supportsReadyMade} onChange={() => { update("supportsReadyMade", false); update("supportsBespoke", true); }}/> Bespoke — customize your design</label></fieldset>
               <label className="admin-feature-toggle"><input type="checkbox" checked={draft.isFeatured} onChange={(event) => update("isFeatured", event.target.checked)}/> Feature this product on the storefront</label>
             </div>
 
