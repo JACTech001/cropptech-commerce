@@ -300,8 +300,27 @@ export default function AdminProductsManager() {
               <label>Product type<select value={draft.productType} onChange={(event) => update("productType", event.target.value)}>{BESPOKE_PRODUCT_TYPES.map((type) => <option key={type} value={type}>{type === "SHIRTS" ? "Shirts / Tops" : type === "SETS" ? "Full set (Top + Bottom)" : type.charAt(0) + type.slice(1).toLowerCase()}</option>)}</select></label>
               <label>Publication status<select value={draft.status} onChange={(event) => update("status", event.target.value)}><option value="DRAFT">Draft — not for sale</option><option value="ACTIVE">Active — publish</option><option value="ARCHIVED">Archived</option></select></label>
               <label className="admin-product-description">Description<textarea required rows={4} maxLength={5000} value={draft.description} onChange={(event) => update("description", event.target.value)} placeholder="Describe the product, materials, finish, fit or other relevant details."/></label>
-              <fieldset className="admin-product-mode-field"><legend>SHOPPING EXPERIENCE</legend><label><input type="radio" name="productMode" checked={draft.supportsReadyMade} onChange={() => { update("supportsReadyMade", true); update("supportsBespoke", false); }}/> Ready to Wear — shop available pieces</label><label><input type="radio" name="productMode" checked={!draft.supportsReadyMade} onChange={() => { update("supportsReadyMade", false); update("supportsBespoke", true); }}/> Bespoke — customize your design</label></fieldset>
-              <label className="admin-feature-toggle"><input type="checkbox" checked={draft.isFeatured} onChange={(event) => update("isFeatured", event.target.checked)}/> Feature this product on the storefront</label>
+              <section className="admin-product-mode-panel" aria-labelledby="admin-product-mode-title">
+                <div className="admin-product-mode-heading"><div><p className="eyebrow">SALES CHANNEL</p><h3 id="admin-product-mode-title">Shopping experience</h3><p>Choose how customers can shop this design.</p></div><span className="admin-product-mode-current">{draft.supportsReadyMade ? "READY TO WEAR" : "BESPOKE"}</span></div>
+                <fieldset className="admin-product-mode-options"><legend className="sr-only">Choose shopping experience</legend>
+                  <label className={"admin-product-mode-option " + (draft.supportsReadyMade ? "is-selected" : "")}>
+                    <input type="radio" name="productMode" checked={draft.supportsReadyMade} onChange={() => { update("supportsReadyMade", true); update("supportsBespoke", false); }}/>
+                    <span className="admin-product-mode-option-copy"><strong>Ready to Wear</strong><small>Sell available pieces customers can purchase directly.</small></span>
+                    <span className="admin-product-mode-indicator" aria-hidden="true"/>
+                  </label>
+                  <label className={"admin-product-mode-option " + (!draft.supportsReadyMade ? "is-selected" : "")}>
+                    <input type="radio" name="productMode" checked={!draft.supportsReadyMade} onChange={() => { update("supportsReadyMade", false); update("supportsBespoke", true); }}/>
+                    <span className="admin-product-mode-option-copy"><strong>Bespoke</strong><small>Let customers personalise the design and submit measurements.</small></span>
+                    <span className="admin-product-mode-indicator" aria-hidden="true"/>
+                  </label>
+                </fieldset>
+              </section>
+              <label className={"admin-featured-product-card " + (draft.isFeatured ? "is-featured" : "")}>
+                <span className="admin-featured-product-icon" aria-hidden="true"><span>✦</span></span>
+                <span className="admin-featured-product-copy"><strong>Feature on storefront</strong><small>Give this design featured placement on the storefront.</small></span>
+                <input type="checkbox" checked={draft.isFeatured} onChange={(event) => update("isFeatured", event.target.checked)}/>
+                <span className="admin-featured-product-switch" aria-hidden="true"/>
+              </label>
             </div>
 
             <div className="admin-editor-section">
