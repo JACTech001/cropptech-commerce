@@ -117,7 +117,14 @@ export default function ShopPage() {
           <label className="shop-search"><Search size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search designs" aria-label="Search designs" /></label>
         </div>
         <div className="shop-product-grid">
-          {catalogueLoading ? <ProductGridSkeleton count={8} /> : visibleProducts.map((product) => (
+          {catalogueLoading ? <ProductGridSkeleton count={8} /> : visibleProducts.map((product) => {
+            const video = product.images?.find((media) => media.resourceType === "video" || /\/video\/upload\//.test(media.url || ""));
+            if (shopMode === "ready-to-wear" && product.getReadyWithMeDisplayMode === "VIDEO_ONLY") {
+              return <div className="shop-ready-video-only" key={product.id}>
+                <video src={video?.url} muted autoPlay loop playsInline preload="metadata" aria-label={`${product.name} video`} />
+              </div>;
+            }
+            return (
             <article className={`shop-product-card ${shopMode === "ready-to-wear" ? "shop-ready-video-card" : ""}`} key={product.id}>
               {!(shopMode === "ready-to-wear" && product.getReadyWithMeDisplayMode === "VIDEO_ONLY") && <div className="product-card-price-top"><span>PRICE</span>{Number(product.price) > 0 ? <ProductPrice amount={product.price} className="product-card-price-value" /> : <strong>PRICE ON REQUEST</strong>}</div>}
               {shopMode === "ready-to-wear" ? (() => {
@@ -142,7 +149,8 @@ export default function ShopPage() {
               </div>
               {!(shopMode === "ready-to-wear" && product.getReadyWithMeDisplayMode === "VIDEO_ONLY") && <Link className="shop-tailor-link" href={shopMode === "ready-to-wear" ? `/shop/${product.slug || productSlug(product.name)}` : `/shop/${product.slug || productSlug(product.name)}/tailor`}>{shopMode === "ready-to-wear" ? "VIEW & ORDER" : "CUSTOMISE & ORDER"} <ArrowUpRight size={14}/></Link>}
             </article>
-          ))}
+            );
+          })}
           {!catalogueLoading && visibleProducts.length === 0 && <div className="shop-empty"><h3>{shopMode === "ready-to-wear" ? "No Get Ready With Me videos yet." : "No bespoke designs found."}</h3><p>{shopMode === "ready-to-wear" ? "Add a video clip to a Get Ready With Me product in Product Catalogue to feature it here." : "Try another search or clear your filters."}</p><button onClick={() => { setAudience("All"); setCollectionMode("all"); setCategory("All categories"); setSearch(""); window.history.replaceState({}, "", `/shop?mode=${shopMode}`); }}>EXPLORE THIS COLLECTION</button></div>}
         </div>
       </section>
