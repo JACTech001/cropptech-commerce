@@ -13,7 +13,7 @@ import { ProductGridSkeleton } from "../../components/PageSkeleton";
 const audiences = ["Featured", "All", "Men", "Women", "Unisex"];
 
 export default function ShopPage() {
-  const [shopMode, setShopMode] = useState("bespoke");
+  const [shopMode, setShopMode] = useState("ready-to-wear");
   const [audience, setAudience] = useState("All");
   const [collectionMode, setCollectionMode] = useState("all");
   const [category, setCategory] = useState("All categories");
@@ -37,7 +37,7 @@ export default function ShopPage() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const mode = (params.get("mode") || "bespoke").toLowerCase();
+    const mode = (params.get("mode") || "ready-to-wear").toLowerCase();
     if (mode === "ready-to-wear" || mode === "bespoke") startTransition(() => setShopMode(mode));
     const collection = (params.get("collection") || "all").toLowerCase();
     if (collection === "linen") startTransition(() => { setCollectionMode("linen"); setAudience("All"); });
