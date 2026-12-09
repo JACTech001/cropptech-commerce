@@ -7608,3 +7608,39 @@ html[data-customer-theme="dark"] .product-image-lightbox .product-image-lightbox
  .admin-reviews-toolbar{align-items:flex-start;flex-direction:column}
  .admin-review-meta{display:grid}
 }
+
+
+/* Homepage Get Ready With Me video stories */
+.get-ready-section { padding-top: clamp(52px, 7vw, 92px); padding-bottom: clamp(52px, 7vw, 92px); }
+.get-ready-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; align-items:start; }
+.get-ready-card { min-width:0; }
+.get-ready-video-frame { position:relative; width:100%; aspect-ratio:9 / 16; overflow:hidden; background:#080808; }
+.get-ready-video-frame video { display:block; width:100%; height:100%; object-fit:cover; background:#080808; }
+.get-ready-card-copy { padding-top:13px; }
+.get-ready-card-copy > span { display:block; color:var(--muted); font-size:9px; font-weight:750; letter-spacing:1.1px; text-transform:uppercase; }
+.get-ready-card-copy h3 { margin:7px 0 5px; color:var(--ink); font-size:17px; font-weight:550; line-height:1.3; }
+.get-ready-card-copy p { margin:0; color:var(--muted); font-size:12px; line-height:1.65; }
+@media(max-width:760px) {
+  .get-ready-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .get-ready-card-copy h3 { font-size:14px; }
+}
+@media(max-width:460px) {
+  .get-ready-grid { grid-template-columns:1fr; gap:22px; }
+  .get-ready-video-frame { max-height:72vh; aspect-ratio:9 / 16; }
+}
+
+/* Admin Get Ready With Me video management */
+.admin-get-ready-upload { position:relative; overflow:hidden; cursor:pointer; }
+.admin-get-ready-upload input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+.admin-get-ready-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:20px; }
+.admin-get-ready-card { display:grid; grid-template-columns:minmax(110px, .75fr) minmax(0,1.25fr); gap:15px; padding:14px; border:1px solid var(--line); background:var(--paper); min-width:0; }
+.admin-get-ready-preview { aspect-ratio:9 / 16; min-width:0; max-height:390px; overflow:hidden; background:#080808; }
+.admin-get-ready-preview video { width:100%; height:100%; object-fit:contain; display:block; }
+.admin-get-ready-fields { display:grid; align-content:start; gap:12px; min-width:0; }
+.admin-get-ready-fields label { display:grid; gap:6px; color:var(--muted); font-size:9px; font-weight:750; letter-spacing:.8px; }
+.admin-get-ready-fields input:not([type="checkbox"]), .admin-get-ready-fields textarea, .admin-get-ready-fields select { width:100%; min-width:0; border:1px solid var(--line); background:var(--paper); color:var(--ink); padding:10px; font:inherit; font-size:12px; letter-spacing:0; }
+.admin-get-ready-fields textarea { resize:vertical; line-height:1.5; }
+.admin-get-ready-fields .admin-get-ready-publish { display:flex; align-items:center; gap:8px; }
+.admin-get-ready-fields .admin-get-ready-publish input { accent-color:var(--red); }
+@media(max-width:760px) { .admin-get-ready-grid { grid-template-columns:1fr; } }
+@media(max-width:460px) { .admin-get-ready-card { grid-template-columns:100px minmax(0,1fr); gap:10px; padding:10px; } .admin-get-ready-fields { gap:9px; } }
