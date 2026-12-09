@@ -285,7 +285,7 @@ export default function AdminProductsManager() {
                   <span className="admin-catalogue-thumb">{product.images[0] ? (product.images[0].secureUrl.includes("/video/upload/") ? <video src={product.images[0].secureUrl} muted playsInline preload="metadata"/> : <Image src={product.images[0].secureUrl} alt="" fill sizes="64px" />) : <ImagePlus size={20}/>}</span>
                   <span className="admin-catalogue-item-copy"><strong>{product.name}</strong><small>{product.category} · {product.variants.length} design option(s)</small><small>{product.images.length} media item(s) · {product.status}</small></span>
                 </button>
-                <div className="admin-catalogue-item-actions">{product.status === "ACTIVE" && !(product.supportsReadyMade && product.measurementConfig?.getReadyWithMeDisplayMode === "VIDEO_ONLY") && <button type="button" className="admin-catalogue-share" onClick={() => copyProductLink(product)} aria-label={"Copy share link for " + product.name}><Copy size={13}/>{copiedProductId === product.id ? "COPIED" : "COPY LINK"}</button>}<button type="button" className="admin-catalogue-edit" onClick={() => editProduct(product)}>EDIT</button></div>
+                <div className="admin-catalogue-item-actions">{product.status === "ACTIVE" && <button type="button" className="admin-catalogue-share" onClick={() => copyProductLink(product)} aria-label={"Copy share link for " + product.name}><Copy size={13}/>{copiedProductId === product.id ? "COPIED" : "COPY LINK"}</button>}<button type="button" className="admin-catalogue-edit" onClick={() => editProduct(product)}>EDIT</button></div>
               </article>
             ))}
         </section>
