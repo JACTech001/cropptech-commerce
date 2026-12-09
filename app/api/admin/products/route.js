@@ -21,7 +21,8 @@ function normalizeMeasurementConfig(value, productType) {
   const allowedSleeves = ["SHORT", "LONG", "SLEEVELESS"];
   const sleeveStyle = allowedSleeves.includes(String(source.sleeveStyle || "").toUpperCase()) ? String(source.sleeveStyle).toUpperCase() : "LONG";
   const topSleeveStyle = allowedSleeves.includes(String(source.topSleeveStyle || "").toUpperCase()) ? String(source.topSleeveStyle).toUpperCase() : "LONG";
-  return productType === "SETS" ? { topSleeveStyle } : { sleeveStyle };
+  const getReadyWithMeDisplayMode = source.getReadyWithMeDisplayMode === "VIDEO_ONLY" ? "VIDEO_ONLY" : "PRODUCT";
+  return productType === "SETS" ? { topSleeveStyle, getReadyWithMeDisplayMode } : { sleeveStyle, getReadyWithMeDisplayMode };
 }
 
 function normalizeVariants(value, productType) {
