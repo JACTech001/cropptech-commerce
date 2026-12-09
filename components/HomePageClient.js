@@ -43,6 +43,23 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
   const [productsError, setProductsError] = useState("");
   const [homepageMedia] = useState(initialHomepageMedia);
 
+  useEffect(() => {
+    const videos = Array.from(document.querySelectorAll("[data-get-ready-video]"));
+    if (!videos.length || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, isIntersecting }) => {
+        if (isIntersecting) {
+          target.muted = true;
+          target.play().catch(() => {});
+        } else {
+          target.pause();
+        }
+      });
+    }, { threshold: 0.35 });
+    videos.forEach((video) => observer.observe(video));
+    return () => observer.disconnect();
+  }, [homepageMedia]);
+
   const closeMenu = () => setMenuOpen(false);
 
   useEffect(() => {
@@ -84,17 +101,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
   }, [menuOpen]);
 
   const homepageProducts = featuredSelectionConfigured ? products.filter((product) => product.featured).sort((a, b) => a.featuredOrder - b.featuredOrder).slice(0, 6) : products.slice(0, 6);
-  const linkedHomepageProduct = (key) => products.find((product) => product.id === homepageMedia[key]?.productId);
-  const homepageSlotPrice = (key) => {
-    const linkedProduct = linkedHomepageProduct(key);
-    return linkedProduct?.price > 0 ? linkedProduct.price : null;
-  };
-  const homepageSlotPriceLabel = (key) => linkedHomepageProduct(key)?.category || "";
-  const homepageSlotCustomizeHref = (key) => linkedHomepageProduct(key)?.slug ? `/shop/${linkedHomepageProduct(key).slug}/tailor` : "";
-  const homepageSlotHref = (key, fallback) => {
-    const linkedProduct = linkedHomepageProduct(key);
-    return linkedProduct?.slug ? `/shop/${linkedProduct.slug}` : fallback;
-  };
+  const homepageSlotHref = (_key, fallback) => fallback;
 
   const searchResults = searchQuery.trim()
     ? products.filter((product) => [product.name, product.category, product.audience, product.tone].some((value) => value.toLowerCase().includes(searchQuery.trim().toLowerCase())))
@@ -218,7 +225,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
             return (
               <article className="collection-card" key={item.title}>
                 <div className="collection-image">
-                  {media?.url && <ProductImageViewer src={media.url} alt={media.altText || item.title} className="homepage-media-viewer" sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 33vw" imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref={linkedHomepageProduct(slotKey)?.slug ? designHref : ""} customizeHref={homepageSlotCustomizeHref(slotKey)} price={homepageSlotPrice(slotKey)} />}
+                  {media?.url && <ProductImageViewer src={media.url} alt={media.altText || item.title} className="homepage-media-viewer" sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 33vw" imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref="" />}
                   {media?.url && homepageSlotPrice(slotKey) !== null && <div className="homepage-studio-price"><span>{homepageSlotPriceLabel(slotKey)}</span><strong><ProductPrice amount={homepageSlotPrice(slotKey)} /></strong></div>}
                 {media?.url && homepageSlotCustomizeHref(slotKey) && <Link className="homepage-studio-customize" href={homepageSlotCustomizeHref(slotKey)}>CUSTOMISE <ArrowUpRight size={13}/></Link>}
 
@@ -236,7 +243,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
 
       <section className="linen-section" id="linen">
         <div className="linen-photo-wrap">
-        <ProductImageViewer src={homepageMedia.linen_feature?.url} alt={homepageMedia.linen_feature?.altText || "Featured bespoke linen design"} className="linen-photo" sizes="(max-width: 760px) 100vw, 55vw" imageFit={homepageMedia.linen_feature?.fitMode === "contain" ? "contain" : "cover"} productHref={linkedHomepageProduct("linen_feature")?.slug ? homepageSlotHref("linen_feature", "/shop?collection=linen") : ""} customizeHref={homepageSlotCustomizeHref("linen_feature")} price={homepageSlotPrice("linen_feature")} />
+        <ProductImageViewer src={homepageMedia.linen_feature?.url} alt={homepageMedia.linen_feature?.altText || "Featured bespoke linen design"} className="linen-photo" sizes="(max-width: 760px) 100vw, 55vw" imageFit={homepageMedia.linen_feature?.fitMode === "contain" ? "contain" : "cover"} productHref="" />
         {homepageMedia.linen_feature?.url && homepageSlotPrice("linen_feature") !== null && <div className="homepage-studio-price linen-studio-price"><span>{homepageSlotPriceLabel("linen_feature")}</span><strong><ProductPrice amount={homepageSlotPrice("linen_feature")} /></strong></div>}
         {homepageMedia.linen_feature?.url && homepageSlotCustomizeHref("linen_feature") && <Link className="homepage-studio-customize linen-studio-customize" href={homepageSlotCustomizeHref("linen_feature")}>CUSTOMISE <ArrowUpRight size={13}/></Link>}
         </div>
@@ -288,7 +295,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
             const media = homepageMedia[tile.key];
             const designHref = homepageSlotHref(tile.key, "/shop?collection=linen");
             return <div key={tile.key} className={`moodboard-tile${tile.tall ? " moodboard-tile-tall" : ""}${media?.url ? " has-image" : ""}`}>
-              {media?.url && <ProductImageViewer src={media.url} alt={media.altText || tile.alt} className="homepage-media-viewer" sizes={tile.sizes} imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref={linkedHomepageProduct(tile.key)?.slug ? designHref : ""} customizeHref={homepageSlotCustomizeHref(tile.key)} price={homepageSlotPrice(tile.key)} />}
+              {media?.url && <ProductImageViewer src={media.url} alt={media.altText || tile.alt} className="homepage-media-viewer" sizes={tile.sizes} imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref="" />}
               {media?.url && homepageSlotPrice(tile.key) !== null && <div className="homepage-studio-price"><span>{homepageSlotPriceLabel(tile.key)}</span><strong><ProductPrice amount={homepageSlotPrice(tile.key)} /></strong></div>}
               {media?.url && homepageSlotCustomizeHref(tile.key) && <Link className="homepage-studio-customize" href={homepageSlotCustomizeHref(tile.key)}>CUSTOMISE <ArrowUpRight size={13}/></Link>}
               <Link href={designHref} className="moodboard-tile-link">{tile.label}</Link>
@@ -297,6 +304,29 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         </div>
         <p className="moodboard-note">Select an outfit to view its design, explore the gallery and customise it to your preferences.</p>
       </section>
+
+      {Array.isArray(homepageMedia.get_ready_with_me) && homepageMedia.get_ready_with_me.some((clip) => clip?.active !== false && clip?.url) && (
+        <section className="get-ready-section section-pad" aria-labelledby="get-ready-heading">
+          <div className="section-heading">
+            <div><p className="eyebrow">BEHIND THE LOOK</p><h2 id="get-ready-heading">Get Ready With Me.<br /><em>See the style come together.</em></h2></div>
+            <p className="section-aside">A closer look at the routines, details and finishing touches behind each look.</p>
+          </div>
+          <div className="get-ready-grid">
+            {homepageMedia.get_ready_with_me.filter((clip) => clip?.active !== false && clip?.url).map((clip) => (
+              <article className="get-ready-card" key={clip.id || clip.publicId}>
+                <div className="get-ready-video-frame">
+                  <video data-get-ready-video src={clip.url} poster={clip.posterUrl || undefined} autoPlay muted loop playsInline controls preload="metadata" aria-label={clip.title || "CroppTech Get Ready With Me video"} />
+                </div>
+                <div className="get-ready-card-copy">
+                  <span>{clip.audience || "CROPPTECH STYLE"}</span>
+                  <h3>{clip.title || "Get Ready With Me"}</h3>
+                  {clip.caption && <p>{clip.caption}</p>}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="category-section section-pad" id="categories">
         <div className="section-heading category-heading">
@@ -313,7 +343,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
             const designHref = homepageSlotHref(slotKey, category.href);
             return <article className="category-card" key={category.name}>
               <div className="category-image">
-                {media?.url && <ProductImageViewer src={media.url} alt={media.altText || category.name} className="homepage-media-viewer" sizes="(max-width: 760px) 80vw, 33vw" imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref={linkedHomepageProduct(slotKey)?.slug ? designHref : ""} customizeHref={homepageSlotCustomizeHref(slotKey)} price={homepageSlotPrice(slotKey)} />}
+                {media?.url && <ProductImageViewer src={media.url} alt={media.altText || category.name} className="homepage-media-viewer" sizes="(max-width: 760px) 80vw, 33vw" imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref="" />}
                 {media?.url && homepageSlotPrice(slotKey) !== null && <div className="homepage-studio-price"><span>{homepageSlotPriceLabel(slotKey)}</span><strong><ProductPrice amount={homepageSlotPrice(slotKey)} /></strong></div>}
                 {media?.url && homepageSlotCustomizeHref(slotKey) && <Link className="homepage-studio-customize" href={homepageSlotCustomizeHref(slotKey)}>CUSTOMISE <ArrowUpRight size={13}/></Link>}
               </div>
