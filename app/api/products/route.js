@@ -26,6 +26,8 @@ export async function GET() {
   const products = sellableRecords.map((product) => {
     const colours = [...new Set(product.variants.map((variant) => variant.colour))];
     const featured = configured ? selectedOrder.has(product.id) : product.isFeatured;
+    const displayMode = String(product.measurementConfig?.getReadyWithMeDisplayMode ?? product.measurementConfig?.readyWithMeDisplayMode ?? product.measurementConfig?.videoDisplayMode ?? "").trim().toUpperCase().replace(/[ -]+/g, "_");
+    const isVideoOnly = product.supportsReadyMade === true && ["VIDEO_ONLY", "VIDEO", "VIDEOONLY"].includes(displayMode);
     return {
       id: product.id,
       name: product.name,
@@ -41,14 +43,15 @@ export async function GET() {
       featured,
       featuredOrder: featured && configured ? selectedOrder.get(product.id) : null,
       supportsReadyMade: product.supportsReadyMade === true,
-      getReadyWithMeDisplayMode: product.measurementConfig?.getReadyWithMeDisplayMode === "VIDEO_ONLY" ? "VIDEO_ONLY" : "PRODUCT",
+      getReadyWithMeDisplayMode: isVideoOnly ? "VIDEO_ONLY" : "PRODUCT",
+      isVideoOnly,
       supportsMadeToOrder: false,
       supportsMadeToMeasure: false,
       supportsBespoke: product.supportsBespoke === true,
       quoteRequiredForCustomRequest: product.quoteRequiredForCustomRequest,
       productionLeadTimeMinDays: product.productionLeadTimeMinDays,
       productionLeadTimeMaxDays: product.productionLeadTimeMaxDays,
-      price: product.supportsReadyMade && product.measurementConfig?.getReadyWithMeDisplayMode === "VIDEO_ONLY" ? null : getProductPrice(product.productType, product.variants.reduce((lowest, variant) => {
+      price: isVideoOnly ? null : getProductPrice(product.productType, product.variants.reduce((lowest, variant) => {
         const amount = Number(variant.price);
         return Number.isFinite(amount) && amount > 0 ? (lowest === null ? amount : Math.min(lowest, amount)) : lowest;
       }, null)),
