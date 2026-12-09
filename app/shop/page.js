@@ -132,7 +132,7 @@ export default function ShopPage() {
           {catalogueLoading ? <ProductGridSkeleton count={8} /> : visibleProducts.map((product) => {
             const video = product.images?.find((media) => media.resourceType === "video" || /\/video\/upload\//.test(media.url || ""));
             if (shopMode === "ready-to-wear" && product.getReadyWithMeDisplayMode === "VIDEO_ONLY") {
-              return <div className="shop-ready-video-only" key={product.id}>
+              return <div className="shop-ready-video-only" key={product.id} style={{ position: "relative" }}>
                 <video src={video?.url} muted autoPlay loop playsInline preload="metadata" aria-label={`${product.name} video`} style={{ display: "block", width: "100%", aspectRatio: "3 / 4", objectFit: "cover" }} />
                 <button type="button" className="product-image-card-copy" onClick={() => void copyVideoProductLink(product)} aria-label={`Copy link for ${product.name}`}><Copy size={13}/>{copiedVideoProductId === product.id ? "COPIED" : "COPY LINK"}</button>
               </div>;
