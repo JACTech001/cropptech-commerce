@@ -8,7 +8,7 @@ import CustomerReviews from "../../../components/CustomerReviews";
 import { CartLink } from "../../../components/CartProvider";
 import { CurrencySelector, ProductPrice } from "../../../components/CurrencyProvider";
 import { prisma } from "../../../lib/db";
-import { BESPOKE_PRODUCT_TYPES, getProductPrice } from "../../../lib/product-pricing";
+import { getProductPrice } from "../../../lib/product-pricing";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +17,7 @@ const titleCase = (value) => value === "SETS" ? "Full set" : value.charAt(0) + v
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const product = await prisma.product.findFirst({
-    where: { slug, status: "ACTIVE", productType: { in: BESPOKE_PRODUCT_TYPES } },
+    where: { slug, status: "ACTIVE", OR: [{ supportsReadyMade: true }, { supportsBespoke: true }] },
     select: { name: true, description: true, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { secureUrl: true, altText: true } } },
   });
   if (!product) return { title: "Design not found | CroppTech Commerce" };
@@ -44,16 +44,14 @@ export async function generateMetadata({ params }) {
 export default async function ProductDetailPage({ params }) {
   const { slug } = await params;
   const record = await prisma.product.findFirst({
-    where: { slug, status: "ACTIVE", productType: { in: BESPOKE_PRODUCT_TYPES } },
+    where: { slug, status: "ACTIVE", OR: [{ supportsReadyMade: true }, { supportsBespoke: true }] },
     include: {
       variants: { where: { isActive: true }, orderBy: [{ colour: "asc" }, { size: "asc" }] },
       images: { orderBy: { sortOrder: "asc" } },
     },
   });
 
-  const hasReadyMadeVariant = false;
-  const hasCustomRoute = Boolean(record);
-  if (!record || !record.images.length || (!hasReadyMadeVariant && !hasCustomRoute)) {
+  if (!record || !record.images.length) {
     return (
       <StorePageShell eyebrow="CROPPTECH FASHION / DESIGN" title={<>Piece not <em>found.</em></>} intro="This design may have moved or is no longer available.">
         <Link href="/shop" className="text-link">RETURN TO SHOP <ArrowUpRight size={16} /></Link>
@@ -71,9 +69,9 @@ export default async function ProductDetailPage({ params }) {
     description: record.description,
     audience: record.category === "MEN" ? "Men" : record.category === "WOMEN" ? "Women" : "Unisex",
     category: titleCase(record.productType),
-    supportsReadyMade: false,
+    supportsReadyMade: record.supportsReadyMade === true,
     supportsMadeToMeasure: false,
-    supportsBespoke: true,
+    supportsBespoke: record.supportsBespoke === true,
     supportsMadeToOrder: false,
     tone: colours[0] || "Natural",
     image: record.images[0].secureUrl,
@@ -108,7 +106,7 @@ export default async function ProductDetailPage({ params }) {
         <ProductGallery images={product.images} name={product.name} tag={product.tag} productHref={"/shop/" + product.slug} customizeHref={"/shop/" + product.slug + "/tailor"} />
         <section className="product-detail-copy">
           <p className="eyebrow">CROPPTECH FASHION / {product.audience.toUpperCase()} / {product.category.toUpperCase()}</p>
-          <p className="product-detail-kicker">THE BESPOKE COLLECTION</p>
+          <p className="product-detail-kicker">{product.supportsReadyMade ? "READY TO WEAR COLLECTION" : "THE BESPOKE COLLECTION"}</p>
           <h1>{product.name}</h1>
           {product.colours.length > 0 && <p className="product-detail-tone">{product.colours.join(" · ")} colour options</p>}
           <div className="product-detail-rule" />

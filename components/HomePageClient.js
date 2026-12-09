@@ -306,7 +306,10 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
             <p className="section-aside">A closer look at the routines, details and finishing touches behind each look.</p>
           </div>
           <div className="get-ready-grid">
-            {homepageMedia.get_ready_with_me.filter((clip) => clip?.active !== false && clip?.url).map((clip) => (
+            {homepageMedia.get_ready_with_me.filter((clip) => clip?.active !== false && clip?.url).map((clip) => {
+              const linkedProduct = products.find((product) => product.slug === clip.productSlug);
+              const orderHref = linkedProduct ? (linkedProduct.supportsReadyMade ? `/shop/${linkedProduct.slug}/order` : `/shop/${linkedProduct.slug}/tailor`) : "";
+              return (
               <article className="get-ready-card" key={clip.id || clip.publicId}>
                 <div className="get-ready-video-frame">
                   <video data-get-ready-video src={clip.url} poster={clip.posterUrl || undefined} muted loop playsInline controls preload="metadata" aria-label={clip.title || "CroppTech Get Ready With Me video"} />
@@ -315,9 +318,11 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
                   <span>{clip.audience || "CROPPTECH STYLE"}</span>
                   <h3>{clip.title || "Get Ready With Me"}</h3>
                   {clip.caption && <p>{clip.caption}</p>}
+                  {orderHref && <Link className="get-ready-order-link" href={orderHref}>ORDER THIS LOOK <ArrowUpRight size={14}/></Link>}
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}

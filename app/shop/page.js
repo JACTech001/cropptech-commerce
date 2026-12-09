@@ -13,6 +13,7 @@ import { ProductGridSkeleton } from "../../components/PageSkeleton";
 const audiences = ["Featured", "All", "Men", "Women", "Unisex"];
 
 export default function ShopPage() {
+  const [shopMode, setShopMode] = useState("bespoke");
   const [audience, setAudience] = useState("All");
   const [collectionMode, setCollectionMode] = useState("all");
   const [category, setCategory] = useState("All categories");
@@ -20,7 +21,8 @@ export default function ShopPage() {
   const [sort, setSort] = useState("default");
   const [products, setProducts] = useState([]);
   const [catalogueLoading, setCatalogueLoading] = useState(true);
-  const categories = useMemo(() => ["All categories", ...new Set(products.map((product) => product.category).filter(Boolean).sort())], [products]);
+  const modeProducts = useMemo(() => products.filter((product) => shopMode === "ready-to-wear" ? product.supportsReadyMade : product.supportsBespoke), [products, shopMode]);
+  const categories = useMemo(() => ["All categories", ...new Set(modeProducts.map((product) => product.category).filter(Boolean).sort())], [modeProducts]);
 
   useEffect(() => {
     let active = true;
@@ -35,6 +37,8 @@ export default function ShopPage() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const mode = (params.get("mode") || "bespoke").toLowerCase();
+    if (mode === "ready-to-wear" || mode === "bespoke") startTransition(() => setShopMode(mode));
     const collection = (params.get("collection") || "all").toLowerCase();
     if (collection === "linen") startTransition(() => { setCollectionMode("linen"); setAudience("All"); });
     else if (collection === "featured") startTransition(() => { setCollectionMode("all"); setAudience("Featured"); });
@@ -46,7 +50,7 @@ export default function ShopPage() {
   }, []);
 
   const visibleProducts = useMemo(() => {
-    let list = products.filter((product) => {
+    let list = modeProducts.filter((product) => {
       const searchable = [product.name, product.description, product.tone, product.category].filter(Boolean).join(" ").toLowerCase();
       const collectionMatch = collectionMode === "linen"
         ? /\blinen\b/.test(searchable)
@@ -60,7 +64,13 @@ export default function ShopPage() {
     if (sort === "name") list = [...list].sort((a, b) => a.name.localeCompare(b.name));
     if (sort === "audience") list = [...list].sort((a, b) => a.audience.localeCompare(b.audience));
     return list;
-  }, [products, audience, collectionMode, category, search, sort]);
+  }, [modeProducts, audience, collectionMode, category, search, sort]);
+
+  const chooseShopMode = (value) => {
+    setShopMode(value); setAudience("All"); setCollectionMode("all"); setCategory("All categories");
+    const url = new URL(window.location.href); url.searchParams.set("mode", value);
+    url.searchParams.delete("collection"); url.searchParams.delete("category"); window.history.replaceState({}, "", url);
+  };
 
   const chooseAudience = (value) => {
     setAudience(value);
@@ -86,12 +96,16 @@ export default function ShopPage() {
       </header>
       <section className="shop-hero">
         <div>
-          <p className="eyebrow">{collectionMode === "linen" ? "CROPPTECH / BESPOKE LINEN" : "CROPPTECH / BESPOKE FASHION"}</p>
-          <h1>{collectionMode === "linen" ? <>Bespoke linen.<br /><em>Made personal.</em></> : <>Your style.<br /><em>Your design.</em> Made for you.</>}</h1>
-          <p>{collectionMode === "linen" ? "Explore linen designs. Customise your look. Wear it your way." : "Explore designs. Customise your look. Wear it your way."}</p>
+          <p className="eyebrow">CROPPTECH / THE COLLECTION</p>
+          <h1>{shopMode === "ready-to-wear" ? <>Ready to wear.<br /><em>Available now.</em></> : <>Your style.<br /><em>Your design.</em> Made for you.</>}</h1>
+          <p>{shopMode === "ready-to-wear" ? "Shop available pieces, ready to make their way to you." : "Explore designs. Customise your look. Wear it your way."}</p>
         </div>
       </section>
       <section className="shop-catalogue">
+        <div className="shop-mode-switch" role="group" aria-label="Choose your shopping experience">
+          <button type="button" className={shopMode === "ready-to-wear" ? "active" : ""} aria-pressed={shopMode === "ready-to-wear"} onClick={() => chooseShopMode("ready-to-wear")}><strong>READY TO WEAR</strong><span>Shop available pieces</span></button>
+          <button type="button" className={shopMode === "bespoke" ? "active" : ""} aria-pressed={shopMode === "bespoke"} onClick={() => chooseShopMode("bespoke")}><strong>BESPOKE</strong><span>Customize your design</span></button>
+        </div>
         <div className="shop-controls">
           <div className="audience-tabs" aria-label="Filter by collection">
             {audiences.map((item) => <button key={item} className={audience === item ? "active" : ""} onClick={() => chooseAudience(item)}>{item.toUpperCase()}</button>)}
@@ -105,27 +119,23 @@ export default function ShopPage() {
         <div className="shop-product-grid">
           {catalogueLoading ? <ProductGridSkeleton count={8} /> : visibleProducts.map((product) => (
             <article className="shop-product-card" key={product.id}>
-              <div className="product-card-price-top"><span>PRICE</span>{Number(product.price) > 0 ? <ProductPrice amount={product.price} className="product-card-price-value" /> : <strong>PRICE ON REQUEST</strong>}</div>
-              <ProductImageViewer
-                src={product.image}
-                alt={product.name}
-                className="shop-product-image"
-                sizes="(max-width: 640px) 50vw, (max-width: 900px) 33vw, 25vw"
-                tag={product.hasVideo ? "VIDEO AVAILABLE" : product.tag}
-                productHref={`/shop/${product.slug || productSlug(product.name)}`}
-                customizeHref={`/shop/${product.slug || productSlug(product.name)}/tailor`}
-              />
-              <div className="shop-product-info">
-                <p className="shop-product-category">{product.audience} / {product.category}</p>
-                <h3><Link href={`/shop/${product.slug || productSlug(product.name)}`}>{product.name}</Link></h3>
-                <span className="shop-product-tone">{product.tone} · Bespoke design</span>
-                
+              <div className="shop-product-image-wrap">
+                <ProductImageViewer src={product.image} alt={product.name} className="shop-product-image" sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 33vw" tag={product.hasVideo ? "VIDEO AVAILABLE" : product.tag} productHref={`/shop/${product.slug || productSlug(product.name)}`} customizeHref={`/shop/${product.slug || productSlug(product.name)}/tailor`} />
+                <span className="shop-product-mode-label">{shopMode === "ready-to-wear" ? "READY TO WEAR" : "BESPOKE"}</span>
               </div>
-              <Link className="shop-tailor-link" href={`/shop/${product.slug || productSlug(product.name)}/tailor`}>CUSTOMISE & ORDER <ArrowUpRight size={14}/></Link>
+              <div className="shop-product-info">
+                <p className="shop-product-category">{product.audience} <span>/</span> {product.category}</p>
+                <h3><Link href={`/shop/${product.slug || productSlug(product.name)}`}>{product.name}</Link></h3>
+                <p className="shop-product-tone">{product.tone || "CroppTech collection"}</p>
+                <div className="shop-product-card-bottom">
+                  <div className="shop-product-card-price"><span>PRICE</span>{Number(product.price) > 0 ? <ProductPrice amount={product.price} className="product-card-price-value" /> : <strong>PRICE ON REQUEST</strong>}</div>
+                  <Link className="shop-product-card-cta" href={shopMode === "ready-to-wear" ? `/shop/${product.slug || productSlug(product.name)}` : `/shop/${product.slug || productSlug(product.name)}/tailor`}>{shopMode === "ready-to-wear" ? "SHOP THIS PIECE" : "CUSTOMIZE & ORDER"} <ArrowUpRight size={15}/></Link>
+                </div>
+              </div>
 
             </article>
           ))}
-          {!catalogueLoading && visibleProducts.length === 0 && <div className="shop-empty"><h3>No styles found.</h3><p>Try another search or clear your filters.</p><button onClick={() => { setAudience("All"); setCollectionMode("all"); setCategory("All categories"); setSearch(""); window.history.replaceState({}, "", "/shop"); }}>EXPLORE ALL DESIGNS</button></div>}
+          {!catalogueLoading && visibleProducts.length === 0 && <div className="shop-empty"><h3>{shopMode === "ready-to-wear" ? "No available pieces yet." : "No bespoke designs found."}</h3><p>{shopMode === "ready-to-wear" ? "New ready-to-wear pieces will appear here as they become available." : "Try another search or clear your filters."}</p><button onClick={() => { setAudience("All"); setCollectionMode("all"); setCategory("All categories"); setSearch(""); window.history.replaceState({}, "", `/shop?mode=${shopMode}`); }}>EXPLORE THIS COLLECTION</button></div>}
         </div>
       </section>
       <footer className="shop-footer"><span>© {new Date().getFullYear()} CROPPTECH COMMERCE STORE</span><Link href="/reviews">CUSTOMER REVIEWS</Link><Link href="/contact">CONTACT</Link></footer>
