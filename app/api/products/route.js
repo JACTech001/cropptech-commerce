@@ -41,13 +41,14 @@ export async function GET() {
       featured,
       featuredOrder: featured && configured ? selectedOrder.get(product.id) : null,
       supportsReadyMade: product.supportsReadyMade === true,
+      getReadyWithMeDisplayMode: product.measurementConfig?.getReadyWithMeDisplayMode === "VIDEO_ONLY" ? "VIDEO_ONLY" : "PRODUCT",
       supportsMadeToOrder: false,
       supportsMadeToMeasure: false,
       supportsBespoke: product.supportsBespoke === true,
       quoteRequiredForCustomRequest: product.quoteRequiredForCustomRequest,
       productionLeadTimeMinDays: product.productionLeadTimeMinDays,
       productionLeadTimeMaxDays: product.productionLeadTimeMaxDays,
-      price: getProductPrice(product.productType, product.variants.reduce((lowest, variant) => {
+      price: product.supportsReadyMade && product.measurementConfig?.getReadyWithMeDisplayMode === "VIDEO_ONLY" ? null : getProductPrice(product.productType, product.variants.reduce((lowest, variant) => {
         const amount = Number(variant.price);
         return Number.isFinite(amount) && amount > 0 ? (lowest === null ? amount : Math.min(lowest, amount)) : lowest;
       }, null)),
