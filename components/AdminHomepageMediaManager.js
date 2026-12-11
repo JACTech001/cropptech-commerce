@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { Check, ChevronDown, ChevronUp, ImagePlus, LoaderCircle, Plus, RotateCcw, Save, Trash2, Upload, WandSparkles, Video } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, ImagePlus, LoaderCircle, Plus, RotateCcw, Save, Trash2, Upload, WandSparkles } from "lucide-react";
 import CloudinaryMediaLibraryPicker from "./CloudinaryMediaLibraryPicker";
 
 const SLOTS = [
@@ -23,28 +23,17 @@ const SLOTS = [
 export default function AdminHomepageMediaManager() {
   const [activeStudioView, setActiveStudioView] = useState("storefront");
   const [media, setMedia] = useState({});
-  const [catalogueProducts, setCatalogueProducts] = useState([]);
   const [savedMedia, setSavedMedia] = useState({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [uploadingKey, setUploadingKey] = useState("");
-  const [uploadingVideo, setUploadingVideo] = useState(false);
-  const videoFileRef = useRef(null);
   const [adaptingHero, setAdaptingHero] = useState(false);
   const [adaptingSlideId, setAdaptingSlideId] = useState("");
   const [adaptationMode, setAdaptationMode] = useState("blur");
   const [slideAdaptationModes, setSlideAdaptationModes] = useState({});
   const fileRefs = useRef({});
-
-  useEffect(() => {
-    let active = true;
-    fetch("/api/admin/products", { cache: "no-store" })
-      .then(async (response) => { const data = await response.json(); if (!response.ok) throw new Error(data.error || "Product catalogue could not be loaded."); if (active) setCatalogueProducts((data.products || []).filter((product) => product.status === "ACTIVE")); })
-      .catch((cause) => { if (active) setError(cause.message); });
-    return () => { active = false; };
-  }, []);
 
   useEffect(() => {
     let active = true;
@@ -98,72 +87,6 @@ export default function AdminHomepageMediaManager() {
       setUploadingKey("");
       if (fileRefs.current[key]) fileRefs.current[key].value = "";
     }
-  }
-
-  async function uploadGetReadyVideo(file) {
-    if (!file) return;
-    if (!["video/mp4", "video/quicktime", "video/webm"].includes(file.type)) {
-      setError("Choose an MP4, MOV or WebM video.");
-      return;
-    }
-    if (file.size > 50 * 1024 * 1024) {
-      setError("Get Ready With Me videos must be 50 MB or smaller.");
-      return;
-    }
-    setUploadingVideo(true);
-    setError("");
-    setNotice("");
-    try {
-      const signatureResponse = await fetch("/api/admin/homepage-media/video-upload-signature", { method: "POST", cache: "no-store" });
-      const config = await signatureResponse.json();
-      if (!signatureResponse.ok) throw new Error(config.error || "Cloudinary upload is not available.");
-      const form = new FormData();
-      form.append("file", file);
-      form.append("api_key", config.apiKey);
-      form.append("timestamp", String(config.timestamp));
-      form.append("folder", config.folder);
-      form.append("allowed_formats", config.allowed_formats);
-      form.append("signature", config.signature);
-      const uploadResponse = await fetch("https://api.cloudinary.com/v1_1/" + config.cloudName + "/video/upload", { method: "POST", body: form });
-      const asset = await uploadResponse.json();
-      if (!uploadResponse.ok || !asset.secure_url || !asset.public_id) throw new Error(asset.error?.message || "Cloudinary could not upload this video.");
-      setMedia((current) => ({
-        ...current,
-        get_ready_with_me: [...(Array.isArray(current.get_ready_with_me) ? current.get_ready_with_me : []), {
-          id: `get-ready-${Date.now()}`,
-          url: asset.secure_url,
-          publicId: asset.public_id,
-          title: file.name.replace(/\\.[^.]+$/, "").replace(/[-_]+/g, " "),
-          caption: "",
-          audience: "All",
-          active: true,
-        }],
-      }));
-      setNotice("Video uploaded. Add its details and save to publish it on the homepage.");
-    } catch (cause) {
-      setError(cause.message || "Video upload failed.");
-    } finally {
-      setUploadingVideo(false);
-      if (videoFileRef.current) videoFileRef.current.value = "";
-    }
-  }
-
-  function updateGetReadyClip(index, patch) {
-    setMedia((current) => ({
-      ...current,
-      get_ready_with_me: (Array.isArray(current.get_ready_with_me) ? current.get_ready_with_me : []).map((clip, clipIndex) =>
-        clipIndex === index ? { ...clip, ...patch } : clip
-      ),
-    }));
-    setNotice("");
-  }
-
-  function removeGetReadyClip(index) {
-    setMedia((current) => ({
-      ...current,
-      get_ready_with_me: (Array.isArray(current.get_ready_with_me) ? current.get_ready_with_me : []).filter((_, clipIndex) => clipIndex !== index),
-    }));
-    setNotice("");
   }
 
   async function createDesktopAdaptation(sourceUrl, mode, filename) {
@@ -345,10 +268,7 @@ export default function AdminHomepageMediaManager() {
           <WandSparkles size={15}/> HERO SLIDE SETTINGS
           <span>Slider and desktop adaptation</span>
         </button>
-        <button type="button" className={activeStudioView === "get-ready" ? "is-active" : ""} aria-pressed={activeStudioView === "get-ready"} onClick={() => setActiveStudioView("get-ready")}>
-          <Video size={15}/> GET READY WITH ME
-          <span>Homepage video stories</span>
-        </button>
+
       </nav>
 
       {activeStudioView === "hero" && <>
@@ -411,37 +331,6 @@ export default function AdminHomepageMediaManager() {
 
       </>}
 
-      {activeStudioView === "get-ready" && <>
-        <section className="admin-get-ready">
-          <div className="admin-hero-slides-heading">
-            <div><strong>Get Ready With Me videos</strong><span>Upload short vertical videos. Published clips autoplay muted when visitors scroll them into view.</span></div>
-            <label className="admin-primary-button admin-get-ready-upload">
-              {uploadingVideo ? <LoaderCircle size={15} className="admin-spin"/> : <Upload size={15}/>} {uploadingVideo ? "UPLOADING VIDEO…" : "UPLOAD VIDEO"}
-              <input ref={videoFileRef} type="file" accept="video/mp4,video/quicktime,video/webm" hidden disabled={uploadingVideo || saving} onChange={(event) => uploadGetReadyVideo(event.target.files?.[0])}/>
-            </label>
-          </div>
-          <p className="admin-home-media-footnote">MP4, MOV or WebM · Maximum 50 MB per video · Up to 12 videos. Add a title and optional caption; choose the audience and publish status.</p>
-          {(Array.isArray(media.get_ready_with_me) ? media.get_ready_with_me : []).length === 0 ? (
-            <p className="admin-hero-slides-empty">No Get Ready With Me videos yet. Upload your first video to add it to the homepage.</p>
-          ) : (
-            <div className="admin-get-ready-grid">
-              {media.get_ready_with_me.map((clip, index) => (
-                <article className="admin-get-ready-card" key={clip.id || clip.publicId}>
-                  <div className="admin-get-ready-preview"><video src={clip.url} controls muted playsInline preload="metadata"/></div>
-                  <div className="admin-get-ready-fields">
-                    <label>VIDEO TITLE<input value={clip.title || ""} maxLength={120} onChange={(event) => updateGetReadyClip(index, { title: event.target.value })} placeholder="e.g. Getting ready for the day"/></label>
-                    <label>CAPTION<textarea value={clip.caption || ""} maxLength={240} onChange={(event) => updateGetReadyClip(index, { caption: event.target.value })} rows={3} placeholder="A short note about the look or routine"/></label>
-                    <label>AUDIENCE<select value={clip.audience || "All"} onChange={(event) => updateGetReadyClip(index, { audience: event.target.value })}><option>All</option><option>Men</option><option>Women</option><option>Unisex</option></select></label>
-                    <label>ORDER THIS LOOK<select value={clip.productSlug || ""} onChange={(event) => updateGetReadyClip(index, { productSlug: event.target.value })}><option value="">No linked product</option>{catalogueProducts.map((product) => <option key={product.id} value={product.slug}>{product.name} · {product.supportsReadyMade ? "Get Ready With Me Video" : "Bespoke"}</option>)}</select></label>
-                    <label className="admin-get-ready-publish"><input type="checkbox" checked={clip.active !== false} onChange={(event) => updateGetReadyClip(index, { active: event.target.checked })}/> PUBLISHED ON HOMEPAGE</label>
-                    <button type="button" className="admin-outline-button" onClick={() => removeGetReadyClip(index)}><Trash2 size={14}/> REMOVE VIDEO</button>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </section>
-      </>}
       {activeStudioView === "storefront" && <>
       <div className="admin-home-media-grid">
         {SLOTS.map((slot, index) => {
