@@ -131,8 +131,8 @@ export default function ShopPage() {
         <div className="shop-product-grid">
           {shopMode === "ready-to-wear" ? (
             readyVideosLoading ? <ProductGridSkeleton count={4} /> : readyVideos.length ? readyVideos.map((video) => (
-              <div className="shop-ready-video-only" key={video.id}>
-                <video src={video.secureUrl} muted autoPlay loop playsInline preload="metadata" aria-label="Get Ready With Me video" />
+              <div className="shop-ready-video-only" key={video.id} style={{ minWidth: 0, overflow: "hidden", background: "#080808" }}>
+                <video src={video.secureUrl} muted autoPlay loop playsInline preload="metadata" aria-label="Get Ready With Me video" style={{ display: "block", width: "100%", aspectRatio: "9 / 16", objectFit: "cover" }} />
               </div>
             )) : <div className="shop-empty"><h3>No Get Ready With Me videos yet.</h3><p>New videos will appear here when published.</p></div>
           ) : catalogueLoading ? <ProductGridSkeleton count={8} /> : visibleProducts.map((product) => (
