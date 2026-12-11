@@ -38,10 +38,17 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
   const [email, setEmail] = useState("");
   const [newsletterMessage, setNewsletterMessage] = useState("");
   const [products, setProducts] = useState([]);
+  const [getReadyVideos, setGetReadyVideos] = useState([]);
   const [featuredSelectionConfigured, setFeaturedSelectionConfigured] = useState(false);
   const [productsLoading, setProductsLoading] = useState(true);
   const [productsError, setProductsError] = useState("");
   const [homepageMedia] = useState(initialHomepageMedia);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/get-ready-with-me", { cache: "no-store" }).then((response) => response.ok ? response.json() : { videos: [] }).then((data) => { if (active) setGetReadyVideos(data.videos || []); }).catch(() => { if (active) setGetReadyVideos([]); });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     const videos = Array.from(document.querySelectorAll("[data-get-ready-video]"));
@@ -299,30 +306,19 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         <p className="moodboard-note">Select an outfit to view its design, explore the gallery and customise it to your preferences.</p>
       </section>
 
-      {Array.isArray(homepageMedia.get_ready_with_me) && homepageMedia.get_ready_with_me.some((clip) => clip?.active !== false && clip?.url) && (
+      {getReadyVideos.length > 0 && (
         <section className="get-ready-section section-pad" aria-labelledby="get-ready-heading">
           <div className="section-heading">
-            <div><p className="eyebrow">BEHIND THE LOOK</p><h2 id="get-ready-heading">Get Ready With Me.<br /><em>See the style come together.</em></h2></div>
-            <p className="section-aside">A closer look at the routines, details and finishing touches behind each look.</p>
+            <div><p className="eyebrow">GET READY WITH ME</p><h2 id="get-ready-heading">See the style<br /><em>come together.</em></h2></div>
           </div>
           <div className="get-ready-grid">
-            {homepageMedia.get_ready_with_me.filter((clip) => clip?.active !== false && clip?.url).map((clip) => {
-              const linkedProduct = products.find((product) => product.slug === clip.productSlug);
-              const orderHref = linkedProduct ? (linkedProduct.supportsReadyMade ? `/shop/${linkedProduct.slug}/order` : `/shop/${linkedProduct.slug}/tailor`) : "";
-              return (
-              <article className="get-ready-card" key={clip.id || clip.publicId}>
+            {getReadyVideos.map((video) => (
+              <div className="get-ready-card" key={video.id}>
                 <div className="get-ready-video-frame">
-                  <video data-get-ready-video src={clip.url} poster={clip.posterUrl || undefined} muted loop playsInline controls preload="metadata" aria-label={clip.title || "CroppTech Get Ready With Me video"} />
+                  <video data-get-ready-video src={video.secureUrl} muted autoPlay loop playsInline controls preload="metadata" aria-label="Get Ready With Me video" />
                 </div>
-                <div className="get-ready-card-copy">
-                  <span>{clip.audience || "CROPPTECH STYLE"}</span>
-                  <h3>{clip.title || "Get Ready With Me"}</h3>
-                  {clip.caption && <p>{clip.caption}</p>}
-                  {orderHref && <Link className="get-ready-order-link" href={orderHref}>ORDER THIS LOOK <ArrowUpRight size={14}/></Link>}
-                </div>
-              </article>
-              );
-            })}
+              </div>
+            ))}
           </div>
         </section>
       )}
