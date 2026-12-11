@@ -3,7 +3,7 @@
 import { startTransition, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ArrowUpRight, Copy, Search, SlidersHorizontal, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Search, SlidersHorizontal, UserRound } from "lucide-react";
 import ProductImageViewer from "../../components/ProductImageViewer";
 import { CartLink } from "../../components/CartProvider";
 import { productSlug } from "../../data/products";
@@ -23,18 +23,6 @@ export default function ShopPage() {
   const [readyVideos, setReadyVideos] = useState([]);
   const [readyVideosLoading, setReadyVideosLoading] = useState(true);
   const [catalogueLoading, setCatalogueLoading] = useState(true);
-  const [copiedVideoProductId, setCopiedVideoProductId] = useState("");
-  async function copyVideoProductLink(product) {
-    try {
-      const url = new URL(`/shop/${product.slug || productSlug(product.name)}`, window.location.origin).toString();
-      await navigator.clipboard.writeText(url);
-      setCopiedVideoProductId(product.id);
-      window.setTimeout(() => setCopiedVideoProductId((current) => current === product.id ? "" : current), 1800);
-    } catch {
-      setCopiedVideoProductId("");
-    }
-  }
-
   const modeProducts = useMemo(() => products.filter((product) => shopMode === "ready-to-wear" ? product.supportsReadyMade && product.images?.some((media) => media.resourceType === "video" || /\/video\/upload\//.test(media.url || "")) : product.supportsBespoke), [products, shopMode]);
   const categories = useMemo(() => ["All categories", ...new Set(modeProducts.map((product) => product.category).filter(Boolean).sort())], [modeProducts]);
 
