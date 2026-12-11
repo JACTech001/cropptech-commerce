@@ -152,7 +152,7 @@ export default function AdminProductsManager() {
       const uploaded = [];
       for (const file of files) {
         const isImage = file.type.startsWith("image/");
-        const isVideo = file.type.startsWith("video/") && /\.(mp4|mov|webm)$/i.test(file.name);
+        const isVideo = false;
         const maxBytes = isVideo ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
         if ((!isImage && !isVideo) || file.size > maxBytes) {
           throw new Error("Choose JPG, PNG or WebP photos (up to 10 MB), or MP4, MOV or WebM clips (up to 50 MB).");
@@ -186,7 +186,7 @@ export default function AdminProductsManager() {
 
   function addCloudinaryImages(assets) {
     const existingIds = new Set(draft.images.map((image) => image.cloudinaryPublicId));
-    const uniqueAssets = assets.filter((image) => !existingIds.has(image.cloudinaryPublicId));
+    const uniqueAssets = assets.filter((image) => image.resourceType !== "video" && !/\/video\/upload\//.test(image.secureUrl || "") && !existingIds.has(image.cloudinaryPublicId));
     const availableSlots = Math.max(0, 30 - draft.images.length);
     const selected = uniqueAssets.slice(0, availableSlots);
     if (!selected.length) {
@@ -359,7 +359,7 @@ export default function AdminProductsManager() {
 
             <div className="admin-editor-section">
               <div className="admin-editor-section-head"><div><p className="eyebrow">CLOUDINARY</p><h3>Design photos</h3></div><div className="admin-editor-image-actions"><CloudinaryMediaLibraryPicker onSelect={addCloudinaryImages} onError={setError} disabled={uploading || saving} remaining={30 - draft.images.length}/><label className="admin-outline-button admin-upload-label"><ImagePlus size={14}/> {uploading ? "UPLOADING…" : "UPLOAD PHOTOS"}<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple disabled={uploading || saving || draft.images.length >= 30} onChange={uploadImages}/></label></div></div>
-              <p className="admin-muted">{draft.supportsReadyMade ? "Upload the Get Ready With Me video for this complete outfit, then add supporting photos if needed. The video is shown in the Get Ready With Me Shop section. Photos: up to 10 MB. Video clips: up to 50 MB. Up to 30 media items per design." : "Choose product photos from Cloudinary or upload photos from your computer. Add front, back and detail views. The first item is the main storefront preview. You can add up to 30 photos per design."}</p>
+              <p className="admin-muted">Choose product photos from Cloudinary or upload photos from your computer. Add front, back and detail views. The first item is the main storefront preview. You can add up to 30 photos per design.</p>
               <div className="admin-product-image-grid">
                 {draft.images.map((image, index) => <div className="admin-product-image-tile" key={image.cloudinaryPublicId}>
                   {image.resourceType === "video" || /\/video\/upload\//.test(image.secureUrl) ? <video src={image.secureUrl} muted playsInline preload="metadata"/> : <Image src={image.secureUrl} alt={image.altText || "Product gallery image"} fill sizes="120px"/>}
