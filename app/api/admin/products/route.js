@@ -21,9 +21,7 @@ function normalizeMeasurementConfig(value, productType) {
   const allowedSleeves = ["SHORT", "LONG", "SLEEVELESS"];
   const sleeveStyle = allowedSleeves.includes(String(source.sleeveStyle || "").toUpperCase()) ? String(source.sleeveStyle).toUpperCase() : "LONG";
   const topSleeveStyle = allowedSleeves.includes(String(source.topSleeveStyle || "").toUpperCase()) ? String(source.topSleeveStyle).toUpperCase() : "LONG";
-  const displayMode = String(source.getReadyWithMeDisplayMode ?? source.readyWithMeDisplayMode ?? source.videoDisplayMode ?? "").trim().toUpperCase().replace(/[ -]+/g, "_");
-  const getReadyWithMeDisplayMode = ["VIDEO_ONLY", "VIDEO", "VIDEOONLY"].includes(displayMode) ? "VIDEO_ONLY" : "PRODUCT";
-  return productType === "SETS" ? { topSleeveStyle, getReadyWithMeDisplayMode } : { sleeveStyle, getReadyWithMeDisplayMode };
+  return productType === "SETS" ? { topSleeveStyle } : { sleeveStyle };
 }
 
 function normalizeVariants(value, productType) {
@@ -64,8 +62,8 @@ function normalizeImages(value) {
   return value.map((image, index) => {
     const cloudinaryPublicId = clean(image?.cloudinaryPublicId, 250);
     const secureUrl = clean(image?.secureUrl, 1000);
-    if (!cloudinaryPublicId || !secureUrl.startsWith("https://res.cloudinary.com/")) {
-      throw new Error("Product images must be secure Cloudinary assets.");
+    if (!cloudinaryPublicId || !secureUrl.startsWith("https://res.cloudinary.com/") || secureUrl.includes("/video/upload/")) {
+      throw new Error("Product images must be secure Cloudinary image assets. Get Ready With Me videos belong in the separate video library.");
     }
     return {
       cloudinaryPublicId,
@@ -142,10 +140,10 @@ export async function POST(request) {
         data: {
           name, slug, description, category, productType, measurementConfig, status,
           isFeatured: body.isFeatured === true,
-          supportsReadyMade: body.supportsReadyMade === true,
+          supportsReadyMade: false,
           supportsMadeToOrder: false,
           supportsMadeToMeasure: false,
-          supportsBespoke: body.supportsReadyMade !== true,
+          supportsBespoke: true,
           quoteRequiredForCustomRequest: body.quoteRequiredForCustomRequest !== false,
           productionLeadTimeMinDays: optionalDays(body.productionLeadTimeMinDays),
           productionLeadTimeMaxDays: optionalDays(body.productionLeadTimeMaxDays),
