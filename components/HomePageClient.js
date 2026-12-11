@@ -65,7 +65,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
     }, { threshold: 0.35 });
     videos.forEach((video) => observer.observe(video));
     return () => observer.disconnect();
-  }, [homepageMedia]);
+  }, [homepageMedia, getReadyVideos]);
 
   const closeMenu = () => setMenuOpen(false);
 
