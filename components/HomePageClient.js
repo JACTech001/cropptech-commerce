@@ -224,7 +224,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         <span>Discover your style. Make it your own.</span>
       </section>
 
-      <section className="editorial-proof-showcase" aria-label="The CroppTech bespoke experience">
+      <section className="editorial-proof-showcase" aria-label="The CroppTech bespoke experience" style={{ position: "relative", overflow: "hidden" }}>
         {homepageMedia.editorial_showcase?.videoUrl && (
           <video
             className="editorial-proof-background"
@@ -235,6 +235,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
             playsInline
             preload="metadata"
             aria-hidden="true"
+            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", zIndex: 0 }}
           />
         )}
         {homepageMedia.editorial_showcase?.url && !homepageMedia.editorial_showcase?.videoUrl && (
@@ -244,7 +245,8 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
             backgroundPosition: homepageMedia.editorial_showcase.position || "center center",
           }} aria-hidden="true" />
         )}
-        <div className="editorial-proof-content">
+        {homepageMedia.editorial_showcase?.videoUrl && <div className="editorial-proof-shade" aria-hidden="true" style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, rgba(0,0,0,.76), rgba(0,0,0,.28))", zIndex: 1 }} />}
+        <div className="editorial-proof-content" style={{ position: "relative", zIndex: 2 }}>
           <p className="eyebrow">THE CROPPTECH EXPERIENCE</p>
           <h2>Bespoke, shaped<br /><em>around you.</em></h2>
           <p className="editorial-proof-intro">A more personal way to choose your style, refine the details and get your fit.</p>
