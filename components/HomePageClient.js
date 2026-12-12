@@ -206,13 +206,6 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         <span>Discover your style. Make it your own.</span>
       </section>
 
-      <section className="editorial-proof-strip" aria-label="The CroppTech bespoke experience">
-        <div className="editorial-proof-heading"><p className="eyebrow">THE CROPPTECH EXPERIENCE</p><h2>Designed around you.<br/><em>Made personal.</em></h2></div>
-        <div className="editorial-proof-item"><strong>01</strong><span>Choose a design</span><p>Start with a style from our bespoke collection.</p></div>
-        <div className="editorial-proof-item"><strong>02</strong><span>Make it yours</span><p>Personalise the details that matter to you.</p></div>
-        <div className="editorial-proof-item"><strong>03</strong><span>Get your fit</span><p>Share your measurements for a considered finish.</p></div>
-      </section>
-
       <nav className="mobile-home-shortcuts" aria-label="Shop shortcuts">
         <Link href="/shop">Shop all</Link>
         <Link href="/shop?collection=men">Men</Link>
@@ -239,9 +232,12 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
             const designHref = homepageSlotHref(slotKey, item.href);
             return (
               <article className="collection-card" key={item.title}>
-                <div className="collection-image">
+                <div className="collection-image collection-image-with-editorial">
                   {media?.url && <ProductImageViewer src={media.url} alt={media.altText || item.title} className="homepage-media-viewer" sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 33vw" imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref="" />}
-
+                  <div className="collection-editorial-copy">
+                    <span>{["Choose a design", "Make it yours", "Get your fit"][index]}</span>
+                    <p>{["Start with a style from our bespoke collection.", "Personalise the details that matter to you.", "Share your measurements for a considered finish."][index]}</p>
+                  </div>
                   <Link className="round-arrow" href={designHref} aria-label={`View ${item.title}`}><ArrowUpRight size={20} /></Link>
                 </div>
                 <Link className="collection-card-copy" href={designHref}>
