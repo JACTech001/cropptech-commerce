@@ -7,7 +7,7 @@ import CloudinaryMediaLibraryPicker from "./CloudinaryMediaLibraryPicker";
 
 const SLOTS = [
   { key: "hero_main", title: "Welcome Banner", location: "The large visual at the very top of the homepage. Add a video or image fallback.", ratio: "Video or image · original ratio", frame: "16 / 9", fallback: "No media assigned" },
-  { key: "editorial_showcase", title: "Editorial showcase background", location: "A separate full-width visual behind the CroppTech experience and statistics section. Keep this different from the Welcome Banner.", ratio: "Landscape · 16:9 recommended", frame: "16 / 9", fallback: "No separate editorial image assigned" },
+  { key: "editorial_showcase", title: "Editorial showcase video", location: "One separate full-width video behind THE CROPPTECH EXPERIENCE. This is independent of the Welcome Banner and the Get Ready With Me slider below.", ratio: "Video · original proportions", frame: "16 / 9", fallback: "No editorial video assigned" },
   { key: "collection_men", title: "Men's collection card", location: "First image in the fashion collections section.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" },
   { key: "collection_women", title: "Women's collection card", location: "Second image in the fashion collections section.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" },
   { key: "collection_unisex", title: "Unisex collection card", location: "Third image in the fashion collections section.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" },
@@ -36,6 +36,7 @@ export default function AdminHomepageMediaManager() {
   const [slideAdaptationModes, setSlideAdaptationModes] = useState({});
   const fileRefs = useRef({});
   const welcomeVideoRef = useRef(null);
+  const editorialVideoRef = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -91,15 +92,15 @@ export default function AdminHomepageMediaManager() {
     }
   }
 
-  async function uploadWelcomeVideo(file) {
+  async function uploadEditorialVideo(file) {
     if (!file) return;
     if (!/^video\/(mp4|quicktime|webm)$/.test(file.type) || file.size > 50 * 1024 * 1024) {
       setError("Choose an MP4, MOV or WebM video up to 50 MB.");
       return;
     }
-    setUploadingKey("welcome-video"); setError(""); setNotice("");
+    setUploadingKey("editorial-video"); setError(""); setNotice("");
     try {
-      const signatureResponse = await fetch("/api/admin/homepage-media/video-upload-signature", { method: "POST", cache: "no-store" });
+      const signatureResponse = await fetch("/api/admin/homepage-media/editorial-video-upload-signature", { method: "POST", cache: "no-store" });
       const config = await signatureResponse.json();
       if (!signatureResponse.ok) throw new Error(config.error || "Cloudinary video upload is not available.");
       const form = new FormData();
@@ -109,11 +110,12 @@ export default function AdminHomepageMediaManager() {
       const uploadResponse = await fetch("https://api.cloudinary.com/v1_1/" + encodeURIComponent(config.cloudName) + "/video/upload", { method: "POST", body: form });
       const asset = await uploadResponse.json();
       if (!uploadResponse.ok || !asset.secure_url || !asset.public_id) throw new Error(asset.error?.message || "Cloudinary could not upload this video.");
-      setMedia((current) => ({ ...current, hero_main: { ...(current.hero_main || {}), videoUrl: asset.secure_url, videoPublicId: asset.public_id, videoWidth: asset.width || 0, videoHeight: asset.height || 0 } }));
-      setNotice("Welcome Banner video uploaded. Save changes to publish it on the homepage and Shop page.");
-    } catch (cause) { setError(cause.message || "Welcome Banner video upload failed."); }
-    finally { setUploadingKey(""); if (welcomeVideoRef.current) welcomeVideoRef.current.value = ""; }
+      setMedia((current) => ({ ...current, editorial_showcase: { ...(current.editorial_showcase || {}), videoUrl: asset.secure_url, videoPublicId: asset.public_id, videoWidth: asset.width || 0, videoHeight: asset.height || 0 } }));
+      setNotice("Editorial showcase video uploaded. Save changes to publish it on the homepage and Shop page.");
+    } catch (cause) { setError(cause.message || "Editorial showcase video upload failed."); }
+    finally { setUploadingKey(""); if (editorialVideoRef.current) editorialVideoRef.current.value = ""; }
   }
+
 
   async function createDesktopAdaptation(sourceUrl, mode, filename) {
     const image = await new Promise((resolve, reject) => {
@@ -267,7 +269,7 @@ export default function AdminHomepageMediaManager() {
   }
 
   const hasIncompleteHeroSlides = heroSlides.some((slide) => !slide.url);
-  const assignedSlotCount = SLOTS.filter((slot) => media[slot.key]?.url || (slot.key === "hero_main" && media[slot.key]?.videoUrl)).length;
+  const assignedSlotCount = SLOTS.filter((slot) => media[slot.key]?.url || ((slot.key === "hero_main" || slot.key === "editorial_showcase") && media[slot.key]?.videoUrl)).length;
   const hasChanges = JSON.stringify(media) !== JSON.stringify(savedMedia);
 
   if (loading) return <div className="admin-home-media-loading"><LoaderCircle size={18} /> Loading Store Front Studio…</div>;
@@ -367,8 +369,18 @@ export default function AdminHomepageMediaManager() {
               <div className="admin-home-media-location">{slot.location}</div>
               <p className="admin-home-media-location">Showcase image only · no price or purchase link is displayed.</p>
               <div className="admin-home-media-preview">
-                {item?.videoUrl && slot.key === "hero_main" ? <video src={item.videoUrl} muted playsInline controls preload="metadata" style={{ display: "block", width: "100%", height: "auto" }} /> : item?.url ? <Image src={item.url} alt={item.altText || slot.title} fill sizes="(max-width: 700px) 100vw, 33vw" style={{ objectFit: item.fitMode === "contain" ? "contain" : "cover", objectPosition: item.position || (slot.key === "hero_main" ? (item.positionDesktop || "center center") : "center center") }} unoptimized /> : <div className="admin-home-media-empty"><ImagePlus size={25}/><span>Not assigned to the homepage yet</span><small>Choose an image above to display this position.</small></div>}
+                {item?.videoUrl && (slot.key === "hero_main" || slot.key === "editorial_showcase") ? <video src={item.videoUrl} muted playsInline controls preload="metadata" style={{ display: "block", width: "100%", height: "auto" }} /> : item?.url ? <Image src={item.url} alt={item.altText || slot.title} fill sizes="(max-width: 700px) 100vw, 33vw" style={{ objectFit: item.fitMode === "contain" ? "contain" : "cover", objectPosition: item.position || (slot.key === "hero_main" ? (item.positionDesktop || "center center") : "center center") }} unoptimized /> : <div className="admin-home-media-empty"><ImagePlus size={25}/><span>Not assigned to the homepage yet</span><small>Choose an image above to display this position.</small></div>}
               </div>
+              {slot.key === "editorial_showcase" && <div className="admin-home-media-video-controls">
+                <div><strong>EDITORIAL SHOWCASE VIDEO</strong><span>One muted, autoplaying, looping video behind the CroppTech experience section. Original proportions are preserved.</span></div>
+                {item?.videoUrl && <video src={item.videoUrl} muted playsInline controls preload="metadata" style={{ display: "block", width: "100%", maxHeight: 240, objectFit: "contain", background: "#111" }} />}
+                <div className="admin-home-media-card-actions">
+                  <CloudinaryMediaLibraryPicker remaining={1} resourceType="video" signatureEndpoint="/api/admin/homepage-media/editorial-video-upload-signature" onSelect={(assets) => { const asset = assets[0]; setMedia((current) => ({ ...current, editorial_showcase: { ...(current.editorial_showcase || {}), videoUrl: asset.secureUrl, videoPublicId: asset.cloudinaryPublicId, videoWidth: asset.width || 0, videoHeight: asset.height || 0 } })); setNotice("Editorial showcase video selected. Save changes to publish it."); }} onError={setError}/>
+                  <button type="button" className="admin-outline-button" onClick={() => editorialVideoRef.current?.click()} disabled={uploadingKey === "editorial-video"}>{uploadingKey === "editorial-video" ? <LoaderCircle size={14} className="admin-spin"/> : <Upload size={14}/>} UPLOAD VIDEO</button>
+                  <input ref={editorialVideoRef} type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" hidden onChange={(event) => uploadEditorialVideo(event.target.files?.[0])}/>
+                  {item?.videoUrl && <button type="button" className="admin-icon-button" onClick={() => setMedia((current) => ({ ...current, editorial_showcase: { ...(current.editorial_showcase || {}), videoUrl: "", videoPublicId: "", videoWidth: 0, videoHeight: 0 } }))} aria-label="Remove editorial showcase video" title="Remove editorial showcase video"><Trash2 size={15}/></button>}
+                </div>
+              </div>}
               {slot.key === "hero_main" && <div className="admin-home-media-video-controls">
                 <div><strong>WELCOME BANNER VIDEO</strong><span>Autoplay, muted and looping. Original video proportions are preserved.</span></div>
                 {item?.videoUrl && <video src={item.videoUrl} muted playsInline controls preload="metadata" style={{ display: "block", width: "100%", maxHeight: 240, objectFit: "contain", background: "#111" }} />}
