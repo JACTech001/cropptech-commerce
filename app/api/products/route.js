@@ -68,7 +68,7 @@ export async function GET() {
         isActive: variant.isActive,
       })),
     };
-  });
+  }).filter((product) => !product.isVideoOnly);
 
   return Response.json({ products, featuredSelectionConfigured: configured }, {
     headers: { "Cache-Control": "no-store" },
