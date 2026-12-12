@@ -6,7 +6,7 @@ import { Check, ChevronDown, ChevronUp, ImagePlus, LoaderCircle, Plus, RotateCcw
 import CloudinaryMediaLibraryPicker from "./CloudinaryMediaLibraryPicker";
 
 const SLOTS = [
-  { key: "hero_main", title: "Main homepage hero", location: "The large first image at the very top of the homepage. Adjust its focal point separately for desktop and mobile.", ratio: "Landscape · 16:9", frame: "16 / 9", fallback: "No image assigned" },
+  { key: "hero_main", title: "Welcome Banner", location: "The large visual at the very top of the homepage. Add a video or image fallback.", ratio: "Video or image · original ratio", frame: "16 / 9", fallback: "No media assigned" },
   { key: "collection_men", title: "Men's collection card", location: "First image in the fashion collections section.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" },
   { key: "collection_women", title: "Women's collection card", location: "Second image in the fashion collections section.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" },
   { key: "collection_unisex", title: "Unisex collection card", location: "Third image in the fashion collections section.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" },
@@ -266,7 +266,7 @@ export default function AdminHomepageMediaManager() {
   }
 
   const hasIncompleteHeroSlides = heroSlides.some((slide) => !slide.url);
-  const assignedSlotCount = SLOTS.filter((slot) => media[slot.key]?.url).length;
+  const assignedSlotCount = SLOTS.filter((slot) => media[slot.key]?.url || (slot.key === "hero_main" && media[slot.key]?.videoUrl)).length;
   const hasChanges = JSON.stringify(media) !== JSON.stringify(savedMedia);
 
   if (loading) return <div className="admin-home-media-loading"><LoaderCircle size={18} /> Loading Store Front Studio…</div>;
@@ -274,7 +274,7 @@ export default function AdminHomepageMediaManager() {
   return (
     <section className="admin-home-media">
       <div className="admin-home-media-toolbar">
-        <div><strong>{assignedSlotCount} of {SLOTS.length} image positions assigned</strong><span>Unassigned positions remain blank until you assign an image.</span></div>
+        <div><strong>{assignedSlotCount} of {SLOTS.length} media positions assigned</strong><span>Unassigned positions remain blank until you assign media.</span></div>
         <div className="admin-home-media-actions">
           <button type="button" className="admin-outline-button" onClick={resetChanges} disabled={!hasChanges || saving}><RotateCcw size={14}/> DISCARD</button>
           <button type="button" className="admin-primary-button" onClick={saveChanges} disabled={!hasChanges || saving || hasIncompleteHeroSlides}>{saving ? <LoaderCircle size={15} className="admin-spin"/> : <Save size={15}/>} SAVE CHANGES</button>
