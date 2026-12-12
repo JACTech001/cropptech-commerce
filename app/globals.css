@@ -7814,3 +7814,41 @@ html[data-customer-theme="dark"] .product-image-lightbox .product-image-lightbox
   letter-spacing:1px;
 }
 .shop-ready-video-card .shop-product-tone { color:#858585; }
+
+
+/* Cinematic Welcome Banner and Tesla-inspired editorial presentation */
+.hero.has-video { height: auto; min-height: 0; max-height: none; aspect-ratio: auto; background: #111; }
+.hero.has-video .hero-video { display: block; width: 100%; height: auto; max-height: none; object-fit: contain; background: #111; }
+.hero.has-video .hero-content { top: 50%; max-width: min(540px, 46%); }
+.hero.has-video .hero-shade { background: linear-gradient(90deg, rgba(0,0,0,.68), rgba(0,0,0,.26) 58%, rgba(0,0,0,.04)); }
+.editorial-proof-strip { display: grid; grid-template-columns: 1.35fr repeat(3, 1fr); gap: 34px; align-items: start; padding: 76px 10.2%; border-bottom: 1px solid var(--line); background: #fff; }
+.editorial-proof-heading h2 { font-size: clamp(30px, 3.5vw, 48px); line-height: 1.05; margin: 12px 0 0; }
+.editorial-proof-item { border-left: 1px solid var(--line); padding-left: 22px; min-height: 105px; }
+.editorial-proof-item strong { display: block; color: var(--red); font-size: 12px; letter-spacing: 1px; margin-bottom: 17px; }
+.editorial-proof-item span { display: block; font-size: 15px; margin-bottom: 9px; }
+.editorial-proof-item p { color: var(--muted); font-size: 11px; line-height: 1.7; margin: 0; max-width: 210px; }
+.shop-cinematic-showcase { position: relative; overflow: hidden; background: #111; color: #fff; }
+.shop-cinematic-showcase > video { opacity: .92; }
+.shop-cinematic-caption { position: absolute; left: 10.2%; top: 50%; transform: translateY(-50%); max-width: 420px; }
+.shop-cinematic-caption .eyebrow { color: rgba(255,255,255,.8); margin-bottom: 18px; }
+.shop-cinematic-caption h2 { font-size: clamp(42px, 6vw, 76px); line-height: .98; margin-bottom: 24px; }
+.admin-home-media-video-controls { display: grid; gap: 12px; padding: 15px 0; border-top: 1px solid var(--line); }
+.admin-home-media-video-controls > div:first-child { display: grid; gap: 5px; }
+.admin-home-media-video-controls > div:first-child strong { font-size: 10px; letter-spacing: 1.2px; }
+.admin-home-media-video-controls > div:first-child span { color: var(--muted); font-size: 11px; line-height: 1.6; }
+@media (max-width: 760px) {
+  .editorial-proof-strip { grid-template-columns: 1fr 1fr; gap: 25px 18px; padding: 52px 7%; }
+  .editorial-proof-heading { grid-column: 1 / -1; }
+  .editorial-proof-item { padding-left: 14px; }
+  .hero.has-video .hero-content { left: 7%; max-width: 70%; }
+  .hero.has-video .hero h1 { font-size: clamp(34px, 8vw, 58px); letter-spacing: -2px; }
+  .hero.has-video .hero-copy { font-size: 11px; max-width: 270px; }
+  .shop-cinematic-caption { left: 7%; max-width: 72%; }
+  .shop-cinematic-caption h2 { font-size: clamp(34px, 8vw, 54px); }
+}
+@media (max-width: 420px) {
+  .editorial-proof-strip { grid-template-columns: 1fr; }
+  .editorial-proof-heading { grid-column: auto; }
+  .editorial-proof-item { min-height: 0; }
+  .hero.has-video .hero-content { max-width: 82%; }
+}
