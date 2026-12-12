@@ -79,7 +79,7 @@ export default function CloudinaryMediaLibraryPicker({ onSelect, disabled = fals
           folder: { path: config.folder, resource_type: resourceType },
           multiple: true,
           max_files: Math.min(remaining, 30),
-          insert_caption: "ADD SELECTED IMAGES",
+          insert_caption: resourceType === "video" ? "ADD SELECTED VIDEOS" : "ADD SELECTED IMAGES",
         },
         {
           insertHandler: (data) => {
@@ -114,7 +114,7 @@ export default function CloudinaryMediaLibraryPicker({ onSelect, disabled = fals
       className="admin-outline-button"
       onClick={openLibrary}
       disabled={disabled || opening || !scriptReady || remaining < 1}
-      title={remaining < 1 ? "This position has reached its image limit." : "Browse images already stored in Cloudinary"}
+      title={remaining < 1 ? "This position has reached its media limit." : `Browse ${resourceType === "video" ? "videos" : "images"} already stored in Cloudinary` }
     >
       {resourceType === "video" ? <Film size={14} /> : <Images size={14} />}
       {opening ? "OPENING CLOUDINARY…" : scriptReady ? "CHOOSE FROM CLOUDINARY" : "LOADING CLOUDINARY…"}
