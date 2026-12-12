@@ -8,9 +8,14 @@ export async function GET() {
   const access = await requireAppRole(["ADMIN", "SUPER_ADMIN"]);
   if (access.status !== 200) return jsonError("You are not authorised to browse videos.", access.status);
 
-  if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) {
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+  const apiKey = process.env.CLOUDINARY_API_KEY;
+  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  if (!cloudName || !apiKey || !apiSecret) {
     return jsonError("Cloudinary is not configured on the server.", 503);
   }
+
+  cloudinary.config({ cloud_name: cloudName, api_key: apiKey, api_secret: apiSecret, secure: true });
 
   try {
     const result = await cloudinary.search
