@@ -107,7 +107,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
     };
   }, [menuOpen]);
 
-  const eligibleHomepageProducts = products.filter((product) => !product.isVideoOnly && product.getReadyWithMeDisplayMode !== "VIDEO_ONLY");
+  const eligibleHomepageProducts = products.filter((product) => !product.isVideoOnly && product.getReadyWithMeDisplayMode !== "VIDEO_ONLY" && !/get ready with me/i.test(product.name));
   const homepageProducts = featuredSelectionConfigured ? eligibleHomepageProducts.filter((product) => product.featured).sort((a, b) => a.featuredOrder - b.featuredOrder).slice(0, 6) : eligibleHomepageProducts.slice(0, 6);
   const homepageSlotHref = (_key, fallback) => fallback;
 
