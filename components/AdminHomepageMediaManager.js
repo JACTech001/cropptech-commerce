@@ -189,7 +189,7 @@ export default function AdminHomepageMediaManager() {
       {notice && <p className="admin-home-media-message is-success" role="status"><Check size={15}/>{notice}</p>}
 
       <div className="admin-home-media-grid">
-        {SLOTS.map((slot, index) => {
+        {SLOTS.map((slot) => {
           const item = media[slot.key];
           return (
             <article className="admin-home-media-card" key={slot.key}>
