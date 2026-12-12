@@ -6,8 +6,6 @@ import { Check, ImagePlus, LoaderCircle, RotateCcw, Save, Trash2, Upload } from 
 import CloudinaryMediaLibraryPicker from "./CloudinaryMediaLibraryPicker";
 
 const SLOTS = [
-  { key: "hero_main", title: "Shop page video", location: "Video displayed at the top of the Shop page. This is separate from the homepage editorial showcase.", ratio: "Video · original proportions", frame: "16 / 9", fallback: "No video assigned" },
-  { key: "editorial_showcase", title: "Editorial showcase video", location: "Full-width background video behind “Bespoke, shaped around you.” This is separate from the Shop page video and Get Ready With Me videos.", ratio: "Video · original proportions", frame: "16 / 9", fallback: "No editorial video assigned" },
   { key: "collection_men", title: "Men's collection card", location: "First image in the fashion collections section.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" },
   { key: "collection_women", title: "Women's collection card", location: "Second image in the fashion collections section.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" },
   { key: "collection_unisex", title: "Unisex collection card", location: "Third image in the fashion collections section.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" },
@@ -30,8 +28,8 @@ export default function AdminHomepageMediaManager() {
   const [notice, setNotice] = useState("");
   const [uploadingKey, setUploadingKey] = useState("");
   const fileRefs = useRef({});
-  const shopVideoRef = useRef(null);
-  const editorialVideoRef = useRef(null);
+  const videoRef = useRef(null);
+  const [videoPlacements, setVideoPlacements] = useState(["shop", "editorial"]);
 
   useEffect(() => {
     let active = true;
@@ -87,13 +85,26 @@ export default function AdminHomepageMediaManager() {
     }
   }
 
-  async function uploadShopVideo(file) {
+  function assignStorefrontVideo(asset) {
+    const video = { videoUrl: asset.secureUrl, videoPublicId: asset.cloudinaryPublicId, videoWidth: asset.width || 0, videoHeight: asset.height || 0 };
+    setMedia((current) => {
+      const next = { ...current };
+      if (videoPlacements.includes("shop")) next.hero_main = { ...(next.hero_main || {}), ...video };
+      if (videoPlacements.includes("editorial")) next.editorial_showcase = { ...(next.editorial_showcase || {}), ...video };
+      return next;
+    });
+    setNotice("Video assigned to the selected storefront position(s). Save changes to publish.");
+    setError("");
+  }
+
+  async function uploadStorefrontVideo(file) {
     if (!file) return;
-    if (!/^video\/(mp4|quicktime|webm)$/.test(file.type) || file.size > 50 * 1024 * 1024) {
+    if (!/^video\\/(mp4|quicktime|webm)$/.test(file.type) || file.size > 50 * 1024 * 1024) {
       setError("Choose an MP4, MOV or WebM video up to 50 MB.");
       return;
     }
-    setUploadingKey("shop-video"); setError(""); setNotice("");
+    if (!videoPlacements.length) { setError("Choose where this video should appear."); return; }
+    setUploadingKey("storefront-video"); setError(""); setNotice("");
     try {
       const signatureResponse = await fetch("/api/admin/homepage-media/video-upload-signature", { method: "POST", cache: "no-store" });
       const config = await signatureResponse.json();
@@ -105,36 +116,10 @@ export default function AdminHomepageMediaManager() {
       const uploadResponse = await fetch("https://api.cloudinary.com/v1_1/" + encodeURIComponent(config.cloudName) + "/video/upload", { method: "POST", body: form });
       const asset = await uploadResponse.json();
       if (!uploadResponse.ok || !asset.secure_url || !asset.public_id) throw new Error(asset.error?.message || "Cloudinary could not upload this video.");
-      setMedia((current) => ({ ...current, hero_main: { ...(current.hero_main || {}), videoUrl: asset.secure_url, videoPublicId: asset.public_id, videoWidth: asset.width || 0, videoHeight: asset.height || 0 } }));
-      setNotice("Shop page video uploaded. Save changes to publish it.");
-    } catch (cause) { setError(cause.message || "Shop page video upload failed."); }
-    finally { setUploadingKey(""); if (shopVideoRef.current) shopVideoRef.current.value = ""; }
+      assignStorefrontVideo({ secureUrl: asset.secure_url, cloudinaryPublicId: asset.public_id, width: asset.width, height: asset.height });
+    } catch (cause) { setError(cause.message || "Video upload failed."); }
+    finally { setUploadingKey(""); if (videoRef.current) videoRef.current.value = ""; }
   }
-
-  async function uploadEditorialVideo(file) {
-    if (!file) return;
-    if (!/^video\/(mp4|quicktime|webm)$/.test(file.type) || file.size > 50 * 1024 * 1024) {
-      setError("Choose an MP4, MOV or WebM video up to 50 MB.");
-      return;
-    }
-    setUploadingKey("editorial-video"); setError(""); setNotice("");
-    try {
-      const signatureResponse = await fetch("/api/admin/homepage-media/editorial-video-upload-signature", { method: "POST", cache: "no-store" });
-      const config = await signatureResponse.json();
-      if (!signatureResponse.ok) throw new Error(config.error || "Cloudinary video upload is not available.");
-      const form = new FormData();
-      form.append("file", file); form.append("api_key", config.apiKey);
-      form.append("timestamp", String(config.timestamp)); form.append("folder", config.folder);
-      form.append("allowed_formats", config.allowed_formats); form.append("signature", config.signature);
-      const uploadResponse = await fetch("https://api.cloudinary.com/v1_1/" + encodeURIComponent(config.cloudName) + "/video/upload", { method: "POST", body: form });
-      const asset = await uploadResponse.json();
-      if (!uploadResponse.ok || !asset.secure_url || !asset.public_id) throw new Error(asset.error?.message || "Cloudinary could not upload this video.");
-      setMedia((current) => ({ ...current, editorial_showcase: { ...(current.editorial_showcase || {}), videoUrl: asset.secure_url, videoPublicId: asset.public_id, videoWidth: asset.width || 0, videoHeight: asset.height || 0 } }));
-      setNotice("Editorial showcase video uploaded. Save changes to publish it on the homepage and Shop page.");
-    } catch (cause) { setError(cause.message || "Editorial showcase video upload failed."); }
-    finally { setUploadingKey(""); if (editorialVideoRef.current) editorialVideoRef.current.value = ""; }
-  }
-
 
   async function saveChanges() {
     setSaving(true);
@@ -170,7 +155,7 @@ export default function AdminHomepageMediaManager() {
     setNotice("Unsaved changes have been discarded.");
   }
 
-  const assignedSlotCount = SLOTS.filter((slot) => (slot.key === "hero_main" || slot.key === "editorial_showcase") ? Boolean(media[slot.key]?.videoUrl) : Boolean(media[slot.key]?.url)).length;
+  const assignedSlotCount = SLOTS.filter((slot) => Boolean(media[slot.key]?.url)).length + (media.hero_main?.videoUrl ? 1 : 0) + (media.editorial_showcase?.videoUrl ? 1 : 0);
   const hasChanges = JSON.stringify(media) !== JSON.stringify(savedMedia);
 
   if (loading) return <div className="admin-home-media-loading"><LoaderCircle size={18} /> Loading Store Front Studio…</div>;
@@ -188,6 +173,24 @@ export default function AdminHomepageMediaManager() {
       {error && <p className="admin-home-media-message is-error" role="alert">{error}</p>}
       {notice && <p className="admin-home-media-message is-success" role="status"><Check size={15}/>{notice}</p>}
 
+      <article className="admin-home-media-card admin-storefront-video-manager">
+        <div className="admin-home-media-card-heading"><span>Storefront videos</span><small>Video · original proportions</small></div>
+        <div className="admin-home-media-location">Upload once, then choose where the video should appear. Existing Cloudinary videos can also be selected.</div>
+        <div className="admin-home-media-video-controls">
+          <div><strong>VIDEO PLACEMENT</strong><span>Select one or both destinations. Get Ready With Me videos remain in their separate library.</span></div>
+          <div className="admin-home-media-card-actions" style={{ flexWrap: "wrap" }}>
+            <label><input type="checkbox" checked={videoPlacements.includes("shop")} onChange={(event) => setVideoPlacements((current) => event.target.checked ? [...current, "shop"] : current.filter((value) => value !== "shop"))}/> Shop page</label>
+            <label><input type="checkbox" checked={videoPlacements.includes("editorial")} onChange={(event) => setVideoPlacements((current) => event.target.checked ? [...current, "editorial"] : current.filter((value) => value !== "editorial"))}/> Homepage editorial showcase</label>
+            <CloudinaryMediaLibraryPicker remaining={1} resourceType="video" signatureEndpoint="/api/admin/homepage-media/video-upload-signature" onSelect={(assets) => assignStorefrontVideo(assets[0])} onError={setError}/>
+            <button type="button" className="admin-outline-button" onClick={() => videoRef.current?.click()} disabled={uploadingKey === "storefront-video"}>{uploadingKey === "storefront-video" ? <LoaderCircle size={14} className="admin-spin"/> : <Upload size={14}/>} UPLOAD VIDEO</button>
+            <input ref={videoRef} type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" hidden onChange={(event) => uploadStorefrontVideo(event.target.files?.[0])}/>
+          </div>
+        </div>
+        <div className="admin-home-media-video-status">
+          <span>Shop page: {media.hero_main?.videoUrl ? "Video assigned" : "No video assigned"}</span>
+          <span>Homepage: {media.editorial_showcase?.videoUrl ? "Video assigned" : "No video assigned"}</span>
+        </div>
+      </article>
       <div className="admin-home-media-grid">
         {SLOTS.map((slot) => {
           const item = media[slot.key];
@@ -196,26 +199,8 @@ export default function AdminHomepageMediaManager() {
               <div className="admin-home-media-card-heading"><span>{slot.title}</span><small>{slot.ratio}</small></div>
               <div className="admin-home-media-location">{slot.location}</div>
               <div className="admin-home-media-preview">
-                {item?.videoUrl && (slot.key === "hero_main" || slot.key === "editorial_showcase") ? <video src={item.videoUrl} muted playsInline controls preload="metadata" style={{ display: "block", width: "100%", height: "auto" }} /> : slot.key !== "hero_main" && item?.url ? <Image src={item.url} alt={item.altText || slot.title} fill sizes="(max-width: 700px) 100vw, 33vw" style={{ objectFit: item.fitMode === "contain" ? "contain" : "cover", objectPosition: item.position || "center center" }} unoptimized /> : <div className="admin-home-media-empty"><ImagePlus size={25}/><span>{slot.key === "hero_main" ? "No Shop page video assigned" : "Not assigned to the homepage yet"}</span><small>{slot.key === "hero_main" ? "Choose or upload a video below." : "Choose an image above to display this position."}</small></div>}
+                {item?.videoUrl && (slot.key === "hero_main" || slot.key === "editorial_showcase") ? <video src={item.videoUrl} muted playsInline controls preload="metadata" style={{ display: "block", width: "100%", height: "auto" }} /> : slot.key !== "hero_main" && item?.url ? <Image src={item.url} alt={item.altText || slot.title} fill sizes="(max-width: 700px) 100vw, 33vw" style={{ objectFit: item.fitMode === "contain" ? "contain" : "cover", objectPosition: item.position || "center center" }} unoptimized /> : <div className="admin-home-media-empty"><ImagePlus size={25}/><span>"No image assigned"</span><small>"Choose an image above to display this position."</small></div>}
               </div>
-              {slot.key === "editorial_showcase" && <div className="admin-home-media-video-controls">
-                <div><strong>EDITORIAL SHOWCASE VIDEO</strong><span>Background video behind “Bespoke, shaped around you.” Original proportions are preserved.</span></div>
-                <div className="admin-home-media-card-actions">
-                  <CloudinaryMediaLibraryPicker remaining={1} resourceType="video" signatureEndpoint="/api/admin/homepage-media/editorial-video-upload-signature" onSelect={(assets) => { const asset = assets[0]; setMedia((current) => ({ ...current, editorial_showcase: { ...(current.editorial_showcase || {}), videoUrl: asset.secureUrl, videoPublicId: asset.cloudinaryPublicId, videoWidth: asset.width || 0, videoHeight: asset.height || 0 } })); setNotice("Editorial showcase video selected. Save changes to publish it."); }} onError={setError}/>
-                  <button type="button" className="admin-outline-button" onClick={() => editorialVideoRef.current?.click()} disabled={uploadingKey === "editorial-video"}>{uploadingKey === "editorial-video" ? <LoaderCircle size={14} className="admin-spin"/> : <Upload size={14}/>} UPLOAD VIDEO</button>
-                  <input ref={editorialVideoRef} type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" hidden onChange={(event) => uploadEditorialVideo(event.target.files?.[0])}/>
-                  {item?.videoUrl && <button type="button" className="admin-icon-button" onClick={() => setMedia((current) => ({ ...current, editorial_showcase: { ...(current.editorial_showcase || {}), videoUrl: "", videoPublicId: "", videoWidth: 0, videoHeight: 0 } }))} aria-label="Remove editorial showcase video" title="Remove editorial showcase video"><Trash2 size={15}/></button>}
-                </div>
-              </div>}
-              {slot.key === "hero_main" && <div className="admin-home-media-video-controls">
-                <div><strong>SHOP PAGE VIDEO</strong><span>Autoplaying, muted and looping at the top of the Shop page. Original proportions are preserved.</span></div>
-                <div className="admin-home-media-card-actions">
-                  <CloudinaryMediaLibraryPicker remaining={1} resourceType="video" signatureEndpoint="/api/admin/homepage-media/video-upload-signature" onSelect={(assets) => { const asset = assets[0]; setMedia((current) => ({ ...current, hero_main: { ...(current.hero_main || {}), videoUrl: asset.secureUrl, videoPublicId: asset.cloudinaryPublicId, videoWidth: asset.width || 0, videoHeight: asset.height || 0 } })); setNotice("Shop page video selected. Save changes to publish it."); }} onError={setError}/>
-                  <button type="button" className="admin-outline-button" onClick={() => shopVideoRef.current?.click()} disabled={uploadingKey === "shop-video"}>{uploadingKey === "shop-video" ? <LoaderCircle size={14} className="admin-spin"/> : <Upload size={14}/>} UPLOAD VIDEO</button>
-                  <input ref={shopVideoRef} type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" hidden onChange={(event) => uploadShopVideo(event.target.files?.[0])}/>
-                  {item?.videoUrl && <button type="button" className="admin-icon-button" onClick={() => setMedia((current) => ({ ...current, hero_main: { ...(current.hero_main || {}), videoUrl: "", videoPublicId: "", videoWidth: 0, videoHeight: 0 } }))} aria-label="Remove Shop page video" title="Remove Shop page video"><Trash2 size={15}/></button>}
-                </div>
-              </div>}
               {item?.url && slot.key !== "hero_main" ? <><div className="admin-home-media-current"><Check size={13}/> Custom image selected</div><div className="admin-home-media-display-controls"><label>Image display<select value={item.fitMode || "cover"} onChange={(event) => setMedia((current) => ({ ...current, [slot.key]: { ...current[slot.key], fitMode: event.target.value } }))}><option value="cover">Fill frame · may crop edges</option><option value="contain">Show full image · no cropping</option></select></label><label>Image focus<select value={item.position || "center center"} onChange={(event) => setMedia((current) => ({ ...current, [slot.key]: { ...current[slot.key], position: event.target.value } }))}><option value="center center">Centre</option><option value="center top">Top</option><option value="center bottom">Bottom</option><option value="left center">Left</option><option value="right center">Right</option></select></label></div></> : <div className="admin-home-media-card-meta-placeholder" aria-hidden="true" />}
               {slot.key !== "editorial_showcase" && slot.key !== "hero_main" && <div className="admin-home-media-card-actions">
                 <CloudinaryMediaLibraryPicker
