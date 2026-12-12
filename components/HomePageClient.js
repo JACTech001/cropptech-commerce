@@ -19,9 +19,9 @@ import AuthAccountControl from "../components/AuthAccountControl";
 import HeroCarousel from "./HeroCarousel";
 
 const collections = [
-  { title: "The Men's Edit", description: "Distinctive styles and considered details.", href: "/shop?collection=men" },
-  { title: "The Women's Edit", description: "Expressive designs, made to feel like you.", href: "/shop?collection=women" },
-  { title: "The Unisex Edit", description: "Versatile designs, styled your way.", href: "/shop?collection=unisex" },
+  { title: "Choose a design", description: "Start with a style from our bespoke collection.", href: "/shop?collection=men" },
+  { title: "Make it yours", description: "Personalise the details that matter to you.", href: "/shop?collection=women" },
+  { title: "Get your fit", description: "Share your measurements for a considered finish.", href: "/shop?collection=unisex" },
 ];
 
 const categories = [
@@ -206,13 +206,6 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         <span>Discover your style. Make it your own.</span>
       </section>
 
-      <section className="editorial-proof-strip" aria-label="The CroppTech bespoke experience">
-        <div className="editorial-proof-heading"><p className="eyebrow">THE CROPPTECH EXPERIENCE</p><h2>Designed around you.<br/><em>Made personal.</em></h2></div>
-        <div className="editorial-proof-item"><strong>01</strong><span>Choose a design</span><p>Start with a style from our bespoke collection.</p></div>
-        <div className="editorial-proof-item"><strong>02</strong><span>Make it yours</span><p>Personalise the details that matter to you.</p></div>
-        <div className="editorial-proof-item"><strong>03</strong><span>Get your fit</span><p>Share your measurements for a considered finish.</p></div>
-      </section>
-
       <nav className="mobile-home-shortcuts" aria-label="Shop shortcuts">
         <Link href="/shop">Shop all</Link>
         <Link href="/shop?collection=men">Men</Link>
@@ -239,14 +232,13 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
             const designHref = homepageSlotHref(slotKey, item.href);
             return (
               <article className="collection-card" key={item.title}>
-                <div className="collection-image">
+                <Link className="collection-image collection-step-image" href={designHref} aria-label={`${item.title}. ${item.description}`}>
                   {media?.url && <ProductImageViewer src={media.url} alt={media.altText || item.title} className="homepage-media-viewer" sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 33vw" imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref="" />}
-
-                  <Link className="round-arrow" href={designHref} aria-label={`View ${item.title}`}><ArrowUpRight size={20} /></Link>
-                </div>
-                <Link className="collection-card-copy" href={designHref}>
-                  <div><h3>{item.title}</h3><p>{item.description}</p></div>
-                  <ArrowRight size={19} strokeWidth={1.5} />
+                  <span className="collection-step-overlay">
+                    <strong>{item.title}</strong>
+                    <span>{item.description}</span>
+                  </span>
+                  <span className="round-arrow" aria-hidden="true"><ArrowUpRight size={20} /></span>
                 </Link>
               </article>
             );
