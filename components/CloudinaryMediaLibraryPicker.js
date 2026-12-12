@@ -76,7 +76,7 @@ export default function CloudinaryMediaLibraryPicker({ onSelect, disabled = fals
         {
           cloud_name: config.cloudName,
           api_key: config.apiKey,
-          folder: { path: config.folder, resource_type: resourceType },
+          folder: config.folder ? { path: config.folder, resource_type: resourceType } : { resource_type: resourceType },
           multiple: true,
           max_files: Math.min(remaining, 30),
           insert_caption: resourceType === "video" ? "ADD SELECTED VIDEOS" : "ADD SELECTED IMAGES",
