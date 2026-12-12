@@ -306,10 +306,6 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
               <article className="collection-card" key={item.title}>
                 <div className="collection-image collection-image-with-editorial">
                   {media?.url && <ProductImageViewer src={media.url} alt={media.altText || item.title} className="homepage-media-viewer" sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 33vw" imageFit={media.fitMode === "contain" ? "contain" : "cover"} productHref="" />}
-                  <div className="collection-editorial-copy">
-                    <span>{["Choose a design", "Make it yours", "Get your fit"][index]}</span>
-                    <p>{["Start with a style from our bespoke collection.", "Personalise the details that matter to you.", "Share your measurements for a considered finish."][index]}</p>
-                  </div>
                   <Link className="round-arrow" href={designHref} aria-label={`View ${item.title}`}><ArrowUpRight size={20} /></Link>
                 </div>
                 <Link className="collection-card-copy" href={designHref}>
