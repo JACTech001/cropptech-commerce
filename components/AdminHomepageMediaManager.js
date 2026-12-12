@@ -29,7 +29,7 @@ export default function AdminHomepageMediaManager() {
   const [uploadingKey, setUploadingKey] = useState("");
   const fileRefs = useRef({});
   const videoRef = useRef(null);
-  const [videoPlacements, setVideoPlacements] = useState(["shop", "editorial"]);
+  const [videoPlacement, setVideoPlacement] = useState("both");
 
   useEffect(() => {
     let active = true;
@@ -86,11 +86,16 @@ export default function AdminHomepageMediaManager() {
   }
 
   function assignStorefrontVideo(asset) {
+    if (videoPlacement === "library") {
+      setNotice("Video is available in your Cloudinary library and has not been assigned to the storefront.");
+      setError("");
+      return;
+    }
     const video = { videoUrl: asset.secureUrl, videoPublicId: asset.cloudinaryPublicId, videoWidth: asset.width || 0, videoHeight: asset.height || 0 };
     setMedia((current) => {
       const next = { ...current };
-      if (videoPlacements.includes("shop")) next.hero_main = { ...(next.hero_main || {}), ...video };
-      if (videoPlacements.includes("editorial")) next.editorial_showcase = { ...(next.editorial_showcase || {}), ...video };
+      if (videoPlacement === "shop" || videoPlacement === "both") next.hero_main = { ...(next.hero_main || {}), ...video };
+      if (videoPlacement === "editorial" || videoPlacement === "both") next.editorial_showcase = { ...(next.editorial_showcase || {}), ...video };
       return next;
     });
     setNotice("Video assigned to the selected storefront position(s). Save changes to publish.");
@@ -103,7 +108,6 @@ export default function AdminHomepageMediaManager() {
       setError("Choose an MP4, MOV or WebM video up to 50 MB.");
       return;
     }
-    if (!videoPlacements.length) { setError("Choose where this video should appear."); return; }
     setUploadingKey("storefront-video"); setError(""); setNotice("");
     try {
       const signatureResponse = await fetch("/api/admin/homepage-media/video-upload-signature", { method: "POST", cache: "no-store" });
@@ -179,8 +183,12 @@ export default function AdminHomepageMediaManager() {
         <div className="admin-home-media-video-controls">
           <div><strong>VIDEO PLACEMENT</strong><span>Select one or both destinations. Get Ready With Me videos remain in their separate library.</span></div>
           <div className="admin-home-media-card-actions" style={{ flexWrap: "wrap" }}>
-            <label><input type="checkbox" checked={videoPlacements.includes("shop")} onChange={(event) => setVideoPlacements((current) => event.target.checked ? [...current, "shop"] : current.filter((value) => value !== "shop"))}/> Shop page</label>
-            <label><input type="checkbox" checked={videoPlacements.includes("editorial")} onChange={(event) => setVideoPlacements((current) => event.target.checked ? [...current, "editorial"] : current.filter((value) => value !== "editorial"))}/> Homepage editorial showcase</label>
+            {[
+              ["shop", "Shop page"],
+              ["editorial", "Homepage editorial showcase"],
+              ["both", "Both"],
+              ["library", "Save to Cloudinary only"],
+            ].map(([value, label]) => <label key={value}><input type="radio" name="storefront-video-placement" value={value} checked={videoPlacement === value} onChange={() => setVideoPlacement(value)}/> {label}</label>)}
             <CloudinaryMediaLibraryPicker remaining={1} resourceType="video" signatureEndpoint="/api/admin/homepage-media/video-upload-signature" onSelect={(assets) => assignStorefrontVideo(assets[0])} onError={setError}/>
             <button type="button" className="admin-outline-button" onClick={() => videoRef.current?.click()} disabled={uploadingKey === "storefront-video"}>{uploadingKey === "storefront-video" ? <LoaderCircle size={14} className="admin-spin"/> : <Upload size={14}/>} UPLOAD VIDEO</button>
             <input ref={videoRef} type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" hidden onChange={(event) => uploadStorefrontVideo(event.target.files?.[0])}/>
