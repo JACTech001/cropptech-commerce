@@ -53,7 +53,7 @@ export async function PUT(request) {
     const item = body.media[key];
     if (!item || typeof item !== "object") continue;
     const hasImage = typeof item.url === "string" && item.url.length > 0;
-    const hasVideo = key === "hero_main" && typeof item.videoUrl === "string" && item.videoUrl.length > 0;
+    const hasVideo = (key === "hero_main" || key === "editorial_showcase") && typeof item.videoUrl === "string" && item.videoUrl.length > 0;
     if (!hasImage && !hasVideo) continue;
     if (hasImage && (!item.url.startsWith("https://res.cloudinary.com/") ||
         typeof item.publicId !== "string" || !item.publicId.trim())) {
@@ -62,7 +62,7 @@ export async function PUT(request) {
     if (hasVideo && (!item.videoUrl.startsWith("https://res.cloudinary.com/") ||
         !item.videoUrl.includes("/video/upload/") ||
         typeof item.videoPublicId !== "string" || !item.videoPublicId.trim())) {
-      return error("The Welcome Banner video must be a valid Cloudinary video.");
+      return error(key === "hero_main" ? "The Welcome Banner video must be a valid Cloudinary video." : "The Editorial showcase video must be a valid Cloudinary video.");
     }
     if (key === "hero_main" && hasImage && item.desktopUrl &&
         (typeof item.desktopUrl !== "string" || !item.desktopUrl.startsWith("https://res.cloudinary.com/") ||
