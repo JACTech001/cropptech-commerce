@@ -11,6 +11,9 @@ import {
   Headset,
   X,
   Music2,
+  Copy,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import ProductImageViewer from "../components/ProductImageViewer";
 import { CartLink } from "../components/CartProvider";
@@ -39,6 +42,8 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
   const [newsletterMessage, setNewsletterMessage] = useState("");
   const [products, setProducts] = useState([]);
   const [getReadyVideos, setGetReadyVideos] = useState([]);
+  const [videoCopyStatus, setVideoCopyStatus] = useState({});
+  const [activeVideoIndex, setActiveVideoIndex] = useState(0);
   const [featuredSelectionConfigured, setFeaturedSelectionConfigured] = useState(false);
   const [productsLoading, setProductsLoading] = useState(true);
   const [productsError, setProductsError] = useState("");
@@ -114,6 +119,19 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
   const searchResults = searchQuery.trim()
     ? eligibleHomepageProducts.filter((product) => [product.name, product.category, product.audience, product.tone].some((value) => value.toLowerCase().includes(searchQuery.trim().toLowerCase())))
     : eligibleHomepageProducts;
+
+  function moveVideoSlide(direction) {
+    setActiveVideoIndex((current) => (current + direction + getReadyVideos.length) % getReadyVideos.length);
+  }
+
+  async function copyVideoLink(video) {
+    try {
+      await navigator.clipboard.writeText(video.secureUrl);
+      setVideoCopyStatus((current) => ({ ...current, [video.id]: "COPIED" }));
+    } catch {
+      setVideoCopyStatus((current) => ({ ...current, [video.id]: "FAILED" }));
+    }
+  }
 
   function requestUpdates(event) {
     event.preventDefault();
@@ -205,6 +223,52 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
       <section className="intro-strip" id="story">
         <span>Discover your style. Make it your own.</span>
       </section>
+
+      <section className="editorial-proof-showcase" aria-label="The CroppTech bespoke experience">
+        {homepageMedia.hero_main?.videoUrl ? (
+          <video className="editorial-proof-background" src={homepageMedia.hero_main.videoUrl} muted autoPlay loop playsInline preload="metadata" aria-hidden="true" />
+        ) : homepageMedia.hero_main?.url ? (
+          <Image className="editorial-proof-background" src={homepageMedia.hero_main.url} alt="" fill priority sizes="100vw" unoptimized />
+        ) : null}
+        <div className="editorial-proof-shade" />
+        <div className="editorial-proof-content">
+          <p className="eyebrow">THE CROPPTECH EXPERIENCE</p>
+          <h2>Bespoke, shaped<br /><em>around you.</em></h2>
+          <p className="editorial-proof-intro">A more personal way to choose your style, refine the details and get your fit.</p>
+          <div className="editorial-proof-stats">
+            <div><strong>03</strong><span>Considered steps</span></div>
+            <div><strong>01</strong><span>Personal design journey</span></div>
+          </div>
+        </div>
+      </section>
+
+      {getReadyVideos.length > 0 && (
+        <section className="get-ready-section" aria-labelledby="get-ready-heading">
+          <div className="get-ready-heading-row">
+            <div><p className="eyebrow">GET READY WITH ME</p><h2 id="get-ready-heading">See the style<br /><em>come together.</em></h2></div>
+            <div className="get-ready-controls">
+              <button type="button" onClick={() => moveVideoSlide(-1)} aria-label="Previous video"><ChevronLeft size={21}/></button>
+              <button type="button" onClick={() => moveVideoSlide(1)} aria-label="Next video"><ChevronRight size={21}/></button>
+            </div>
+          </div>
+          <div className="get-ready-carousel-window">
+            <div className="get-ready-carousel-track" style={{ transform: `translateX(-${activeVideoIndex * 100}%)` }}>
+              {getReadyVideos.map((video) => (
+                <div className="get-ready-carousel-slide" key={video.id}>
+                  <div className="get-ready-video-frame">
+                    <video data-get-ready-video src={video.secureUrl} muted autoPlay loop playsInline controls preload="metadata" aria-label="Get Ready With Me video" />
+                    <button type="button" className="media-copy-icon" onClick={() => void copyVideoLink(video)} aria-label={videoCopyStatus[video.id] === "COPIED" ? "Video link copied" : "Copy video link"} title={videoCopyStatus[video.id] || "Copy video link"}><Copy size={17}/></button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="get-ready-carousel-footer">
+            <span>{String(activeVideoIndex + 1).padStart(2, "0")} <i>/</i> {String(getReadyVideos.length).padStart(2, "0")}</span>
+            <div className="get-ready-progress"><span style={{ width: `${((activeVideoIndex + 1) / getReadyVideos.length) * 100}%` }} /></div>
+          </div>
+        </section>
+      )}
 
       <nav className="mobile-home-shortcuts" aria-label="Shop shortcuts">
         <Link href="/shop">Shop all</Link>
@@ -309,23 +373,6 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         </div>
         <p className="moodboard-note">Select an outfit to view its design, explore the gallery and customise it to your preferences.</p>
       </section>
-
-      {getReadyVideos.length > 0 && (
-        <section className="get-ready-section section-pad" aria-labelledby="get-ready-heading">
-          <div className="section-heading">
-            <div><p className="eyebrow">GET READY WITH ME</p><h2 id="get-ready-heading">See the style<br /><em>come together.</em></h2></div>
-          </div>
-          <div className="get-ready-grid">
-            {getReadyVideos.map((video) => (
-              <div className="get-ready-card" key={video.id}>
-                <div className="get-ready-video-frame">
-                  <video data-get-ready-video src={video.secureUrl} muted autoPlay loop playsInline controls preload="metadata" aria-label="Get Ready With Me video" />
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
 
       <section className="category-section section-pad" id="categories">
         <div className="section-heading category-heading">

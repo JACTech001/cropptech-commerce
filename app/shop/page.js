@@ -3,7 +3,7 @@
 import { startTransition, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ArrowUpRight, Search, SlidersHorizontal, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Search, SlidersHorizontal, UserRound, Copy } from "lucide-react";
 import ProductImageViewer from "../../components/ProductImageViewer";
 import { CartLink } from "../../components/CartProvider";
 import { productSlug } from "../../data/products";
@@ -21,6 +21,7 @@ export default function ShopPage() {
   const [sort, setSort] = useState("default");
   const [products, setProducts] = useState([]);
   const [readyVideos, setReadyVideos] = useState([]);
+  const [videoCopyStatus, setVideoCopyStatus] = useState({});
   const [readyVideosLoading, setReadyVideosLoading] = useState(true);
   const [homepageMedia, setHomepageMedia] = useState({});
   const [catalogueLoading, setCatalogueLoading] = useState(true);
@@ -88,6 +89,15 @@ export default function ShopPage() {
     return list;
   }, [modeProducts, audience, collectionMode, category, search, sort]);
 
+  async function copyReadyVideoLink(video) {
+    try {
+      await navigator.clipboard.writeText(video.secureUrl);
+      setVideoCopyStatus((current) => ({ ...current, [video.id]: "COPIED" }));
+    } catch {
+      setVideoCopyStatus((current) => ({ ...current, [video.id]: "FAILED" }));
+    }
+  }
+
   const chooseShopMode = (value) => {
     setShopMode(value); setAudience("All"); setCollectionMode("all"); setCategory("All categories");
     const url = new URL(window.location.href); url.searchParams.set("mode", value);
@@ -145,8 +155,9 @@ export default function ShopPage() {
         <div className="shop-product-grid">
           {shopMode === "ready-to-wear" ? (
             readyVideosLoading ? <ProductGridSkeleton count={4} /> : readyVideos.length ? readyVideos.map((video) => (
-              <div className="shop-ready-video-only" key={video.id} style={{ minWidth: 0, overflow: "hidden", background: "#080808" }}>
+              <div className="shop-ready-video-only" key={video.id} style={{ minWidth: 0, overflow: "hidden", background: "#080808", position: "relative" }}>
                 <video src={video.secureUrl} muted autoPlay loop playsInline preload="metadata" aria-label="Get Ready With Me video" style={{ display: "block", width: "100%", height: "auto", objectFit: "contain" }} />
+                <button type="button" className="media-copy-icon" onClick={() => void copyReadyVideoLink(video)} aria-label={videoCopyStatus[video.id] === "COPIED" ? "Video link copied" : "Copy video link"} title={videoCopyStatus[video.id] || "Copy video link"}><Copy size={17}/></button>
               </div>
             )) : <div className="shop-empty"><h3>No Get Ready With Me videos yet.</h3><p>New videos will appear here when published.</p></div>
           ) : catalogueLoading ? <ProductGridSkeleton count={8} /> : visibleProducts.map((product) => (
