@@ -225,12 +225,6 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
       </section>
 
       <section className="editorial-proof-showcase" aria-label="The CroppTech bespoke experience">
-        {homepageMedia.hero_main?.videoUrl ? (
-          <video className="editorial-proof-background" src={homepageMedia.hero_main.videoUrl} muted autoPlay loop playsInline preload="metadata" aria-hidden="true" />
-        ) : homepageMedia.hero_main?.url ? (
-          <Image className="editorial-proof-background" src={homepageMedia.hero_main.url} alt="" fill priority sizes="100vw" unoptimized />
-        ) : null}
-        <div className="editorial-proof-shade" />
         <div className="editorial-proof-content">
           <p className="eyebrow">THE CROPPTECH EXPERIENCE</p>
           <h2>Bespoke, shaped<br /><em>around you.</em></h2>
