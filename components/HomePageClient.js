@@ -224,7 +224,16 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         <span>Discover your style. Make it your own.</span>
       </section>
 
-      <section className="editorial-proof-showcase" aria-label="The CroppTech bespoke experience">
+      <section
+        className="editorial-proof-showcase"
+        aria-label="The CroppTech bespoke experience"
+        style={homepageMedia.editorial_showcase?.url ? {
+          backgroundImage: `linear-gradient(90deg, rgba(0,0,0,.72), rgba(0,0,0,.22)), url("${homepageMedia.editorial_showcase.url}")`,
+          backgroundSize: "cover",
+          backgroundPosition: homepageMedia.editorial_showcase.position || "center center",
+          backgroundRepeat: "no-repeat",
+        } : undefined}
+      >
         <div className="editorial-proof-content">
           <p className="eyebrow">THE CROPPTECH EXPERIENCE</p>
           <h2>Bespoke, shaped<br /><em>around you.</em></h2>

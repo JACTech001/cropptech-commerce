@@ -5,6 +5,7 @@ const KEY = "homepage_media";
 const ROLES = ["ADMIN", "SUPER_ADMIN"];
 const SLOT_KEYS = [
   "hero_main",
+  "editorial_showcase",
   "collection_men",
   "collection_women",
   "collection_unisex",

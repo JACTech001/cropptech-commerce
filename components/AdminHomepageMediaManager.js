@@ -7,6 +7,7 @@ import CloudinaryMediaLibraryPicker from "./CloudinaryMediaLibraryPicker";
 
 const SLOTS = [
   { key: "hero_main", title: "Welcome Banner", location: "The large visual at the very top of the homepage. Add a video or image fallback.", ratio: "Video or image · original ratio", frame: "16 / 9", fallback: "No media assigned" },
+  { key: "editorial_showcase", title: "Editorial showcase background", location: "A separate full-width visual behind the CroppTech experience and statistics section. Keep this different from the Welcome Banner.", ratio: "Landscape · 16:9 recommended", frame: "16 / 9", fallback: "No separate editorial image assigned" },
   { key: "collection_men", title: "Men's collection card", location: "First image in the fashion collections section.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" },
   { key: "collection_women", title: "Women's collection card", location: "Second image in the fashion collections section.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" },
   { key: "collection_unisex", title: "Unisex collection card", location: "Third image in the fashion collections section.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" },
