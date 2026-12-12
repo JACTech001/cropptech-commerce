@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { Check, ChevronDown, ChevronUp, ImagePlus, LoaderCircle, Plus, RotateCcw, Save, Trash2, Upload, WandSparkles } from "lucide-react";
+import { Check, ImagePlus, LoaderCircle, RotateCcw, Save, Trash2, Upload } from "lucide-react";
 import CloudinaryMediaLibraryPicker from "./CloudinaryMediaLibraryPicker";
 
 const SLOTS = [
-  { key: "hero_main", title: "Welcome Banner", location: "The large visual at the very top of the homepage. Add a video or image fallback.", ratio: "Video or image · original ratio", frame: "16 / 9", fallback: "No media assigned" },
-  { key: "editorial_showcase", title: "Editorial showcase video", location: "One separate full-width video behind THE CROPPTECH EXPERIENCE. This is independent of the Welcome Banner and the Get Ready With Me slider below.", ratio: "Video · original proportions", frame: "16 / 9", fallback: "No editorial video assigned" },
+  { key: "hero_main", title: "Shop page video", location: "Video displayed at the top of the Shop page. This is separate from the homepage editorial showcase.", ratio: "Video · original proportions", frame: "16 / 9", fallback: "No video assigned" },
+  { key: "editorial_showcase", title: "Editorial showcase video", location: "Full-width background video behind “Bespoke, shaped around you.” This is separate from the Shop page video and Get Ready With Me videos.", ratio: "Video · original proportions", frame: "16 / 9", fallback: "No editorial video assigned" },
   { key: "collection_men", title: "Men's collection card", location: "First image in the fashion collections section.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" },
   { key: "collection_women", title: "Women's collection card", location: "Second image in the fashion collections section.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" },
   { key: "collection_unisex", title: "Unisex collection card", location: "Third image in the fashion collections section.", ratio: "Portrait · 3:4", frame: "3 / 4", fallback: "No image assigned" },
@@ -22,7 +22,6 @@ const SLOTS = [
 ];
 
 export default function AdminHomepageMediaManager() {
-  const [activeStudioView, setActiveStudioView] = useState("storefront");
   const [media, setMedia] = useState({});
   const [savedMedia, setSavedMedia] = useState({});
   const [loading, setLoading] = useState(true);
@@ -30,12 +29,8 @@ export default function AdminHomepageMediaManager() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [uploadingKey, setUploadingKey] = useState("");
-  const [adaptingHero, setAdaptingHero] = useState(false);
-  const [adaptingSlideId, setAdaptingSlideId] = useState("");
-  const [adaptationMode, setAdaptationMode] = useState("blur");
-  const [slideAdaptationModes, setSlideAdaptationModes] = useState({});
   const fileRefs = useRef({});
-  const welcomeVideoRef = useRef(null);
+  const shopVideoRef = useRef(null);
   const editorialVideoRef = useRef(null);
 
   useEffect(() => {
@@ -92,6 +87,30 @@ export default function AdminHomepageMediaManager() {
     }
   }
 
+  async function uploadShopVideo(file) {
+    if (!file) return;
+    if (!/^video\/(mp4|quicktime|webm)$/.test(file.type) || file.size > 50 * 1024 * 1024) {
+      setError("Choose an MP4, MOV or WebM video up to 50 MB.");
+      return;
+    }
+    setUploadingKey("shop-video"); setError(""); setNotice("");
+    try {
+      const signatureResponse = await fetch("/api/admin/homepage-media/video-upload-signature", { method: "POST", cache: "no-store" });
+      const config = await signatureResponse.json();
+      if (!signatureResponse.ok) throw new Error(config.error || "Cloudinary video upload is not available.");
+      const form = new FormData();
+      form.append("file", file); form.append("api_key", config.apiKey);
+      form.append("timestamp", String(config.timestamp)); form.append("folder", config.folder);
+      form.append("allowed_formats", config.allowed_formats); form.append("signature", config.signature);
+      const uploadResponse = await fetch("https://api.cloudinary.com/v1_1/" + encodeURIComponent(config.cloudName) + "/video/upload", { method: "POST", body: form });
+      const asset = await uploadResponse.json();
+      if (!uploadResponse.ok || !asset.secure_url || !asset.public_id) throw new Error(asset.error?.message || "Cloudinary could not upload this video.");
+      setMedia((current) => ({ ...current, hero_main: { ...(current.hero_main || {}), videoUrl: asset.secure_url, videoPublicId: asset.public_id, videoWidth: asset.width || 0, videoHeight: asset.height || 0 } }));
+      setNotice("Shop page video uploaded. Save changes to publish it.");
+    } catch (cause) { setError(cause.message || "Shop page video upload failed."); }
+    finally { setUploadingKey(""); if (shopVideoRef.current) shopVideoRef.current.value = ""; }
+  }
+
   async function uploadEditorialVideo(file) {
     if (!file) return;
     if (!/^video\/(mp4|quicktime|webm)$/.test(file.type) || file.size > 50 * 1024 * 1024) {
@@ -116,79 +135,6 @@ export default function AdminHomepageMediaManager() {
     finally { setUploadingKey(""); if (editorialVideoRef.current) editorialVideoRef.current.value = ""; }
   }
 
-
-  async function createDesktopAdaptation(sourceUrl, mode, filename) {
-    const image = await new Promise((resolve, reject) => {
-      const element = new window.Image();
-      element.crossOrigin = "anonymous";
-      element.onload = () => resolve(element);
-      element.onerror = () => reject(new Error("The source image could not be loaded for adaptation. Try reselecting it from the Cloudinary library."));
-      element.src = sourceUrl;
-    });
-    const canvas = document.createElement("canvas");
-    canvas.width = 1600; canvas.height = 900;
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("Your browser could not create the image workspace.");
-    const coverScale = Math.max(canvas.width / image.width, canvas.height / image.height);
-    const coverWidth = image.width * coverScale, coverHeight = image.height * coverScale;
-    const coverX = (canvas.width - coverWidth) / 2, coverY = (canvas.height - coverHeight) / 2;
-    if (mode === "blur") {
-      context.save(); context.filter = "blur(46px) brightness(0.78)";
-      context.drawImage(image, coverX - 60, coverY - 60, coverWidth + 120, coverHeight + 120);
-      context.restore();
-      context.fillStyle = "rgba(20, 17, 15, 0.10)";
-      context.fillRect(0, 0, canvas.width, canvas.height);
-    } else {
-      const gradient = context.createLinearGradient(0, 0, canvas.width, canvas.height);
-      if (mode === "warm") { gradient.addColorStop(0, "#d5c2ad"); gradient.addColorStop(1, "#f1e9df"); }
-      else if (mode === "dark") { gradient.addColorStop(0, "#34302d"); gradient.addColorStop(1, "#74695e"); }
-      else { gradient.addColorStop(0, "#eeeae4"); gradient.addColorStop(1, "#d9d4cc"); }
-      context.fillStyle = gradient; context.fillRect(0, 0, canvas.width, canvas.height);
-    }
-    const containScale = Math.min(1450 / image.width, 860 / image.height);
-    const imageWidth = image.width * containScale, imageHeight = image.height * containScale;
-    const imageX = (canvas.width - imageWidth) / 2, imageY = (canvas.height - imageHeight) / 2;
-    context.save(); context.shadowColor = "rgba(0, 0, 0, 0.18)"; context.shadowBlur = 28; context.shadowOffsetY = 8;
-    context.drawImage(image, imageX, imageY, imageWidth, imageHeight); context.restore();
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
-    if (!blob) throw new Error("The adapted image could not be exported. Please try again.");
-    const signatureResponse = await fetch("/api/admin/products/upload-signature", { method: "POST", cache: "no-store" });
-    const config = await signatureResponse.json();
-    if (!signatureResponse.ok) throw new Error(config.error || "Cloudinary upload is not available.");
-    const form = new FormData();
-    form.append("file", blob, filename);
-    form.append("api_key", config.apiKey); form.append("timestamp", String(config.timestamp));
-    form.append("folder", config.folder); form.append("allowed_formats", config.allowed_formats);
-    form.append("signature", config.signature);
-    const uploadResponse = await fetch("https://api.cloudinary.com/v1_1/" + config.cloudName + "/image/upload", { method: "POST", body: form });
-    const asset = await uploadResponse.json();
-    if (!uploadResponse.ok || !asset.secure_url || !asset.public_id) throw new Error(asset.error?.message || "Cloudinary could not upload the adapted desktop image.");
-    return { desktopUrl: asset.secure_url, desktopPublicId: asset.public_id, desktopWidth: asset.width || 1600, desktopHeight: asset.height || 900 };
-  }
-
-  async function createHeroDesktopAdaptation() {
-    const source = media.hero_main;
-    if (!source?.url) return;
-    setAdaptingHero(true); setError(""); setNotice("");
-    try {
-      const desktop = await createDesktopAdaptation(source.url, adaptationMode, "cropptech-hero-desktop.jpg");
-      setMedia((current) => ({ ...current, hero_main: { ...current.hero_main, ...desktop } }));
-      setNotice("Desktop adaptation created and uploaded. Review both previews, then save changes to apply it to the storefront.");
-    } catch (cause) { setError(cause.message || "The desktop image could not be adapted."); }
-    finally { setAdaptingHero(false); }
-  }
-
-  async function createSlideDesktopAdaptation(index, slide) {
-    if (!slide?.url || !slide.id) return;
-    setAdaptingSlideId(slide.id); setError(""); setNotice("");
-    try {
-      const mode = slideAdaptationModes[slide.id] || "blur";
-      const desktop = await createDesktopAdaptation(slide.url, mode, `cropptech-hero-slide-${index + 2}-desktop.jpg`);
-      updateHeroSlide(index, desktop);
-      setNotice(`Desktop adaptation for slide ${index + 2} created and uploaded. Review both previews, then save changes.`);
-    } catch (cause) { setError(cause.message || "The slide desktop image could not be adapted."); }
-    finally { setAdaptingSlideId(""); }
-  }
 
   async function saveChanges() {
     setSaving(true);
@@ -224,52 +170,7 @@ export default function AdminHomepageMediaManager() {
     setNotice("Unsaved changes have been discarded.");
   }
 
-  const heroSlides = Array.isArray(media.hero_slides) ? media.hero_slides : [];
-
-  function updateHeroSlide(index, patch) {
-    setMedia((current) => ({
-      ...current,
-      hero_slides: (Array.isArray(current.hero_slides) ? current.hero_slides : []).map((slide, slideIndex) =>
-        slideIndex === index ? { ...slide, ...patch } : slide
-      ),
-    }));
-    setNotice("");
-    setError("");
-  }
-
-  function addHeroSlide() {
-    setMedia((current) => {
-      const slides = Array.isArray(current.hero_slides) ? current.hero_slides : [];
-      if (slides.length >= 8) return current;
-      return { ...current, hero_slides: [...slides, { id: `hero-slide-${Date.now()}`, active: true }] };
-    });
-    setNotice("");
-  }
-
-  function removeHeroSlide(index) {
-    setMedia((current) => ({ ...current, hero_slides: (current.hero_slides || []).filter((_, slideIndex) => slideIndex !== index) }));
-    setNotice("");
-  }
-
-  function moveHeroSlide(index, direction) {
-    setMedia((current) => {
-      const slides = [...(current.hero_slides || [])];
-      const target = index + direction;
-      if (target < 0 || target >= slides.length) return current;
-      [slides[index], slides[target]] = [slides[target], slides[index]];
-      return { ...current, hero_slides: slides };
-    });
-    setNotice("");
-  }
-
-  function selectHeroSlideImage(index, field, asset) {
-    if (field === "mobile") {
-      updateHeroSlide(index, { url: asset.secureUrl, publicId: asset.cloudinaryPublicId, altText: asset.altText || "", width: asset.width || 0, height: asset.height || 0 });
-    } else updateHeroSlide(index, { desktopUrl: asset.secureUrl, desktopPublicId: asset.cloudinaryPublicId, desktopWidth: asset.width || 0, desktopHeight: asset.height || 0 });
-  }
-
-  const hasIncompleteHeroSlides = heroSlides.some((slide) => !slide.url);
-  const assignedSlotCount = SLOTS.filter((slot) => media[slot.key]?.url || ((slot.key === "hero_main" || slot.key === "editorial_showcase") && media[slot.key]?.videoUrl)).length;
+  const assignedSlotCount = SLOTS.filter((slot) => (slot.key === "hero_main" || slot.key === "editorial_showcase") ? Boolean(media[slot.key]?.videoUrl) : Boolean(media[slot.key]?.url)).length;
   const hasChanges = JSON.stringify(media) !== JSON.stringify(savedMedia);
 
   if (loading) return <div className="admin-home-media-loading"><LoaderCircle size={18} /> Loading Store Front Studio…</div>;
@@ -280,86 +181,13 @@ export default function AdminHomepageMediaManager() {
         <div><strong>{assignedSlotCount} of {SLOTS.length} media positions assigned</strong><span>Unassigned positions remain blank until you assign media.</span></div>
         <div className="admin-home-media-actions">
           <button type="button" className="admin-outline-button" onClick={resetChanges} disabled={!hasChanges || saving}><RotateCcw size={14}/> DISCARD</button>
-          <button type="button" className="admin-primary-button" onClick={saveChanges} disabled={!hasChanges || saving || hasIncompleteHeroSlides}>{saving ? <LoaderCircle size={15} className="admin-spin"/> : <Save size={15}/>} SAVE CHANGES</button>
+          <button type="button" className="admin-primary-button" onClick={saveChanges} disabled={!hasChanges || saving}>{saving ? <LoaderCircle size={15} className="admin-spin"/> : <Save size={15}/>} SAVE CHANGES</button>
         </div>
       </div>
 
       {error && <p className="admin-home-media-message is-error" role="alert">{error}</p>}
       {notice && <p className="admin-home-media-message is-success" role="status"><Check size={15}/>{notice}</p>}
 
-      <nav className="admin-home-media-tabs" aria-label="Store Front Studio sections">
-        <button type="button" className={activeStudioView === "storefront" ? "is-active" : ""} aria-pressed={activeStudioView === "storefront"} onClick={() => setActiveStudioView("storefront")}>
-          <ImagePlus size={15}/> STOREFRONT STUDIO
-          <span>Homepage images</span>
-        </button>
-        <button type="button" className={activeStudioView === "hero" ? "is-active" : ""} aria-pressed={activeStudioView === "hero"} onClick={() => setActiveStudioView("hero")}>
-          <WandSparkles size={15}/> HERO SLIDE SETTINGS
-          <span>Slider and desktop adaptation</span>
-        </button>
-
-      </nav>
-
-      {activeStudioView === "hero" && <>
-      <section className="admin-hero-slides">
-        <div className="admin-hero-slides-heading">
-          <div><strong>Hero image slider</strong><span>The current Main homepage hero remains Slide 1 with all its existing desktop and mobile settings. Add up to 8 more slides below.</span></div>
-          <button type="button" className="admin-primary-button" onClick={addHeroSlide} disabled={heroSlides.length >= 8 || saving}><Plus size={15}/> ADD SLIDE</button>
-        </div>
-        {heroSlides.length === 0 ? <p className="admin-hero-slides-empty">No additional slides yet. Your existing hero will continue to display normally.</p> : (
-          <div className="admin-hero-slides-list">
-            {heroSlides.map((slide, index) => (
-              <article className={`admin-hero-slide-card${slide.active === false ? " is-disabled" : ""}`} key={slide.id || index}>
-                <div className="admin-hero-slide-topline">
-                  <strong>Additional slide {index + 2}</strong>
-                  <div className="admin-hero-slide-tools">
-                    <button type="button" className="admin-icon-button" onClick={() => moveHeroSlide(index, -1)} disabled={index === 0} aria-label="Move slide up"><ChevronUp size={16}/></button>
-                    <button type="button" className="admin-icon-button" onClick={() => moveHeroSlide(index, 1)} disabled={index === heroSlides.length - 1} aria-label="Move slide down"><ChevronDown size={16}/></button>
-                    <button type="button" className="admin-outline-button" onClick={() => updateHeroSlide(index, { active: slide.active === false })}>{slide.active === false ? "ENABLE" : "DISABLE"}</button>
-                    <button type="button" className="admin-icon-button" onClick={() => removeHeroSlide(index)} aria-label="Remove slide"><Trash2 size={15}/></button>
-                  </div>
-                </div>
-                <div className="admin-hero-slide-images">
-                  <div className="admin-hero-slide-image-field">
-                    <span>MOBILE / ORIGINAL IMAGE</span>
-                    <div className="admin-hero-slide-preview portrait">
-                      {slide.url ? <Image src={slide.url} alt={slide.altText || "Hero slide mobile image"} fill sizes="(max-width: 700px) 45vw, 180px" style={{ objectFit: "cover", objectPosition: "58% center" }} unoptimized/> : <div><ImagePlus size={22}/><small>Select mobile image</small></div>}
-                    </div>
-                    <CloudinaryMediaLibraryPicker remaining={1} onSelect={(assets) => selectHeroSlideImage(index, "mobile", assets[0])} onError={setError}/>
-                  </div>
-                  <div className="admin-hero-slide-image-field">
-                    <span>DESKTOP IMAGE · OPTIONAL</span>
-                    <div className="admin-hero-slide-preview landscape">
-                      {slide.desktopUrl ? <Image src={slide.desktopUrl} alt="Hero slide desktop image" fill sizes="(max-width: 700px) 45vw, 280px" style={{ objectFit: "cover", objectPosition: "center center" }} unoptimized/> : slide.url ? <Image src={slide.url} alt="Hero slide desktop fallback" fill sizes="(max-width: 700px) 45vw, 280px" style={{ objectFit: "cover", objectPosition: "center center" }} unoptimized/> : <div><ImagePlus size={22}/><small>Uses mobile image until selected</small></div>}
-                    </div>
-                    <CloudinaryMediaLibraryPicker remaining={1} onSelect={(assets) => selectHeroSlideImage(index, "desktop", assets[0])} onError={setError}/>
-                    {slide.url && <div className="admin-home-ai-tool admin-hero-slide-adaptation">
-                      <div className="admin-home-ai-heading"><div><strong>Desktop image adaptation</strong><span>Create a 16:9 desktop version from this slide without changing its original mobile image.</span></div><WandSparkles size={18}/></div>
-                      <label className="admin-home-ai-mode">Background treatment
-                        <select value={slideAdaptationModes[slide.id] || "blur"} onChange={(event) => setSlideAdaptationModes((current) => ({ ...current, [slide.id]: event.target.value }))} disabled={adaptingSlideId === slide.id}>
-                          <option value="blur">Blurred extension of the photo</option><option value="warm">Warm linen gradient</option><option value="light">Soft neutral gradient</option><option value="dark">Deep neutral gradient</option>
-                        </select>
-                      </label>
-                      <button type="button" className="admin-primary-button admin-home-ai-button" onClick={() => createSlideDesktopAdaptation(index, slide)} disabled={adaptingSlideId !== "" || adaptingHero || uploadingKey !== ""}>
-                        {adaptingSlideId === slide.id ? <LoaderCircle size={15} className="admin-spin"/> : <WandSparkles size={15}/>}
-                        {adaptingSlideId === slide.id ? "CREATING DESKTOP VERSION…" : slide.desktopUrl ? "RECREATE DESKTOP VERSION" : "CREATE DESKTOP VERSION"}
-                      </button>
-                    </div>}
-                    {slide.desktopUrl && <><div className="admin-home-ai-previews">
-                      <div><span>DESKTOP · 16:9</span><div className="admin-home-ai-preview landscape"><Image src={slide.desktopUrl} alt={`Adapted desktop preview for slide ${index + 2}`} fill sizes="(max-width: 700px) 100vw, 40vw" style={{ objectFit: "cover", objectPosition: "center center" }} unoptimized /></div></div>
-                      <div><span>MOBILE · ORIGINAL</span><div className="admin-home-ai-preview portrait"><Image src={slide.url} alt={`Original mobile preview for slide ${index + 2}`} fill sizes="(max-width: 700px) 100vw, 20vw" style={{ objectFit: "cover", objectPosition: "58% center" }} unoptimized /></div></div>
-                    </div><button type="button" className="admin-outline-button" onClick={() => updateHeroSlide(index, { desktopUrl: "", desktopPublicId: "", desktopWidth: 0, desktopHeight: 0 })}>USE MOBILE IMAGE INSTEAD</button></>}
-                  </div>
-                </div>
-                {!slide.url && <p className="admin-hero-slide-warning">Choose the mobile/original image before saving this slide. The desktop image is optional.</p>}
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
-
-      </>}
-
-      {activeStudioView === "storefront" && <>
       <div className="admin-home-media-grid">
         {SLOTS.map((slot, index) => {
           const item = media[slot.key];
@@ -367,13 +195,11 @@ export default function AdminHomepageMediaManager() {
             <article className="admin-home-media-card" key={slot.key}>
               <div className="admin-home-media-card-heading"><span>{slot.title}</span><small>{slot.ratio}</small></div>
               <div className="admin-home-media-location">{slot.location}</div>
-              <p className="admin-home-media-location">Showcase image only · no price or purchase link is displayed.</p>
               <div className="admin-home-media-preview">
-                {item?.videoUrl && (slot.key === "hero_main" || slot.key === "editorial_showcase") ? <video src={item.videoUrl} muted playsInline controls preload="metadata" style={{ display: "block", width: "100%", height: "auto" }} /> : item?.url ? <Image src={item.url} alt={item.altText || slot.title} fill sizes="(max-width: 700px) 100vw, 33vw" style={{ objectFit: item.fitMode === "contain" ? "contain" : "cover", objectPosition: item.position || (slot.key === "hero_main" ? (item.positionDesktop || "center center") : "center center") }} unoptimized /> : <div className="admin-home-media-empty"><ImagePlus size={25}/><span>Not assigned to the homepage yet</span><small>Choose an image above to display this position.</small></div>}
+                {item?.videoUrl && (slot.key === "hero_main" || slot.key === "editorial_showcase") ? <video src={item.videoUrl} muted playsInline controls preload="metadata" style={{ display: "block", width: "100%", height: "auto" }} /> : slot.key !== "hero_main" && item?.url ? <Image src={item.url} alt={item.altText || slot.title} fill sizes="(max-width: 700px) 100vw, 33vw" style={{ objectFit: item.fitMode === "contain" ? "contain" : "cover", objectPosition: item.position || "center center" }} unoptimized /> : <div className="admin-home-media-empty"><ImagePlus size={25}/><span>{slot.key === "hero_main" ? "No Shop page video assigned" : "Not assigned to the homepage yet"}</span><small>{slot.key === "hero_main" ? "Choose or upload a video below." : "Choose an image above to display this position."}</small></div>}
               </div>
               {slot.key === "editorial_showcase" && <div className="admin-home-media-video-controls">
-                <div><strong>EDITORIAL SHOWCASE VIDEO</strong><span>One muted, autoplaying, looping video behind the CroppTech experience section. Original proportions are preserved.</span></div>
-                {item?.videoUrl && <video src={item.videoUrl} muted playsInline controls preload="metadata" style={{ display: "block", width: "100%", maxHeight: 240, objectFit: "contain", background: "#111" }} />}
+                <div><strong>EDITORIAL SHOWCASE VIDEO</strong><span>Background video behind “Bespoke, shaped around you.” Original proportions are preserved.</span></div>
                 <div className="admin-home-media-card-actions">
                   <CloudinaryMediaLibraryPicker remaining={1} resourceType="video" signatureEndpoint="/api/admin/homepage-media/editorial-video-upload-signature" onSelect={(assets) => { const asset = assets[0]; setMedia((current) => ({ ...current, editorial_showcase: { ...(current.editorial_showcase || {}), videoUrl: asset.secureUrl, videoPublicId: asset.cloudinaryPublicId, videoWidth: asset.width || 0, videoHeight: asset.height || 0 } })); setNotice("Editorial showcase video selected. Save changes to publish it."); }} onError={setError}/>
                   <button type="button" className="admin-outline-button" onClick={() => editorialVideoRef.current?.click()} disabled={uploadingKey === "editorial-video"}>{uploadingKey === "editorial-video" ? <LoaderCircle size={14} className="admin-spin"/> : <Upload size={14}/>} UPLOAD VIDEO</button>
@@ -382,46 +208,16 @@ export default function AdminHomepageMediaManager() {
                 </div>
               </div>}
               {slot.key === "hero_main" && <div className="admin-home-media-video-controls">
-                <div><strong>WELCOME BANNER VIDEO</strong><span>Autoplay, muted and looping. Original video proportions are preserved.</span></div>
-                {item?.videoUrl && <video src={item.videoUrl} muted playsInline controls preload="metadata" style={{ display: "block", width: "100%", maxHeight: 240, objectFit: "contain", background: "#111" }} />}
+                <div><strong>SHOP PAGE VIDEO</strong><span>Autoplaying, muted and looping at the top of the Shop page. Original proportions are preserved.</span></div>
                 <div className="admin-home-media-card-actions">
-                  <CloudinaryMediaLibraryPicker remaining={1} resourceType="video" signatureEndpoint="/api/admin/homepage-media/video-upload-signature" onSelect={(assets) => { const asset = assets[0]; setMedia((current) => ({ ...current, hero_main: { ...(current.hero_main || {}), videoUrl: asset.secureUrl, videoPublicId: asset.cloudinaryPublicId, videoWidth: asset.width || 0, videoHeight: asset.height || 0 } })); setNotice("Welcome Banner video selected. Save changes to publish it."); }} onError={setError}/>
-                  <button type="button" className="admin-outline-button" onClick={() => welcomeVideoRef.current?.click()} disabled={uploadingKey === "welcome-video"}>{uploadingKey === "welcome-video" ? <LoaderCircle size={14} className="admin-spin"/> : <Upload size={14}/>} UPLOAD VIDEO</button>
-                  <input ref={welcomeVideoRef} type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" hidden onChange={(event) => uploadWelcomeVideo(event.target.files?.[0])}/>
-                  {item?.videoUrl && <button type="button" className="admin-icon-button" onClick={() => setMedia((current) => ({ ...current, hero_main: { ...(current.hero_main || {}), videoUrl: "", videoPublicId: "", videoWidth: 0, videoHeight: 0 } }))} aria-label="Remove Welcome Banner video" title="Remove Welcome Banner video"><Trash2 size={15}/></button>}
+                  <CloudinaryMediaLibraryPicker remaining={1} resourceType="video" signatureEndpoint="/api/admin/homepage-media/video-upload-signature" onSelect={(assets) => { const asset = assets[0]; setMedia((current) => ({ ...current, hero_main: { ...(current.hero_main || {}), videoUrl: asset.secureUrl, videoPublicId: asset.cloudinaryPublicId, videoWidth: asset.width || 0, videoHeight: asset.height || 0 } })); setNotice("Shop page video selected. Save changes to publish it."); }} onError={setError}/>
+                  <button type="button" className="admin-outline-button" onClick={() => shopVideoRef.current?.click()} disabled={uploadingKey === "shop-video"}>{uploadingKey === "shop-video" ? <LoaderCircle size={14} className="admin-spin"/> : <Upload size={14}/>} UPLOAD VIDEO</button>
+                  <input ref={shopVideoRef} type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" hidden onChange={(event) => uploadShopVideo(event.target.files?.[0])}/>
+                  {item?.videoUrl && <button type="button" className="admin-icon-button" onClick={() => setMedia((current) => ({ ...current, hero_main: { ...(current.hero_main || {}), videoUrl: "", videoPublicId: "", videoWidth: 0, videoHeight: 0 } }))} aria-label="Remove Shop page video" title="Remove Shop page video"><Trash2 size={15}/></button>}
                 </div>
               </div>}
-              {slot.key === "hero_main" && item?.url && <details className="admin-home-media-advanced">
-                <summary>Image framing &amp; desktop adaptation</summary>
-                
-                <div className="admin-home-media-position-controls">
-                <label>Desktop image position<select value={item.positionDesktop || "center center"} onChange={(event) => setMedia((current) => ({ ...current, hero_main: { ...current.hero_main, positionDesktop: event.target.value } }))}><option value="left top">Top left</option><option value="center top">Top centre</option><option value="right top">Top right</option><option value="left center">Middle left</option><option value="center center">Centre</option><option value="right center">Middle right</option><option value="left bottom">Bottom left</option><option value="center bottom">Bottom centre</option><option value="right bottom">Bottom right</option></select></label>
-                <label>Mobile image position<select value={item.positionMobile || "58% center"} onChange={(event) => setMedia((current) => ({ ...current, hero_main: { ...current.hero_main, positionMobile: event.target.value } }))}><option value="left top">Top left</option><option value="center top">Top centre</option><option value="right top">Top right</option><option value="left center">Middle left</option><option value="center center">Centre</option><option value="right center">Middle right</option><option value="left bottom">Bottom left</option><option value="center bottom">Bottom centre</option><option value="right bottom">Bottom right</option><option value="58% center">Original mobile position</option></select></label>
-                <p>These controls move the visible area of the same image. They do not stretch it or add side backgrounds.</p>
-                
-                
-                </div>
-                <div className="admin-home-ai-tool">
-                <div className="admin-home-ai-heading"><div><strong>Desktop image adaptation</strong><span>Create a landscape version without cropping the original portrait.</span></div><WandSparkles size={18}/></div>
-                <label className="admin-home-ai-mode">Background treatment
-                <select value={adaptationMode} onChange={(event) => setAdaptationMode(event.target.value)} disabled={adaptingHero}>
-                <option value="blur">Blurred extension of the photo</option><option value="warm">Warm linen gradient</option><option value="light">Soft neutral gradient</option><option value="dark">Deep neutral gradient</option>
-                </select>
-                </label>
-                <button type="button" className="admin-primary-button admin-home-ai-button" onClick={createHeroDesktopAdaptation} disabled={adaptingHero || uploadingKey !== ""}>
-                {adaptingHero ? <LoaderCircle size={15} className="admin-spin"/> : <WandSparkles size={15}/>}
-                {adaptingHero ? "CREATING DESKTOP VERSION…" : item.desktopUrl ? "RECREATE DESKTOP VERSION" : "CREATE DESKTOP VERSION"}
-                </button>
-                {item.desktopUrl && <div className="admin-home-ai-previews">
-                <div><span>DESKTOP · 16:9</span><div className="admin-home-ai-preview landscape"><Image src={item.desktopUrl} alt="Adapted landscape desktop hero preview" fill sizes="(max-width: 700px) 100vw, 40vw" unoptimized /></div></div>
-                <div><span>MOBILE · ORIGINAL</span><div className="admin-home-ai-preview portrait"><Image src={item.url} alt="Original portrait mobile hero preview" fill sizes="(max-width: 700px) 100vw, 20vw" unoptimized /></div></div>
-                </div>}
-                <p className="admin-home-ai-note">Upload a clear, high-resolution image, then create and review its desktop version here; your original image remains available for mobile.</p>
-                </div>
-                
-              </details>}
-              {item?.url ? <><div className="admin-home-media-current"><Check size={13}/> Custom image selected</div>{slot.key !== "hero_main" && <div className="admin-home-media-display-controls"><label>Image display<select value={item.fitMode || "cover"} onChange={(event) => setMedia((current) => ({ ...current, [slot.key]: { ...current[slot.key], fitMode: event.target.value } }))}><option value="cover">Fill frame · may crop edges</option><option value="contain">Show full image · no cropping</option></select></label><label>Image focus<select value={item.position || "center center"} onChange={(event) => setMedia((current) => ({ ...current, [slot.key]: { ...current[slot.key], position: event.target.value } }))}><option value="center center">Centre</option><option value="center top">Top</option><option value="center bottom">Bottom</option><option value="left center">Left</option><option value="right center">Right</option></select></label></div>}</> : <div className="admin-home-media-card-meta-placeholder" aria-hidden="true" />}
-              {slot.key !== "editorial_showcase" && <div className="admin-home-media-card-actions">
+              {item?.url && slot.key !== "hero_main" ? <><div className="admin-home-media-current"><Check size={13}/> Custom image selected</div><div className="admin-home-media-display-controls"><label>Image display<select value={item.fitMode || "cover"} onChange={(event) => setMedia((current) => ({ ...current, [slot.key]: { ...current[slot.key], fitMode: event.target.value } }))}><option value="cover">Fill frame · may crop edges</option><option value="contain">Show full image · no cropping</option></select></label><label>Image focus<select value={item.position || "center center"} onChange={(event) => setMedia((current) => ({ ...current, [slot.key]: { ...current[slot.key], position: event.target.value } }))}><option value="center center">Centre</option><option value="center top">Top</option><option value="center bottom">Bottom</option><option value="left center">Left</option><option value="right center">Right</option></select></label></div></> : <div className="admin-home-media-card-meta-placeholder" aria-hidden="true" />}
+              {slot.key !== "editorial_showcase" && slot.key !== "hero_main" && <div className="admin-home-media-card-actions">
                 <CloudinaryMediaLibraryPicker
                   remaining={1}
                   onSelect={(assets) => assignImage(slot.key, assets[0])}
@@ -437,7 +233,6 @@ export default function AdminHomepageMediaManager() {
           );
         })}
       </div>
-      </>}
       <p className="admin-home-media-footnote">Storefront Studio images are visual showcases only. Prices, product links and checkout remain in the Shop and Product Catalogue. Get Ready With Me videos are managed in their own section.</p>
     </section>
   );
