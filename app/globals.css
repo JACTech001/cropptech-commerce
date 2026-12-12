@@ -7850,3 +7850,17 @@ html[data-customer-theme="dark"] .product-image-lightbox .product-image-lightbox
 @media (max-width: 420px) {
   .hero.has-video .hero-content { max-width: 82%; }
 }
+
+
+/* Editorial bespoke steps sit directly over the existing collection imagery. */
+.collection-image-with-editorial { position: relative; }
+.collection-image-with-editorial::after { content: ""; position: absolute; inset: 35% 0 0; background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,.62) 100%); pointer-events: none; }
+.collection-editorial-copy { position: absolute; z-index: 2; left: clamp(18px, 2.4vw, 32px); right: 58px; bottom: clamp(20px, 3vw, 38px); color: #fff; pointer-events: none; }
+.collection-editorial-copy span { display: block; font-size: clamp(19px, 2vw, 27px); line-height: 1.12; font-weight: 600; letter-spacing: -.5px; }
+.collection-editorial-copy p { max-width: 280px; margin: 9px 0 0; color: rgba(255,255,255,.92); font-size: 12px; line-height: 1.55; }
+.collection-image-with-editorial .round-arrow { z-index: 3; }
+@media (max-width: 640px) {
+  .collection-editorial-copy { left: 16px; right: 48px; bottom: 18px; }
+  .collection-editorial-copy span { font-size: 20px; }
+  .collection-editorial-copy p { font-size: 11px; margin-top: 6px; }
+}
