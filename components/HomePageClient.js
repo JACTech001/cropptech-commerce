@@ -107,12 +107,13 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
     };
   }, [menuOpen]);
 
-  const homepageProducts = featuredSelectionConfigured ? products.filter((product) => product.featured).sort((a, b) => a.featuredOrder - b.featuredOrder).slice(0, 6) : products.slice(0, 6);
+  const eligibleHomepageProducts = products.filter((product) => !product.isVideoOnly && product.getReadyWithMeDisplayMode !== "VIDEO_ONLY" && !/get ready with me/i.test(product.name));
+  const homepageProducts = featuredSelectionConfigured ? eligibleHomepageProducts.filter((product) => product.featured).sort((a, b) => a.featuredOrder - b.featuredOrder).slice(0, 6) : eligibleHomepageProducts.slice(0, 6);
   const homepageSlotHref = (_key, fallback) => fallback;
 
   const searchResults = searchQuery.trim()
-    ? products.filter((product) => [product.name, product.category, product.audience, product.tone].some((value) => value.toLowerCase().includes(searchQuery.trim().toLowerCase())))
-    : products;
+    ? eligibleHomepageProducts.filter((product) => [product.name, product.category, product.audience, product.tone].some((value) => value.toLowerCase().includes(searchQuery.trim().toLowerCase())))
+    : eligibleHomepageProducts;
 
   function requestUpdates(event) {
     event.preventDefault();
