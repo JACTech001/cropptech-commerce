@@ -253,6 +253,23 @@ export default function AdminProductsManager() {
     } catch (cause) { setError(cause.message); }
   }
 
+  async function deleteProduct(product) {
+    if (!window.confirm("Permanently delete “" + product.name + "”? This cannot be undone. Products with orders, customer requests, reviews or stock history cannot be deleted; archive those instead. Cloudinary images will be kept.")) return;
+    setError(""); setMessage("");
+    try {
+      const response = await fetch("/api/admin/products", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: product.id }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Product could not be deleted.");
+      await loadProducts();
+      if (draft.id === product.id) { setDraft(blankProduct()); setActiveView("catalogue"); }
+      setMessage("Product deleted. Its Cloudinary images were kept.");
+    } catch (cause) { setError(cause.message); }
+  }
+
   return (
     <main className="admin-page admin-catalogue-page">
       <div className="admin-wrap admin-catalogue-wrap">
@@ -285,7 +302,7 @@ export default function AdminProductsManager() {
                   <span className="admin-catalogue-thumb">{product.images[0] ? (product.images[0].secureUrl.includes("/video/upload/") ? <video src={product.images[0].secureUrl} muted playsInline preload="metadata"/> : <Image src={product.images[0].secureUrl} alt="" fill sizes="64px" />) : <ImagePlus size={20}/>}</span>
                   <span className="admin-catalogue-item-copy"><strong>{product.name}</strong><small>{product.category} · {product.variants.length} design option(s)</small><small>{product.images.length} media item(s) · {product.status}</small></span>
                 </button>
-                <div className="admin-catalogue-item-actions">{product.status === "ACTIVE" && <button type="button" className="admin-catalogue-share" onClick={() => copyProductLink(product)} aria-label={"Copy share link for " + product.name}><Copy size={13}/>{copiedProductId === product.id ? "COPIED" : "COPY LINK"}</button>}<button type="button" className="admin-catalogue-edit" onClick={() => editProduct(product)}>EDIT</button></div>
+                <div className="admin-catalogue-item-actions">{product.status === "ACTIVE" && <button type="button" className="admin-catalogue-share" onClick={() => copyProductLink(product)} aria-label={"Copy share link for " + product.name}><Copy size={13}/>{copiedProductId === product.id ? "COPIED" : "COPY LINK"}</button>}<button type="button" className="admin-catalogue-edit" onClick={() => editProduct(product)}>EDIT</button><button type="button" className="admin-outline-button" onClick={() => deleteProduct(product)}><Trash2 size={13}/> DELETE</button></div>
               </article>
             ))}
         </section>
