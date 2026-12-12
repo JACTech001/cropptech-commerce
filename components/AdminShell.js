@@ -13,6 +13,7 @@ const sections = [
     { href: "/admin", title: "Overview", icon: LayoutDashboard },
     { href: "/admin/orders", title: "Orders", icon: ShoppingBag },
     { href: "/admin/products", title: "Product Catalogue", icon: Package },
+    { href: "/admin/get-ready-with-me", title: "Get Ready With Me Videos", icon: ImagePlus },
     { href: "/admin/inventory", title: "Inventory", icon: Boxes },
     { href: "/admin/analytics", title: "Analytics", icon: BarChart3 },
     { href: "/admin/reports", title: "Reports", icon: BarChart3 },
@@ -83,7 +84,8 @@ export default function AdminShell({ children, email, adminName, isSuperAdmin = 
 
   const commands = [
     { title: "Overview", detail: "Dashboard summary", href: "/admin" },
-    { title: "Manage products", detail: "Create, edit and publish products", href: "/admin/products" },
+    { title: "Manage products", detail: "Create, edit and publish bespoke products", href: "/admin/products" },
+    { title: "Get Ready With Me Videos", detail: "Manage standalone homepage and Shop videos", href: "/admin/get-ready-with-me" },
     { title: "Customer reviews", detail: "Moderate product and store reviews", href: "/admin/reviews" },
     { title: "Inventory", detail: "Stock levels, adjustments and low-stock variants", href: "/admin/inventory" },
     { title: "Store analytics", detail: "Customer growth, sales, popular products and activity", href: "/admin/analytics" },

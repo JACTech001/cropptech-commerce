@@ -18,7 +18,7 @@ export async function POST() {
 
   const timestamp = Math.floor(Date.now() / 1000);
   const folder = "cropptech store linen";
-  const allowed_formats = "jpg,jpeg,png,webp,avif,mp4,mov,webm";
+  const allowed_formats = "jpg,jpeg,png,webp,avif";
   const signature = cloudinary.utils.api_sign_request({ timestamp, folder, allowed_formats }, apiSecret);
 
   return Response.json({ cloudName, apiKey, timestamp, folder, allowed_formats, signature }, {

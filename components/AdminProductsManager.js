@@ -15,7 +15,7 @@ const blankProduct = () => ({
   description: "",
   category: "MEN",
   productType: "SHIRTS",
-  measurementConfig: { sleeveStyle: "LONG", topSleeveStyle: "LONG", getReadyWithMeDisplayMode: "PRODUCT" },
+  measurementConfig: { sleeveStyle: "LONG", topSleeveStyle: "LONG" },
   status: "DRAFT",
   isFeatured: false,
   supportsReadyMade: false,
@@ -97,10 +97,10 @@ export default function AdminProductsManager() {
       description: product.description,
       category: product.category,
       productType: product.productType || "OTHER",
-      measurementConfig: product.measurementConfig || { sleeveStyle: "LONG", topSleeveStyle: "LONG", getReadyWithMeDisplayMode: "PRODUCT" },
+      measurementConfig: product.measurementConfig || { sleeveStyle: "LONG", topSleeveStyle: "LONG" },
       status: product.status,
       isFeatured: product.isFeatured,
-      supportsReadyMade: product.supportsReadyMade === true,
+      supportsReadyMade: false,
       supportsMadeToOrder: false,
       supportsMadeToMeasure: false,
       supportsBespoke: product.supportsBespoke !== false,
@@ -152,7 +152,7 @@ export default function AdminProductsManager() {
       const uploaded = [];
       for (const file of files) {
         const isImage = file.type.startsWith("image/");
-        const isVideo = file.type.startsWith("video/") && /\.(mp4|mov|webm)$/i.test(file.name);
+        const isVideo = false;
         const maxBytes = isVideo ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
         if ((!isImage && !isVideo) || file.size > maxBytes) {
           throw new Error("Choose JPG, PNG or WebP photos (up to 10 MB), or MP4, MOV or WebM clips (up to 50 MB).");
@@ -186,7 +186,7 @@ export default function AdminProductsManager() {
 
   function addCloudinaryImages(assets) {
     const existingIds = new Set(draft.images.map((image) => image.cloudinaryPublicId));
-    const uniqueAssets = assets.filter((image) => !existingIds.has(image.cloudinaryPublicId));
+    const uniqueAssets = assets.filter((image) => image.resourceType !== "video" && !/\/video\/upload\//.test(image.secureUrl || "") && !existingIds.has(image.cloudinaryPublicId));
     const availableSlots = Math.max(0, 30 - draft.images.length);
     const selected = uniqueAssets.slice(0, availableSlots);
     if (!selected.length) {
@@ -253,6 +253,23 @@ export default function AdminProductsManager() {
     } catch (cause) { setError(cause.message); }
   }
 
+  async function deleteProduct(product) {
+    if (!window.confirm("Permanently delete “" + product.name + "”? This cannot be undone. Products with orders, customer requests, reviews or stock history cannot be deleted; archive those instead. Cloudinary images will be kept.")) return;
+    setError(""); setMessage("");
+    try {
+      const response = await fetch("/api/admin/products", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: product.id }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Product could not be deleted.");
+      await loadProducts();
+      if (draft.id === product.id) { setDraft(blankProduct()); setActiveView("catalogue"); }
+      setMessage("Product deleted. Its Cloudinary images were kept.");
+    } catch (cause) { setError(cause.message); }
+  }
+
   return (
     <main className="admin-page admin-catalogue-page">
       <div className="admin-wrap admin-catalogue-wrap">
@@ -285,7 +302,7 @@ export default function AdminProductsManager() {
                   <span className="admin-catalogue-thumb">{product.images[0] ? (product.images[0].secureUrl.includes("/video/upload/") ? <video src={product.images[0].secureUrl} muted playsInline preload="metadata"/> : <Image src={product.images[0].secureUrl} alt="" fill sizes="64px" />) : <ImagePlus size={20}/>}</span>
                   <span className="admin-catalogue-item-copy"><strong>{product.name}</strong><small>{product.category} · {product.variants.length} design option(s)</small><small>{product.images.length} media item(s) · {product.status}</small></span>
                 </button>
-                <div className="admin-catalogue-item-actions">{product.status === "ACTIVE" && <button type="button" className="admin-catalogue-share" onClick={() => copyProductLink(product)} aria-label={"Copy share link for " + product.name}><Copy size={13}/>{copiedProductId === product.id ? "COPIED" : "COPY LINK"}</button>}<button type="button" className="admin-catalogue-edit" onClick={() => editProduct(product)}>EDIT</button></div>
+                <div className="admin-catalogue-item-actions">{product.status === "ACTIVE" && <button type="button" className="admin-catalogue-share" onClick={() => copyProductLink(product)} aria-label={"Copy share link for " + product.name}><Copy size={13}/>{copiedProductId === product.id ? "COPIED" : "COPY LINK"}</button>}<button type="button" className="admin-catalogue-edit" onClick={() => editProduct(product)}>EDIT</button><button type="button" className="admin-outline-button" onClick={() => deleteProduct(product)}><Trash2 size={13}/> DELETE</button></div>
               </article>
             ))}
         </section>
@@ -300,25 +317,6 @@ export default function AdminProductsManager() {
               <label>Product type<select value={draft.productType} onChange={(event) => update("productType", event.target.value)}>{BESPOKE_PRODUCT_TYPES.map((type) => <option key={type} value={type}>{type === "SHIRTS" ? "Shirts / Tops" : type === "SETS" ? "Full set (Top + Bottom)" : type.charAt(0) + type.slice(1).toLowerCase()}</option>)}</select></label>
               <label>Publication status<select value={draft.status} onChange={(event) => update("status", event.target.value)}><option value="DRAFT">Draft — not for sale</option><option value="ACTIVE">Active — publish</option><option value="ARCHIVED">Archived</option></select></label>
               <label className="admin-product-description">Description<textarea required rows={4} maxLength={5000} value={draft.description} onChange={(event) => update("description", event.target.value)} placeholder="Describe the product, materials, finish, fit or other relevant details."/></label>
-              <section className="admin-product-mode-panel" aria-labelledby="admin-product-mode-title">
-                <div className="admin-product-mode-heading"><div><p className="eyebrow">SALES CHANNEL</p><h3 id="admin-product-mode-title">Shopping experience</h3><p>Choose how customers can shop this design.</p></div><span className="admin-product-mode-current">{draft.supportsReadyMade ? "GET READY WITH ME VIDEO" : "BESPOKE"}</span></div>
-                <fieldset className="admin-product-mode-options"><legend className="sr-only">Choose shopping experience</legend>
-                  <label className={"admin-product-mode-option " + (draft.supportsReadyMade ? "is-selected" : "")}>
-                    <input type="radio" name="productMode" checked={draft.supportsReadyMade} onChange={() => { update("supportsReadyMade", true); update("supportsBespoke", false); }}/>
-                    <span className="admin-product-mode-option-copy"><strong>Get Ready With Me Video</strong><small>Upload one outfit video for the Get Ready With Me section in Shop.</small></span>
-                    <span className="admin-product-mode-indicator" aria-hidden="true"/>
-                  </label>
-                  <label className={"admin-product-mode-option " + (!draft.supportsReadyMade ? "is-selected" : "")}>
-                    <input type="radio" name="productMode" checked={!draft.supportsReadyMade} onChange={() => { update("supportsReadyMade", false); update("supportsBespoke", true); }}/>
-                    <span className="admin-product-mode-option-copy"><strong>Bespoke</strong><small>Let customers personalise the design and submit measurements.</small></span>
-                    <span className="admin-product-mode-indicator" aria-hidden="true"/>
-                  </label>
-                </fieldset>
-                {draft.supportsReadyMade && <div className="admin-product-fields">
-                  <label>How should this video appear in the Shop?<select value={draft.measurementConfig?.getReadyWithMeDisplayMode || "PRODUCT"} onChange={(event) => update("measurementConfig", { ...draft.measurementConfig, getReadyWithMeDisplayMode: event.target.value })}><option value="VIDEO_ONLY">Video only — no price or ordering</option><option value="PRODUCT">Display as a product — show price and ordering</option></select></label>
-                  <p className="admin-muted">{draft.measurementConfig?.getReadyWithMeDisplayMode === "VIDEO_ONLY" ? "Customers can watch this video in the Get Ready With Me section. It will not show a price or purchase link." : "Customers can view the video, see the product price and open the product to order."}</p>
-                </div>}
-              </section>
               <label className={"admin-featured-product-card " + (draft.isFeatured ? "is-featured" : "")}>
                 <span className="admin-featured-product-icon" aria-hidden="true"><span>✦</span></span>
                 <span className="admin-featured-product-copy"><strong>Feature on storefront</strong><small>Give this design featured placement on the storefront.</small></span>
@@ -361,7 +359,7 @@ export default function AdminProductsManager() {
               </div>)}
             </div>
 
-            {!(draft.supportsReadyMade && draft.measurementConfig?.getReadyWithMeDisplayMode === "VIDEO_ONLY") && <div className="admin-editor-section">
+            <div className="admin-editor-section">
               <div className="admin-editor-section-head"><div><p className="eyebrow">DESIGN OPTIONS</p><h3>Sizes & colours</h3></div><button type="button" className="admin-outline-button" onClick={addVariant}><Plus size={14}/> ADD OPTION</button></div>
               {draft.variants.length === 0 && <p className="admin-muted">Add the available size and colour combinations for this design. Use “Standard” when a design has no size or colour choices.</p>}
               {draft.variants.map((variant, index) => (
@@ -374,19 +372,18 @@ export default function AdminProductsManager() {
                 </div>
               ))}
               <p className="admin-muted">Prices: Shirts / Tops ₦40,000 · Shorts ₦40,000 · Trousers ₦40,000 · Full set (Top + Bottom) ₦80,000. These prices are assigned automatically. For other garment types, enter a price for each size and colour option.</p>
-            </div>}
-            {draft.supportsReadyMade && draft.measurementConfig?.getReadyWithMeDisplayMode === "VIDEO_ONLY" && <div className="admin-editor-section"><p className="admin-muted">Video-only display is enabled. No product price or size/colour options are needed.</p></div>}
+            </div>
 
             <div className="admin-editor-section">
-              <div className="admin-editor-section-head"><div><p className="eyebrow">CLOUDINARY</p><h3>{draft.supportsReadyMade ? "Get Ready With Me Video" : "Design photos"}</h3></div><div className="admin-editor-image-actions"><CloudinaryMediaLibraryPicker onSelect={addCloudinaryImages} onError={setError} disabled={uploading || saving} remaining={30 - draft.images.length}/><label className="admin-outline-button admin-upload-label"><ImagePlus size={14}/> {uploading ? "UPLOADING…" : draft.supportsReadyMade ? "UPLOAD GET READY WITH ME VIDEO / PHOTOS" : "UPLOAD PHOTOS / CLIPS"}<input type="file" accept="image/*,video/mp4,video/quicktime,video/webm" multiple disabled={uploading || saving || draft.images.length >= 30} onChange={uploadImages}/></label></div></div>
-              <p className="admin-muted">{draft.supportsReadyMade ? "Upload the Get Ready With Me video for this complete outfit, then add supporting photos if needed. The video is shown in the Get Ready With Me Shop section. Photos: up to 10 MB. Video clips: up to 50 MB. Up to 30 media items per design." : "Choose product photos from Cloudinary, or upload photos and short video clips from your computer. Photos: up to 10 MB. Video clips: up to 50 MB. Add front, back and detail views. The first item is the main storefront preview. You can add up to 30 media items per design."}</p>
+              <div className="admin-editor-section-head"><div><p className="eyebrow">CLOUDINARY</p><h3>Design photos</h3></div><div className="admin-editor-image-actions"><CloudinaryMediaLibraryPicker onSelect={addCloudinaryImages} onError={setError} disabled={uploading || saving} remaining={30 - draft.images.length}/><label className="admin-outline-button admin-upload-label"><ImagePlus size={14}/> {uploading ? "UPLOADING…" : "UPLOAD PHOTOS"}<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple disabled={uploading || saving || draft.images.length >= 30} onChange={uploadImages}/></label></div></div>
+              <p className="admin-muted">Choose product photos from Cloudinary or upload photos from your computer. Add front, back and detail views. The first item is the main storefront preview. You can add up to 30 photos per design.</p>
               <div className="admin-product-image-grid">
                 {draft.images.map((image, index) => <div className="admin-product-image-tile" key={image.cloudinaryPublicId}>
                   {image.resourceType === "video" || /\/video\/upload\//.test(image.secureUrl) ? <video src={image.secureUrl} muted playsInline preload="metadata"/> : <Image src={image.secureUrl} alt={image.altText || "Product gallery image"} fill sizes="120px"/>}
                   <span>{index === 0 ? "MAIN PREVIEW" : (image.resourceType === "video" || /\/video\/upload\//.test(image.secureUrl) ? "VIDEO CLIP " : "PHOTO ") + (index + 1)}</span>
                   <button type="button" aria-label="Remove image from this draft" onClick={() => { if (image.id) setRemovedImageIds((current) => [...current, image.id]); update("images", draft.images.filter((_, i) => i !== index)); }}><Trash2 size={13}/></button>
                 </div>)}
-                {!draft.images.length && <div className="admin-gallery-empty"><ImagePlus size={22}/><span>No design photos or clips added</span></div>}
+                {!draft.images.length && <div className="admin-gallery-empty"><ImagePlus size={22}/><span>No design photos added</span></div>}
               </div>
             </div>
 

@@ -21,9 +21,7 @@ function normalizeMeasurementConfig(value, productType) {
   const allowedSleeves = ["SHORT", "LONG", "SLEEVELESS"];
   const sleeveStyle = allowedSleeves.includes(String(source.sleeveStyle || "").toUpperCase()) ? String(source.sleeveStyle).toUpperCase() : "LONG";
   const topSleeveStyle = allowedSleeves.includes(String(source.topSleeveStyle || "").toUpperCase()) ? String(source.topSleeveStyle).toUpperCase() : "LONG";
-  const displayMode = String(source.getReadyWithMeDisplayMode ?? source.readyWithMeDisplayMode ?? source.videoDisplayMode ?? "").trim().toUpperCase().replace(/[ -]+/g, "_");
-  const getReadyWithMeDisplayMode = ["VIDEO_ONLY", "VIDEO", "VIDEOONLY"].includes(displayMode) ? "VIDEO_ONLY" : "PRODUCT";
-  return productType === "SETS" ? { topSleeveStyle, getReadyWithMeDisplayMode } : { sleeveStyle, getReadyWithMeDisplayMode };
+  return productType === "SETS" ? { topSleeveStyle } : { sleeveStyle };
 }
 
 function normalizeVariants(value, productType) {
@@ -64,8 +62,8 @@ function normalizeImages(value) {
   return value.map((image, index) => {
     const cloudinaryPublicId = clean(image?.cloudinaryPublicId, 250);
     const secureUrl = clean(image?.secureUrl, 1000);
-    if (!cloudinaryPublicId || !secureUrl.startsWith("https://res.cloudinary.com/")) {
-      throw new Error("Product images must be secure Cloudinary assets.");
+    if (!cloudinaryPublicId || !secureUrl.startsWith("https://res.cloudinary.com/") || secureUrl.includes("/video/upload/")) {
+      throw new Error("Product images must be secure Cloudinary image assets. Get Ready With Me videos belong in the separate video library.");
     }
     return {
       cloudinaryPublicId,
@@ -142,10 +140,10 @@ export async function POST(request) {
         data: {
           name, slug, description, category, productType, measurementConfig, status,
           isFeatured: body.isFeatured === true,
-          supportsReadyMade: body.supportsReadyMade === true,
+          supportsReadyMade: false,
           supportsMadeToOrder: false,
           supportsMadeToMeasure: false,
-          supportsBespoke: body.supportsReadyMade !== true,
+          supportsBespoke: true,
           quoteRequiredForCustomRequest: body.quoteRequiredForCustomRequest !== false,
           productionLeadTimeMinDays: optionalDays(body.productionLeadTimeMinDays),
           productionLeadTimeMaxDays: optionalDays(body.productionLeadTimeMaxDays),
@@ -229,10 +227,10 @@ export async function PATCH(request) {
         data: {
           name, slug, description, category, productType, measurementConfig, status,
           isFeatured: body.isFeatured === true,
-          supportsReadyMade: body.supportsReadyMade === true,
+          supportsReadyMade: false,
           supportsMadeToOrder: false,
           supportsMadeToMeasure: false,
-          supportsBespoke: body.supportsReadyMade !== true,
+          supportsBespoke: true,
           quoteRequiredForCustomRequest: body.quoteRequiredForCustomRequest !== false,
           productionLeadTimeMinDays: Number.isInteger(Number(body.productionLeadTimeMinDays)) && Number(body.productionLeadTimeMinDays) >= 0 ? Number(body.productionLeadTimeMinDays) : null,
           productionLeadTimeMaxDays: Number.isInteger(Number(body.productionLeadTimeMaxDays)) && Number(body.productionLeadTimeMaxDays) >= 0 ? Number(body.productionLeadTimeMaxDays) : null,
@@ -307,5 +305,47 @@ export async function PATCH(request) {
     if (cause?.message === "CUSTOMIZATION_OPTION_NOT_FOUND") return error("A selected customisation option does not belong to this product.", 400);
     console.error("Product update failed:", cause);
     return error("The product could not be updated. Check the details and try again.", 500);
+  }
+}
+
+export async function DELETE(request) {
+  const access = await requireAppRole(roles);
+  if (access.status !== 200) return error("You are not authorised to manage the catalogue.", access.status);
+
+  let body;
+  try { body = await request.json(); } catch { return error("Invalid product request."); }
+  const id = clean(body?.id, 80);
+  if (!id) return error("Product ID is required.");
+
+  const current = await prisma.product.findUnique({
+    where: { id },
+    include: {
+      variants: { include: { _count: { select: { cartItems: true, orderItems: true, reservations: true, inventoryEvents: true } } } },
+      _count: { select: { orderItems: true, customFashionRequests: true, reviews: true } },
+    },
+  });
+  if (!current) return error("Product not found.", 404);
+
+  const hasVariantHistory = current.variants.some((variant) =>
+    variant._count.cartItems || variant._count.orderItems || variant._count.reservations || variant._count.inventoryEvents
+  );
+  if (current._count.orderItems || current._count.customFashionRequests || current._count.reviews || hasVariantHistory) {
+    return error("This product has linked orders, customer requests, reviews, cart items or stock history. Archive it instead to preserve those records.", 409);
+  }
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.productVariant.deleteMany({ where: { productId: id } });
+      await tx.productCustomizationOption.deleteMany({ where: { productId: id } });
+      await tx.productImage.deleteMany({ where: { productId: id } });
+      await tx.product.delete({ where: { id } });
+      await tx.adminAuditLog.create({
+        data: { actorId: access.user.id, action: "PRODUCT_DELETED", entityType: "Product", entityId: id, metadata: { name: current.name } },
+      });
+    });
+    return Response.json({ success: true }, { headers: { "Cache-Control": "no-store" } });
+  } catch (cause) {
+    console.error("Product deletion failed:", cause);
+    return error("The product could not be deleted. Archive it instead if it has related records.", 409);
   }
 }
