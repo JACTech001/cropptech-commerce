@@ -19,7 +19,6 @@ import ProductImageViewer from "../components/ProductImageViewer";
 import { CartLink } from "../components/CartProvider";
 import { CurrencySelector, ProductPrice } from "../components/CurrencyProvider";
 import AuthAccountControl from "../components/AuthAccountControl";
-import HeroCarousel from "./HeroCarousel";
 
 const collections = [
   { title: "The Men's Edit", description: "Distinctive styles and considered details.", href: "/shop?collection=men" },
@@ -218,13 +217,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         </section>
       )}
 
-      <HeroCarousel homepageMedia={homepageMedia} products={products} />
-
-      <section className="intro-strip" id="story">
-        <span>Discover your style. Make it your own.</span>
-      </section>
-
-      <section className="editorial-proof-showcase" aria-label="The CroppTech bespoke experience" style={{ position: "relative", overflow: "hidden" }}>
+      <section className="editorial-proof-showcase" aria-label="Bespoke design journey" style={{ position: "relative", overflow: "hidden" }}>
         {homepageMedia.editorial_showcase?.videoUrl && (
           <video
             className="editorial-proof-background"
@@ -247,12 +240,12 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         )}
         {homepageMedia.editorial_showcase?.videoUrl && <div className="editorial-proof-shade" aria-hidden="true" style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, rgba(0,0,0,.76), rgba(0,0,0,.28))", zIndex: 1 }} />}
         <div className="editorial-proof-content" style={{ position: "relative", zIndex: 2 }}>
-          <p className="eyebrow">THE CROPPTECH EXPERIENCE</p>
           <h2>Bespoke, shaped<br /><em>around you.</em></h2>
           <p className="editorial-proof-intro">A more personal way to choose your style, refine the details and get your fit.</p>
           <div className="editorial-proof-stats">
-            <div><strong>03</strong><span>Considered steps</span></div>
-            <div><strong>01</strong><span>Personal design journey</span></div>
+            <div><strong>Your style</strong><span>Begin with a design that feels like you.</span></div>
+            <div><strong>Your details</strong><span>Personalise the finishing touches that matter.</span></div>
+            <div><strong>Your fit</strong><span>Share your measurements for a considered finish.</span></div>
           </div>
         </div>
       </section>
