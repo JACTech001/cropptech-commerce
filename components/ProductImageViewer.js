@@ -43,7 +43,7 @@ export default function ProductImageViewer({ src, alt, className = "", sizes = "
           {isVideo ? <video src={src} className="product-image-video" muted autoPlay loop playsInline preload="metadata" aria-label={alt}/> : <Image src={src} alt={alt} fill sizes={sizes} style={{ objectFit: imageFit }} />}
           <span className="product-image-view-label" aria-hidden="true">VIEW FULL IMAGE</span>
         </button>
-        {productHref && <button type="button" className="product-image-card-copy" onClick={(event) => { event.stopPropagation(); void copyProductLink(); }} aria-label={`Copy product link for ${alt}`}><Copy size={13}/>{copyStatus || "COPY LINK"}</button>}
+        {productHref && <button type="button" className="product-image-card-copy media-copy-icon" onClick={(event) => { event.stopPropagation(); void copyProductLink(); }} aria-label={copyStatus === "COPIED" ? `Product link copied for ${alt}` : `Copy product link for ${alt}`} title={copyStatus || "Copy product link"}><Copy size={17}/></button>}
       </div>
       {open && <div className="product-image-lightbox" role="dialog" aria-modal="true" aria-label={`Full image of ${alt}`} onClick={() => setOpen(false)}>
         <button type="button" className="product-image-lightbox-close" onClick={() => setOpen(false)} aria-label="Close full image"><X size={22}/></button>
