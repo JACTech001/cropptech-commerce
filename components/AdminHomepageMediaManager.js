@@ -421,7 +421,7 @@ export default function AdminHomepageMediaManager() {
                 
               </details>}
               {item?.url ? <><div className="admin-home-media-current"><Check size={13}/> Custom image selected</div>{slot.key !== "hero_main" && <div className="admin-home-media-display-controls"><label>Image display<select value={item.fitMode || "cover"} onChange={(event) => setMedia((current) => ({ ...current, [slot.key]: { ...current[slot.key], fitMode: event.target.value } }))}><option value="cover">Fill frame · may crop edges</option><option value="contain">Show full image · no cropping</option></select></label><label>Image focus<select value={item.position || "center center"} onChange={(event) => setMedia((current) => ({ ...current, [slot.key]: { ...current[slot.key], position: event.target.value } }))}><option value="center center">Centre</option><option value="center top">Top</option><option value="center bottom">Bottom</option><option value="left center">Left</option><option value="right center">Right</option></select></label></div>}</> : <div className="admin-home-media-card-meta-placeholder" aria-hidden="true" />}
-              <div className="admin-home-media-card-actions">
+              {slot.key !== "editorial_showcase" && <div className="admin-home-media-card-actions">
                 <CloudinaryMediaLibraryPicker
                   remaining={1}
                   onSelect={(assets) => assignImage(slot.key, assets[0])}
@@ -432,7 +432,7 @@ export default function AdminHomepageMediaManager() {
                 </button>
                 <input ref={(node) => { fileRefs.current[slot.key] = node; }} type="file" accept="image/*" hidden onChange={(event) => uploadImage(slot.key, event.target.files?.[0])}/>
                 {item?.url && <button type="button" className="admin-icon-button" onClick={() => setMedia((current) => { const next = { ...current }; delete next[slot.key]; return next; })} aria-label={"Use default image for " + slot.title} title="Use default storefront image"><Trash2 size={15}/></button>}
-              </div>
+              </div>}
             </article>
           );
         })}
