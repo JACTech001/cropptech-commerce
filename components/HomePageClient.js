@@ -11,6 +11,7 @@ import {
   Headset,
   X,
   Music2,
+  Copy,
 } from "lucide-react";
 import ProductImageViewer from "../components/ProductImageViewer";
 import { CartLink } from "../components/CartProvider";
@@ -39,6 +40,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
   const [newsletterMessage, setNewsletterMessage] = useState("");
   const [products, setProducts] = useState([]);
   const [getReadyVideos, setGetReadyVideos] = useState([]);
+  const [videoCopyStatus, setVideoCopyStatus] = useState({});
   const [featuredSelectionConfigured, setFeaturedSelectionConfigured] = useState(false);
   const [productsLoading, setProductsLoading] = useState(true);
   const [productsError, setProductsError] = useState("");
@@ -114,6 +116,15 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
   const searchResults = searchQuery.trim()
     ? eligibleHomepageProducts.filter((product) => [product.name, product.category, product.audience, product.tone].some((value) => value.toLowerCase().includes(searchQuery.trim().toLowerCase())))
     : eligibleHomepageProducts;
+
+  async function copyVideoLink(video) {
+    try {
+      await navigator.clipboard.writeText(video.secureUrl);
+      setVideoCopyStatus((current) => ({ ...current, [video.id]: "COPIED" }));
+    } catch {
+      setVideoCopyStatus((current) => ({ ...current, [video.id]: "FAILED" }));
+    }
+  }
 
   function requestUpdates(event) {
     event.preventDefault();
@@ -205,6 +216,24 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
       <section className="intro-strip" id="story">
         <span>Discover your style. Make it your own.</span>
       </section>
+
+      {getReadyVideos.length > 0 && (
+        <section className="get-ready-section section-pad" aria-labelledby="get-ready-heading">
+          <div className="section-heading">
+            <div><p className="eyebrow">GET READY WITH ME</p><h2 id="get-ready-heading">See the style<br /><em>come together.</em></h2></div>
+          </div>
+          <div className="get-ready-grid">
+            {getReadyVideos.map((video) => (
+              <div className="get-ready-card" key={video.id}>
+                <div className="get-ready-video-frame">
+                  <video data-get-ready-video src={video.secureUrl} muted autoPlay loop playsInline controls preload="metadata" aria-label="Get Ready With Me video" />
+                  <button type="button" className="media-copy-icon" onClick={() => void copyVideoLink(video)} aria-label={videoCopyStatus[video.id] === "COPIED" ? "Video link copied" : "Copy video link"} title={videoCopyStatus[video.id] || "Copy video link"}><Copy size={17}/></button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <nav className="mobile-home-shortcuts" aria-label="Shop shortcuts">
         <Link href="/shop">Shop all</Link>
@@ -309,23 +338,6 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         </div>
         <p className="moodboard-note">Select an outfit to view its design, explore the gallery and customise it to your preferences.</p>
       </section>
-
-      {getReadyVideos.length > 0 && (
-        <section className="get-ready-section section-pad" aria-labelledby="get-ready-heading">
-          <div className="section-heading">
-            <div><p className="eyebrow">GET READY WITH ME</p><h2 id="get-ready-heading">See the style<br /><em>come together.</em></h2></div>
-          </div>
-          <div className="get-ready-grid">
-            {getReadyVideos.map((video) => (
-              <div className="get-ready-card" key={video.id}>
-                <div className="get-ready-video-frame">
-                  <video data-get-ready-video src={video.secureUrl} muted autoPlay loop playsInline controls preload="metadata" aria-label="Get Ready With Me video" />
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
 
       <section className="category-section section-pad" id="categories">
         <div className="section-heading category-heading">
