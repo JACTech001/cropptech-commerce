@@ -21,7 +21,7 @@ export default function ShopPage() {
   const [sort, setSort] = useState("default");
   const [products, setProducts] = useState([]);
   const [readyVideos, setReadyVideos] = useState([]);
-  const [readyVideosLoading, setReadyVideosLoading] = useState(true);
+  const [readyVideosLoading, setReadyVideosLoading] = useState(true);\n  const [homepageMedia, setHomepageMedia] = useState({});
   const [catalogueLoading, setCatalogueLoading] = useState(true);
   const modeProducts = useMemo(() => products.filter((product) => shopMode === "ready-to-wear" ? product.supportsReadyMade && product.images?.some((media) => media.resourceType === "video" || /\/video\/upload\//.test(media.url || "")) : product.supportsBespoke), [products, shopMode]);
   const categories = useMemo(() => ["All categories", ...new Set(modeProducts.map((product) => product.category).filter(Boolean).sort())], [modeProducts]);
@@ -106,6 +106,10 @@ export default function ShopPage() {
           <CartLink className="shop-cart-link" />
         </div>
       </header>
+      {homepageMedia.hero_main?.videoUrl && <section className="shop-cinematic-showcase" aria-label="CroppTech fashion film">
+        <video src={homepageMedia.hero_main.videoUrl} autoPlay muted loop playsInline preload="metadata" aria-label="CroppTech fashion film" style={{ width: "100%", height: "auto", display: "block", aspectRatio: homepageMedia.hero_main.videoWidth && homepageMedia.hero_main.videoHeight ? `${homepageMedia.hero_main.videoWidth} / ${homepageMedia.hero_main.videoHeight}` : "16 / 9" }} />
+        <div className="shop-cinematic-caption"><p className="eyebrow">CROPPTECH / IN MOTION</p><h2>Style is in<br/><em>the details.</em></h2><Link href="/shop?mode=bespoke" className="light-button">EXPLORE BESPOKE <ArrowUpRight size={16}/></Link></div>
+      </section>}
       <section className="shop-hero">
         <div>
           <p className="eyebrow">CROPPTECH / THE COLLECTION</p>
