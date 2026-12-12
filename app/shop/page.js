@@ -21,7 +21,8 @@ export default function ShopPage() {
   const [sort, setSort] = useState("default");
   const [products, setProducts] = useState([]);
   const [readyVideos, setReadyVideos] = useState([]);
-  const [readyVideosLoading, setReadyVideosLoading] = useState(true);\n  const [homepageMedia, setHomepageMedia] = useState({});
+  const [readyVideosLoading, setReadyVideosLoading] = useState(true);
+  const [homepageMedia, setHomepageMedia] = useState({});
   const [catalogueLoading, setCatalogueLoading] = useState(true);
   const modeProducts = useMemo(() => products.filter((product) => shopMode === "ready-to-wear" ? product.supportsReadyMade && product.images?.some((media) => media.resourceType === "video" || /\/video\/upload\//.test(media.url || "")) : product.supportsBespoke), [products, shopMode]);
   const categories = useMemo(() => ["All categories", ...new Set(modeProducts.map((product) => product.category).filter(Boolean).sort())], [modeProducts]);
