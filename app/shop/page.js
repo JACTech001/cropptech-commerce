@@ -137,6 +137,22 @@ export default function ShopPage() {
           <p>{shopMode === "ready-to-wear" ? "Explore the collection in motion." : "Explore designs. Customise your look. Wear it your way."}</p>
         </div>
       </section>
+      {shopMode === "bespoke" && !readyVideosLoading && readyVideos.length > 0 && (
+        <section className="shop-ready-video-library" aria-labelledby="shop-ready-video-heading" style={{ padding: "32px 5vw 48px" }}>
+          <div style={{ marginBottom: 22 }}>
+            <p className="eyebrow">GET READY WITH ME</p>
+            <h2 id="shop-ready-video-heading">Style in motion.</h2>
+          </div>
+          <div className="shop-ready-video-library-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: 16 }}>
+            {readyVideos.map((video) => (
+              <div className="shop-ready-video-only" key={video.id} style={{ minWidth: 0, overflow: "hidden", background: "#080808", position: "relative" }}>
+                <video src={video.secureUrl} muted autoPlay loop playsInline preload="metadata" aria-label="Get Ready With Me video" style={{ display: "block", width: "100%", height: "auto", objectFit: "contain" }} />
+                <button type="button" className="media-copy-icon" onClick={() => void copyReadyVideoLink(video)} aria-label={videoCopyStatus[video.id] === "COPIED" ? "Video link copied" : "Copy video link"} title={videoCopyStatus[video.id] || "Copy video link"}><Copy size={17}/></button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
       <section className="shop-catalogue">
         <div className="shop-mode-switch" role="group" aria-label="Choose your shopping experience">
           <button type="button" className={shopMode === "ready-to-wear" ? "active" : ""} aria-pressed={shopMode === "ready-to-wear"} onClick={() => chooseShopMode("ready-to-wear")}><strong>GET READY WITH ME</strong><span>Watch the collection in motion</span></button>
