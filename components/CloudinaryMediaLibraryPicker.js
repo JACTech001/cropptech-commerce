@@ -94,7 +94,7 @@ export default function CloudinaryMediaLibraryPicker({ onSelect, disabled = fals
                 format: asset.format,
               }));
             if (!assets.length) {
-              onError?.("No supported images were selected from Cloudinary.");
+              onError?.(`No supported ${resourceType === "video" ? "videos" : "images"} were selected from Cloudinary.`);
               return;
             }
             onSelect(assets);
