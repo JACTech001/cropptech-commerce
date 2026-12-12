@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Images } from "lucide-react";
+import { Film, Images } from "lucide-react";
 
 const MEDIA_LIBRARY_SCRIPT = "https://media-library.cloudinary.com/global/all.js";
 let mediaLibraryPromise = null;
@@ -44,7 +44,7 @@ function loadCloudinaryMediaLibrary() {
   return mediaLibraryPromise;
 }
 
-export default function CloudinaryMediaLibraryPicker({ onSelect, disabled = false, remaining = 30, onError }) {
+export default function CloudinaryMediaLibraryPicker({ onSelect, disabled = false, remaining = 30, onError, resourceType = "image", signatureEndpoint = "/api/admin/products/upload-signature" }) {
   const [scriptReady, setScriptReady] = useState(
     () => typeof window !== "undefined" && Boolean(window.cloudinary?.openMediaLibrary)
   );
@@ -65,7 +65,7 @@ export default function CloudinaryMediaLibraryPicker({ onSelect, disabled = fals
     try {
       await loadCloudinaryMediaLibrary();
       setScriptReady(true);
-      const response = await fetch("/api/admin/products/upload-signature", {
+      const response = await fetch(signatureEndpoint, {
         method: "POST",
         cache: "no-store",
       });
@@ -76,15 +76,15 @@ export default function CloudinaryMediaLibraryPicker({ onSelect, disabled = fals
         {
           cloud_name: config.cloudName,
           api_key: config.apiKey,
-          folder: { path: config.folder, resource_type: "image" },
+          folder: { path: config.folder, resource_type: resourceType },
           multiple: true,
           max_files: Math.min(remaining, 30),
-          insert_caption: "ADD SELECTED IMAGES",
+          insert_caption: resourceType === "video" ? "ADD SELECTED VIDEOS" : "ADD SELECTED IMAGES",
         },
         {
           insertHandler: (data) => {
             const assets = (data?.assets || [])
-              .filter((asset) => asset.resource_type === "image" && asset.secure_url && asset.public_id)
+              .filter((asset) => asset.resource_type === resourceType && asset.secure_url && asset.public_id)
               .map((asset) => ({
                 cloudinaryPublicId: asset.public_id,
                 secureUrl: asset.secure_url,
@@ -94,7 +94,7 @@ export default function CloudinaryMediaLibraryPicker({ onSelect, disabled = fals
                 format: asset.format,
               }));
             if (!assets.length) {
-              onError?.("No supported images were selected from Cloudinary.");
+              onError?.(`No supported ${resourceType === "video" ? "videos" : "images"} were selected from Cloudinary.`);
               return;
             }
             onSelect(assets);
@@ -114,9 +114,9 @@ export default function CloudinaryMediaLibraryPicker({ onSelect, disabled = fals
       className="admin-outline-button"
       onClick={openLibrary}
       disabled={disabled || opening || !scriptReady || remaining < 1}
-      title={remaining < 1 ? "This position has reached its image limit." : "Browse images already stored in Cloudinary"}
+      title={remaining < 1 ? "This position has reached its media limit." : `Browse ${resourceType === "video" ? "videos" : "images"} already stored in Cloudinary` }
     >
-      <Images size={14} />
+      {resourceType === "video" ? <Film size={14} /> : <Images size={14} />}
       {opening ? "OPENING CLOUDINARY…" : scriptReady ? "CHOOSE FROM CLOUDINARY" : "LOADING CLOUDINARY…"}
     </button>
   );
