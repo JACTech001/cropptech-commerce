@@ -104,7 +104,7 @@ export default function AdminHomepageMediaManager() {
 
   async function uploadStorefrontVideo(file) {
     if (!file) return;
-    if (!/^video\\/(mp4|quicktime|webm)$/.test(file.type) || file.size > 50 * 1024 * 1024) {
+    if (!/^video\/(mp4|quicktime|webm)$/.test(file.type) || file.size > 50 * 1024 * 1024) {
       setError("Choose an MP4, MOV or WebM video up to 50 MB.");
       return;
     }
