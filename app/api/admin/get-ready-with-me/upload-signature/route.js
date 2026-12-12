@@ -1,3 +1,27 @@
 import { v2 as cloudinary } from "cloudinary";
 import { requireAppRole } from "../../../../../lib/auth/user";
-export async function POST(){const access=await requireAppRole(["ADMIN","SUPER_ADMIN"]);if(access.status!==200)return Response.json({error:"Not authorised."},{status:access.status});const cloudName=process.env.CLOUDINARY_CLOUD_NAME,apiKey=process.env.CLOUDINARY_API_KEY,apiSecret=process.env.CLOUDINARY_API_SECRET;if(!cloudName||!apiKey||!apiSecret)return Response.json({error:"Cloudinary upload is not configured."},{status:503});const timestamp=Math.floor(Date.now()/1000),folder="cropptech get ready with me",allowed_formats="mp4,mov,webm",signature=cloudinary.utils.api_sign_request({timestamp,folder,allowed_formats},apiSecret);return Response.json({cloudName,apiKey,timestamp,folder,allowed_formats,signature},{headers:{"Cache-Control":"no-store"}});}
+
+function jsonError(message, status = 400) {
+  return Response.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
+}
+
+export async function POST() {
+  const access = await requireAppRole(["ADMIN", "SUPER_ADMIN"]);
+  if (access.status !== 200) return jsonError("You are not authorised to upload videos.", access.status);
+
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+  const apiKey = process.env.CLOUDINARY_API_KEY;
+  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  if (!cloudName || !apiKey || !apiSecret) {
+    return jsonError("Cloudinary is not configured. Add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET to the server environment.", 503);
+  }
+
+  const timestamp = Math.floor(Date.now() / 1000);
+  const folder = "cropptech get ready with me";
+  const allowed_formats = "mp4,mov,webm";
+  const signature = cloudinary.utils.api_sign_request({ timestamp, folder, allowed_formats }, apiSecret);
+
+  return Response.json({ cloudName, apiKey, timestamp, folder, allowed_formats, signature }, {
+    headers: { "Cache-Control": "no-store" },
+  });
+}
