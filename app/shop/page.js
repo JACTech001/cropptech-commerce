@@ -49,6 +49,15 @@ export default function ShopPage() {
   }, []);
 
   useEffect(() => {
+    let active = true;
+    fetch("/api/homepage-media", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : { media: {} })
+      .then((data) => { if (active) setHomepageMedia(data.media || {}); })
+      .catch(() => { if (active) setHomepageMedia({}); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const mode = (params.get("mode") || "bespoke").toLowerCase();
     if (mode === "ready-to-wear" || mode === "bespoke") startTransition(() => setShopMode(mode));
