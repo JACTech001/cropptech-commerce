@@ -160,6 +160,7 @@ export default function AdminHomepageMediaManager() {
   }
 
   const assignedSlotCount = SLOTS.filter((slot) => Boolean(media[slot.key]?.url)).length + (media.hero_main?.videoUrl ? 1 : 0) + (media.editorial_showcase?.videoUrl ? 1 : 0);
+  const totalMediaPositions = SLOTS.length + 2;
   const hasChanges = JSON.stringify(media) !== JSON.stringify(savedMedia);
 
   if (loading) return <div className="admin-home-media-loading"><LoaderCircle size={18} /> Loading Store Front Studio…</div>;
@@ -167,7 +168,7 @@ export default function AdminHomepageMediaManager() {
   return (
     <section className="admin-home-media">
       <div className="admin-home-media-toolbar">
-        <div><strong>{assignedSlotCount} of {SLOTS.length} media positions assigned</strong><span>Unassigned positions remain blank until you assign media.</span></div>
+        <div><strong>{assignedSlotCount} of {totalMediaPositions} media positions assigned</strong><span>Unassigned positions remain blank until you assign media.</span></div>
         <div className="admin-home-media-actions">
           <button type="button" className="admin-outline-button" onClick={resetChanges} disabled={!hasChanges || saving}><RotateCcw size={14}/> DISCARD</button>
           <button type="button" className="admin-primary-button" onClick={saveChanges} disabled={!hasChanges || saving}>{saving ? <LoaderCircle size={15} className="admin-spin"/> : <Save size={15}/>} SAVE CHANGES</button>
@@ -189,7 +190,7 @@ export default function AdminHomepageMediaManager() {
               ["both", "Both"],
               ["library", "Save to Cloudinary only"],
             ].map(([value, label]) => <label key={value}><input type="radio" name="storefront-video-placement" value={value} checked={videoPlacement === value} onChange={() => setVideoPlacement(value)}/> {label}</label>)}
-            <CloudinaryMediaLibraryPicker remaining={1} resourceType="video" signatureEndpoint="/api/admin/homepage-media/video-upload-signature" onSelect={(assets) => assignStorefrontVideo(assets[0])} onError={setError}/>
+            <CloudinaryMediaLibraryPicker remaining={1} resourceType="video" browseAll signatureEndpoint="/api/admin/homepage-media/video-upload-signature" onSelect={(assets) => assignStorefrontVideo(assets[0])} onError={setError}/>
             <button type="button" className="admin-outline-button" onClick={() => videoRef.current?.click()} disabled={uploadingKey === "storefront-video"}>{uploadingKey === "storefront-video" ? <LoaderCircle size={14} className="admin-spin"/> : <Upload size={14}/>} UPLOAD VIDEO</button>
             <input ref={videoRef} type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" hidden onChange={(event) => uploadStorefrontVideo(event.target.files?.[0])}/>
           </div>

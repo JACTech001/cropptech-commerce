@@ -44,16 +44,12 @@ function loadCloudinaryMediaLibrary() {
   return mediaLibraryPromise;
 }
 
-export default function CloudinaryMediaLibraryPicker({ onSelect, disabled = false, remaining = 30, onError, resourceType = "image", signatureEndpoint = "/api/admin/products/upload-signature" }) {
-  const [scriptReady, setScriptReady] = useState(
-    () => typeof window !== "undefined" && Boolean(window.cloudinary?.openMediaLibrary)
-  );
+export default function CloudinaryMediaLibraryPicker({ onSelect, disabled = false, remaining = 30, onError, resourceType = "image", signatureEndpoint = "/api/admin/products/upload-signature", browseAll = false }) {
   const [opening, setOpening] = useState(false);
 
   useEffect(() => {
     let active = true;
     loadCloudinaryMediaLibrary()
-      .then(() => { if (active) setScriptReady(true); })
       .catch((cause) => { if (active) onError?.(cause.message); });
     return () => { active = false; };
   }, [onError]);
@@ -64,7 +60,6 @@ export default function CloudinaryMediaLibraryPicker({ onSelect, disabled = fals
     onError?.("");
     try {
       await loadCloudinaryMediaLibrary();
-      setScriptReady(true);
       const response = await fetch(signatureEndpoint, {
         method: "POST",
         cache: "no-store",
@@ -76,7 +71,7 @@ export default function CloudinaryMediaLibraryPicker({ onSelect, disabled = fals
         {
           cloud_name: config.cloudName,
           api_key: config.apiKey,
-          folder: config.folder ? { path: config.folder, resource_type: resourceType } : { resource_type: resourceType },
+          ...(browseAll ? {} : { folder: config.folder ? { path: config.folder, resource_type: resourceType } : { resource_type: resourceType } }),
           multiple: true,
           max_files: Math.min(remaining, 30),
           insert_caption: resourceType === "video" ? "ADD SELECTED VIDEOS" : "ADD SELECTED IMAGES",
@@ -113,11 +108,11 @@ export default function CloudinaryMediaLibraryPicker({ onSelect, disabled = fals
       type="button"
       className="admin-outline-button"
       onClick={openLibrary}
-      disabled={disabled || opening || !scriptReady || remaining < 1}
+      disabled={disabled || opening || remaining < 1}
       title={remaining < 1 ? "This position has reached its media limit." : `Browse ${resourceType === "video" ? "videos" : "images"} already stored in Cloudinary` }
     >
       {resourceType === "video" ? <Film size={14} /> : <Images size={14} />}
-      {opening ? "OPENING CLOUDINARY…" : scriptReady ? "CHOOSE FROM CLOUDINARY" : "LOADING CLOUDINARY…"}
+      {opening ? "OPENING CLOUDINARY…" : "CHOOSE FROM CLOUDINARY"}
     </button>
   );
 }
