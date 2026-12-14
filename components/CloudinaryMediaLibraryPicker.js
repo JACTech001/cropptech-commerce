@@ -45,15 +45,11 @@ function loadCloudinaryMediaLibrary() {
 }
 
 export default function CloudinaryMediaLibraryPicker({ onSelect, disabled = false, remaining = 30, onError, resourceType = "image", signatureEndpoint = "/api/admin/products/upload-signature", browseAll = false }) {
-  const [scriptReady, setScriptReady] = useState(
-    () => typeof window !== "undefined" && Boolean(window.cloudinary?.openMediaLibrary)
-  );
   const [opening, setOpening] = useState(false);
 
   useEffect(() => {
     let active = true;
     loadCloudinaryMediaLibrary()
-      .then(() => { if (active) setScriptReady(true); })
       .catch((cause) => { if (active) onError?.(cause.message); });
     return () => { active = false; };
   }, [onError]);
@@ -64,7 +60,6 @@ export default function CloudinaryMediaLibraryPicker({ onSelect, disabled = fals
     onError?.("");
     try {
       await loadCloudinaryMediaLibrary();
-      setScriptReady(true);
       const response = await fetch(signatureEndpoint, {
         method: "POST",
         cache: "no-store",
