@@ -218,35 +218,37 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         </section>
       )}
 
-      <section className="editorial-proof-showcase" aria-label="Bespoke design journey" style={{ position: "relative", overflow: "hidden" }}>
-        {homepageMedia.editorial_showcase?.videoUrl && (
-          <video
-            className="editorial-proof-background"
-            src={homepageMedia.editorial_showcase.videoUrl}
-            muted
-            autoPlay
-            loop
-            playsInline
-            preload="metadata"
-            aria-hidden="true"
-            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", zIndex: 0 }}
-          />
-        )}
-        {homepageMedia.editorial_showcase?.url && !homepageMedia.editorial_showcase?.videoUrl && (
-          <div className="editorial-proof-background-image" style={{
-            backgroundImage: `url("${homepageMedia.editorial_showcase.url}")`,
-            backgroundSize: "cover",
-            backgroundPosition: homepageMedia.editorial_showcase.position || "center center",
-          }} aria-hidden="true" />
-        )}
-        {homepageMedia.editorial_showcase?.videoUrl && <div className="editorial-proof-shade" aria-hidden="true" style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, rgba(0,0,0,.76), rgba(0,0,0,.28))", zIndex: 1 }} />}
-        <div className="editorial-proof-content" style={{ position: "relative", zIndex: 2 }}>
-          <h2>Bespoke, shaped<br /><em>around you.</em></h2>
-          <p className="editorial-proof-intro">A more personal way to choose your style, refine the details and get your fit.</p>
-          <div className="editorial-proof-stats">
-            <div><strong>Your style</strong><span>Begin with a design that feels like you.</span></div>
-            <div><strong>Your details</strong><span>Personalise the finishing touches that matter.</span></div>
-            <div><strong>Your fit</strong><span>Share your measurements for a considered finish.</span></div>
+      <section className="editorial-proof-showcase" aria-label="Bespoke design journey">
+        <div className="editorial-proof-layout">
+          <div className="editorial-proof-content">
+            <h2>Bespoke, shaped<br /><em>around you.</em></h2>
+            <p className="editorial-proof-intro">A more personal way to choose your style, refine the details and get your fit.</p>
+            <div className="editorial-proof-stats">
+              <div><strong>Your style</strong><span>Begin with a design that feels like you.</span></div>
+              <div><strong>Your details</strong><span>Personalise the finishing touches that matter.</span></div>
+              <div><strong>Your fit</strong><span>Share your measurements for a considered finish.</span></div>
+            </div>
+          </div>
+          <div className="editorial-proof-media">
+            {homepageMedia.editorial_showcase?.videoUrl ? (
+              <video
+                src={homepageMedia.editorial_showcase.videoUrl}
+                muted
+                autoPlay
+                loop
+                playsInline
+                preload="metadata"
+                aria-label="CroppTech editorial fashion film"
+              />
+            ) : homepageMedia.editorial_showcase?.url ? (
+              <Image
+                src={homepageMedia.editorial_showcase.url}
+                alt={homepageMedia.editorial_showcase.altText || "CroppTech editorial fashion"}
+                width={homepageMedia.editorial_showcase.width || 1200}
+                height={homepageMedia.editorial_showcase.height || 900}
+                unoptimized
+              />
+            ) : null}
           </div>
         </div>
       </section>
