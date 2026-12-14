@@ -7959,7 +7959,14 @@ html[data-customer-theme="dark"] .product-image-lightbox .product-image-lightbox
   overflow: hidden;
   background: #080808;
 }
-.editorial-proof-media video,
+.editorial-proof-media video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 720px;
+  object-fit: contain;
+  background: #080808;
+}
 .editorial-proof-media img {
   display: block;
   width: 100%;
@@ -7979,6 +7986,6 @@ html[data-customer-theme="dark"] .product-image-lightbox .product-image-lightbox
     grid-template-columns: minmax(100px, .7fr) minmax(0, 1fr);
     padding: 11px 0;
   }
-  .editorial-proof-media video,
+  .editorial-proof-media video { aspect-ratio: auto; max-height: none; object-fit: contain; }
   .editorial-proof-media img { aspect-ratio: 4 / 3; max-height: none; }
 }
