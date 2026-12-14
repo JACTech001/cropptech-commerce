@@ -7899,3 +7899,86 @@ html[data-customer-theme="dark"] .product-image-lightbox .product-image-lightbox
   .collection-editorial-copy span { font-size: 20px; }
   .collection-editorial-copy p { font-size: 11px; margin-top: 6px; }
 }
+
+
+/* Editorial showcase: compact copy beside a wider fashion film. */
+.editorial-proof-showcase {
+  min-height: 0;
+  padding: clamp(42px, 6vw, 84px) clamp(22px, 5vw, 76px);
+  background: #111;
+  color: #fff;
+}
+.editorial-proof-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, .78fr) minmax(0, 1.42fr);
+  align-items: center;
+  gap: clamp(28px, 4.5vw, 72px);
+  width: min(100%, 1600px);
+  margin: 0 auto;
+}
+.editorial-proof-content {
+  width: 100%;
+  max-width: 590px;
+  margin: 0;
+  padding: 0;
+}
+.editorial-proof-content h2 {
+  max-width: 560px;
+  font-size: clamp(42px, 4.8vw, 76px);
+}
+.editorial-proof-intro {
+  max-width: 390px;
+  margin: 22px 0 30px;
+}
+.editorial-proof-stats {
+  grid-template-columns: minmax(0, 1fr);
+  border-top-color: rgba(255,255,255,.35);
+}
+.editorial-proof-stats > div,
+.editorial-proof-stats > div + div {
+  grid-template-columns: minmax(105px, .7fr) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+  padding: 13px 0;
+  border-left: 0;
+}
+.editorial-proof-stats > div + div {
+  border-top: 1px solid rgba(255,255,255,.2);
+}
+.editorial-proof-stats strong {
+  font-size: clamp(17px, 1.5vw, 22px);
+  letter-spacing: -.02em;
+}
+.editorial-proof-stats span {
+  font-size: 11px;
+  line-height: 1.5;
+}
+.editorial-proof-media {
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+  background: #080808;
+}
+.editorial-proof-media video,
+.editorial-proof-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 720px;
+  aspect-ratio: 16 / 11;
+  object-fit: cover;
+}
+@media (max-width: 760px) {
+  .editorial-proof-showcase { padding: 38px 6% 46px; }
+  .editorial-proof-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .editorial-proof-content { max-width: none; }
+  .editorial-proof-content h2 { font-size: clamp(42px, 10vw, 66px); }
+  .editorial-proof-intro { margin: 18px 0 24px; }
+  .editorial-proof-stats > div,
+  .editorial-proof-stats > div + div {
+    grid-template-columns: minmax(100px, .7fr) minmax(0, 1fr);
+    padding: 11px 0;
+  }
+  .editorial-proof-media video,
+  .editorial-proof-media img { aspect-ratio: 4 / 3; max-height: none; }
+}
