@@ -30,6 +30,7 @@ export default function AdminHomepageMediaManager() {
   const fileRefs = useRef({});
   const videoRef = useRef(null);
   const [videoPlacement, setVideoPlacement] = useState("both");
+  const [pendingStorefrontVideo, setPendingStorefrontVideo] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -85,21 +86,79 @@ export default function AdminHomepageMediaManager() {
     }
   }
 
-  function assignStorefrontVideo(asset) {
-    if (videoPlacement === "library") {
+  async function assignStorefrontVideo(asset, targetPlacement = videoPlacement) {
+    if (targetPlacement === "library") {
       setNotice("Video is available in your Cloudinary library and has not been assigned to the storefront.");
       setError("");
-      return;
+      return false;
     }
+    if (!asset?.secureUrl || !asset?.cloudinaryPublicId) {
+      setError("Cloudinary did not return a complete video asset. Nothing was assigned.");
+      setNotice("");
+      return false;
+    }
+
     const video = { videoUrl: asset.secureUrl, videoPublicId: asset.cloudinaryPublicId, videoWidth: asset.width || 0, videoHeight: asset.height || 0 };
-    setMedia((current) => {
-      const next = { ...current };
-      if (videoPlacement === "shop" || videoPlacement === "both") next.hero_main = { ...(next.hero_main || {}), ...video };
-      if (videoPlacement === "editorial" || videoPlacement === "both") next.editorial_showcase = { ...(next.editorial_showcase || {}), ...video };
-      return next;
-    });
-    setNotice("Video assigned to the selected storefront position(s). Save changes to publish.");
+    const next = { ...media };
+    if (targetPlacement === "shop" || targetPlacement === "both") next.hero_main = { ...(next.hero_main || {}), ...video };
+    if (targetPlacement === "editorial" || targetPlacement === "both") next.editorial_showcase = { ...(next.editorial_showcase || {}), ...video };
+    const expectedSlots = [
+      ...(targetPlacement === "shop" || targetPlacement === "both" ? ["hero_main"] : []),
+      ...(targetPlacement === "editorial" || targetPlacement === "both" ? ["editorial_showcase"] : []),
+    ];
+
+    setPendingStorefrontVideo({ asset, placement: targetPlacement });
+    setSaving(true);
     setError("");
+    setNotice("Saving video assignment…");
+    try {
+      const response = await fetch("/api/admin/homepage-media", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        cache: "no-store",
+        body: JSON.stringify({ media: { ...next, hero_slides: (Array.isArray(next.hero_slides) ? next.hero_slides : []).filter((slide) => slide.url) } }),
+      });
+      const responseText = await response.text();
+      let data = {};
+      if (responseText) {
+        try { data = JSON.parse(responseText); }
+        catch { throw new Error(`The server returned an invalid response while saving the video (HTTP ${response.status}). The video remains available in Cloudinary; retry the assignment.`); }
+      }
+      if (!response.ok || !data.media) {
+        throw new Error(data.error || `The video assignment was not saved (HTTP ${response.status}). The video remains available in Cloudinary; retry the assignment.`);
+      }
+      for (const slot of expectedSlots) {
+        if (data.media?.[slot]?.videoPublicId !== video.videoPublicId) {
+          throw new Error("The server did not confirm the video assignment. The video remains in Cloudinary; retry the assignment.");
+        }
+      }
+
+      // Read the saved record back before reporting success. This catches stale or
+      // incomplete responses instead of telling the admin that an unsaved video is live.
+      const verifyResponse = await fetch("/api/admin/homepage-media", { cache: "no-store" });
+      const verifyText = await verifyResponse.text();
+      let verified = {};
+      if (verifyText) {
+        try { verified = JSON.parse(verifyText); }
+        catch { throw new Error("The save response could not be verified. The video remains in Cloudinary; retry the assignment."); }
+      }
+      if (!verifyResponse.ok || !verified.media || expectedSlots.some((slot) => verified.media?.[slot]?.videoPublicId !== video.videoPublicId)) {
+        throw new Error("The video assignment could not be verified in the saved storefront settings. The video remains in Cloudinary; retry the assignment.");
+      }
+
+      setMedia(verified.media);
+      setSavedMedia(verified.media);
+      setPendingStorefrontVideo(null);
+      setNotice("Video saved and verified in the selected storefront position(s).");
+      setError("");
+      return true;
+    } catch (cause) {
+      setError(cause.message || "The video assignment could not be saved. The video remains in Cloudinary; retry the assignment.");
+      setNotice("");
+      return false;
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function uploadStorefrontVideo(file) {
@@ -120,7 +179,7 @@ export default function AdminHomepageMediaManager() {
       const uploadResponse = await fetch("https://api.cloudinary.com/v1_1/" + encodeURIComponent(config.cloudName) + "/video/upload", { method: "POST", body: form });
       const asset = await uploadResponse.json();
       if (!uploadResponse.ok || !asset.secure_url || !asset.public_id) throw new Error(asset.error?.message || "Cloudinary could not upload this video.");
-      assignStorefrontVideo({ secureUrl: asset.secure_url, cloudinaryPublicId: asset.public_id, width: asset.width, height: asset.height });
+      await assignStorefrontVideo({ secureUrl: asset.secure_url, cloudinaryPublicId: asset.public_id, width: asset.width, height: asset.height });
     } catch (cause) { setError(cause.message || "Video upload failed."); }
     finally { setUploadingKey(""); if (videoRef.current) videoRef.current.value = ""; }
   }
@@ -177,6 +236,7 @@ export default function AdminHomepageMediaManager() {
 
       {error && <p className="admin-home-media-message is-error" role="alert">{error}</p>}
       {notice && <p className="admin-home-media-message is-success" role="status"><Check size={15}/>{notice}</p>}
+      {pendingStorefrontVideo && !saving && error && <div className="admin-home-media-message" role="group" aria-label="Retry video assignment"><span>The uploaded video is safe in Cloudinary. You do not need to upload it again.</span><button type="button" className="admin-outline-button" onClick={() => void assignStorefrontVideo(pendingStorefrontVideo.asset, pendingStorefrontVideo.placement)}>RETRY SAVING VIDEO</button></div>}
 
       <article className="admin-home-media-card admin-storefront-video-manager">
         <div className="admin-home-media-card-heading"><span>Storefront videos</span><small>Video · original proportions</small></div>
@@ -190,8 +250,8 @@ export default function AdminHomepageMediaManager() {
               ["both", "Both"],
               ["library", "Save to Cloudinary only"],
             ].map(([value, label]) => <label key={value}><input type="radio" name="storefront-video-placement" value={value} checked={videoPlacement === value} onChange={() => setVideoPlacement(value)}/> {label}</label>)}
-            <CloudinaryMediaLibraryPicker remaining={1} resourceType="video" browseAll signatureEndpoint="/api/admin/homepage-media/video-upload-signature" onSelect={(assets) => assignStorefrontVideo(assets[0])} onError={setError}/>
-            <button type="button" className="admin-outline-button" onClick={() => videoRef.current?.click()} disabled={uploadingKey === "storefront-video"}>{uploadingKey === "storefront-video" ? <LoaderCircle size={14} className="admin-spin"/> : <Upload size={14}/>} UPLOAD VIDEO</button>
+            <CloudinaryMediaLibraryPicker remaining={1} resourceType="video" browseAll disabled={saving || uploadingKey === "storefront-video"} signatureEndpoint="/api/admin/homepage-media/video-upload-signature" onSelect={(assets) => void assignStorefrontVideo(assets[0])} onError={setError}/>
+            <button type="button" className="admin-outline-button" onClick={() => videoRef.current?.click()} disabled={uploadingKey === "storefront-video" || saving}>{uploadingKey === "storefront-video" ? <LoaderCircle size={14} className="admin-spin"/> : <Upload size={14}/>} UPLOAD VIDEO</button>
             <input ref={videoRef} type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" hidden onChange={(event) => uploadStorefrontVideo(event.target.files?.[0])}/>
           </div>
         </div>
