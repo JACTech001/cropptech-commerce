@@ -124,7 +124,8 @@ export async function POST(request) {
         if (!variant) throw new Error("VARIANT_UNAVAILABLE");
 
         const audience = product.category === "MEN" ? "Men" : product.category === "WOMEN" ? "Women" : "Unisex";
-        const measurementProfileFields = getMeasurementFields(product.productType, audience, product.measurementConfig || {});
+        if (product.productType === "SETS" && !["TROUSERS", "SHORTS"].includes(String(item.customization.selectedOptions?.setBottom || "").toUpperCase())) throw new Error("SET_BOTTOM_REQUIRED");
+        const measurementProfileFields = getMeasurementFields(product.productType, audience, { ...(product.measurementConfig || {}), setBottom: item.customization.selectedOptions?.setBottom });
         const allowedMeasurements = measurementProfileFields.map(([key]) => key);
         if (!Object.keys(item.customization.measurements).length && !item.customization.customerNote) {
           throw new Error("BESPOKE_MEASUREMENTS_REQUIRED");
@@ -155,7 +156,7 @@ export async function POST(request) {
       let subtotal = new Prisma.Decimal(0);
       const orderItems = [];
       for (const line of resolved) {
-        const resolvedPrice = getProductPrice(line.product.productType, line.variant.price);
+        const resolvedPrice = getProductPrice(line.product.productType, line.variant.price, line.customization.selectedOptions);
         if (resolvedPrice === null) throw new Error("PRODUCT_PRICING_NOT_CONFIGURED");
         const unitPrice = new Prisma.Decimal(resolvedPrice);
         const lineTotal = unitPrice.mul(line.quantity);
@@ -288,6 +289,7 @@ export async function POST(request) {
       BESPOKE_MEASUREMENTS_INVALID: [400, "The measurements submitted do not match this garment. Return to the design form and check them."],
       BESPOKE_OPTIONS_REQUIRED: [400, "Complete every required design option before placing the order."],
       BESPOKE_OPTIONS_INVALID: [400, "One or more design choices are no longer valid. Refresh the design and try again."],
+      SET_BOTTOM_REQUIRED: [400, "Choose whether your complete set includes trousers or shorts."],
     };
     const mapped = known[error?.message];
     if (mapped) return jsonError(mapped[1], mapped[0]);
