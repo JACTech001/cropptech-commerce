@@ -14,6 +14,7 @@ const audiences = ["Featured", "All", "Men", "Women", "Unisex"];
 
 export default function ShopPage() {
   const [audience, setAudience] = useState("All");
+  const [activeShopSection, setActiveShopSection] = useState("products");
   const [collectionMode, setCollectionMode] = useState("all");
   const [category, setCategory] = useState("All categories");
   const [search, setSearch] = useState("");
@@ -116,23 +117,29 @@ export default function ShopPage() {
           <p>Explore designs. Customise your look. Wear it your way.</p>
         </div>
       </section>
-      {!readyVideosLoading && readyVideos.length > 0 && (
+      <nav className="shop-section-switcher" aria-label="Choose Shop section" style={{ display: "flex", justifyContent: "center", gap: 10, padding: "24px 5vw 8px", flexWrap: "wrap" }}>
+        <button type="button" aria-pressed={activeShopSection === "products"} onClick={() => setActiveShopSection("products")} className={activeShopSection === "products" ? "active" : ""}>BESPOKE COLLECTION</button>
+        <button type="button" aria-pressed={activeShopSection === "videos"} onClick={() => setActiveShopSection("videos")} className={activeShopSection === "videos" ? "active" : ""}>GET READY WITH ME</button>
+      </nav>
+      {activeShopSection === "videos" && (
         <section className="shop-ready-video-library" aria-labelledby="shop-ready-video-heading" style={{ padding: "32px 5vw 48px" }}>
           <div style={{ marginBottom: 22 }}>
             <p className="eyebrow">GET READY WITH ME</p>
             <h2 id="shop-ready-video-heading">Style in motion.</h2>
           </div>
-          <div className="shop-ready-video-library-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: 16 }}>
-            {readyVideos.map((video) => (
-              <div className="shop-ready-video-only" key={video.id} style={{ minWidth: 0, overflow: "hidden", background: "#080808", position: "relative" }}>
-                <video src={video.secureUrl} muted autoPlay loop playsInline preload="metadata" aria-label="Get Ready With Me video" style={{ display: "block", width: "100%", height: "auto", objectFit: "contain" }} />
-                <button type="button" className="media-copy-icon" onClick={() => void copyReadyVideoLink(video)} aria-label={videoCopyStatus[video.id] === "COPIED" ? "Video link copied" : "Copy video link"} title={videoCopyStatus[video.id] || "Copy video link"}><Copy size={17}/></button>
-              </div>
-            ))}
-          </div>
+          {readyVideosLoading ? <p>Loading videos…</p> : readyVideos.length > 0 ? (
+            <div className="shop-ready-video-library-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: 16 }}>
+              {readyVideos.map((video) => (
+                <div className="shop-ready-video-only" key={video.id} style={{ minWidth: 0, overflow: "hidden", background: "#080808", position: "relative" }}>
+                  <video src={video.secureUrl} muted autoPlay loop playsInline preload="metadata" aria-label="Get Ready With Me video" style={{ display: "block", width: "100%", height: "auto", objectFit: "contain" }} />
+                  <button type="button" className="media-copy-icon" onClick={() => void copyReadyVideoLink(video)} aria-label={videoCopyStatus[video.id] === "COPIED" ? "Video link copied" : "Copy video link"} title={videoCopyStatus[video.id] || "Copy video link"}><Copy size={17}/></button>
+                </div>
+              ))}
+            </div>
+          ) : <p>No Get Ready With Me videos are available yet.</p>}
         </section>
       )}
-      <section className="shop-catalogue">
+      {activeShopSection === "products" && <section className="shop-catalogue">
         <div className="shop-controls">
           <div className="audience-tabs" aria-label="Filter by collection">
             {audiences.map((item) => <button key={item} className={audience === item ? "active" : ""} onClick={() => chooseAudience(item)}>{item.toUpperCase()}</button>)}
@@ -158,7 +165,7 @@ export default function ShopPage() {
           ))}
           {!catalogueLoading && visibleProducts.length === 0 && <div className="shop-empty"><h3>No bespoke designs found.</h3><p>Try another search or clear your filters.</p><button onClick={() => { setAudience("All"); setCollectionMode("all"); setCategory("All categories"); setSearch(""); window.history.replaceState({}, "", "/shop"); }}>EXPLORE THIS COLLECTION</button></div>}
         </div>
-      </section>
+      </section>}
       <footer className="shop-footer"><span>© {new Date().getFullYear()} CROPPTECH COMMERCE STORE</span><Link href="/reviews">CUSTOMER REVIEWS</Link><Link href="/contact">CONTACT</Link></footer>
     </main>
   );
