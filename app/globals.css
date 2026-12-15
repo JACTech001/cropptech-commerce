@@ -7632,13 +7632,13 @@ html[data-customer-theme="dark"] .product-image-lightbox .product-image-lightbox
 .get-ready-carousel-track {
   display:flex;
   align-items:center;
-  gap:clamp(14px,2vw,28px);
+  gap:clamp(10px,1vw,16px);
   width:100%;
-  padding:8px calc((100% - min(54vw, 880px)) / 2) 22px;
+  padding:8px calc((100% - min(520px, calc(76vh * 9 / 16))) / 2) 22px;
   overflow-x:auto;
   overflow-y:hidden;
   scroll-snap-type:x mandatory;
-  scroll-padding-inline:calc((100% - min(54vw, 880px)) / 2);
+  scroll-padding-inline:calc((100% - min(520px, calc(76vh * 9 / 16))) / 2);
   scroll-behavior:smooth;
   -webkit-overflow-scrolling:touch;
   scrollbar-width:none;
@@ -7650,7 +7650,7 @@ html[data-customer-theme="dark"] .product-image-lightbox .product-image-lightbox
 .get-ready-carousel-track:active { cursor:grabbing; }
 .get-ready-carousel-track::-webkit-scrollbar { display:none; }
 .get-ready-carousel-slide {
-  flex:0 0 min(54vw, 880px);
+  flex:0 0 min(520px, calc(76vh * 9 / 16));
   min-width:0;
   scroll-snap-align:center;
   scroll-snap-stop:always;
