@@ -18,6 +18,7 @@ export default auth.middleware({
     "/auth/reset-password",
     "/api/account/me",
     "/api/products",
+    "/api/get-ready-with-me",
   ],
 });
 
