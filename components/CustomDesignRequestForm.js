@@ -93,7 +93,7 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
         .filter(([key]) => providedMeasurementKeys.includes(key))
         .map(([key]) => [key, Number(measurements[key])])),
       measurementUnit: unit,
-      measurementProfile: { productType: product.productType, audience: product.audience, configuration: product.measurementConfig || {}, fields: fields.filter(([key]) => providedMeasurementKeys.includes(key)).map(([key, label]) => ({ key, label })) },
+      measurementProfile: { productType: product.productType, audience: product.audience, configuration: { ...(product.measurementConfig || {}), setBottom: customValues.setBottom }, fields: fields.filter(([key]) => providedMeasurementKeys.includes(key)).map(([key, label]) => ({ key, label })) },
       customerNote: note.trim(),
     };
     if (editKey && editingItem) {
@@ -101,7 +101,7 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
       router.push("/cart");
       return;
     }
-    addItem(product, selectedVariant.size, selectedVariant.colour, customization, selectedVariant.id, selectedVariant.price);
+    addItem(product, selectedVariant.size, selectedVariant.colour, customization, selectedVariant.id, getProductPrice(product.productType, selectedVariant.price, customValues));
     router.push("/checkout");
   }
 
@@ -115,6 +115,7 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
         <p className="eyebrow">DESIGN OPTIONS</p>
         <h3>Choose your design details.</h3>
         <div className="custom-form-fields">
+          {product.productType === "SETS" && <label className="custom-product-option">BOTTOM<select value={customValues.setBottom || "TROUSERS"} onChange={event => setCustomValues(current => ({ ...current, setBottom: event.target.value }))}><option value="TROUSERS">Shirt + trousers</option><option value="SHORTS">Shirt + shorts</option></select></label>}
           {colours.length > 1 && <label className="custom-product-option">COLOUR<select value={colour} onChange={event => changeColour(event.target.value)} required>{colours.map(value => <option key={value} value={value}>{value}</option>)}</select></label>}
           <label className="custom-product-option">SIZE<select value={size} onChange={event => { setSize(event.target.value); }} required>{sizesForColour.map(variant => <option key={variant.id} value={variant.size}>{variant.size}</option>)}</select></label>
         </div>
