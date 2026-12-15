@@ -7,9 +7,9 @@ import { ArrowLeft, ArrowUpRight, ShoppingBag } from "lucide-react";
 import { useCart } from "./CartProvider";
 import { ProductPrice } from "./CurrencyProvider";
 import { getMeasurementFields } from "../lib/measurement-profiles";
+import { getProductPrice } from "../lib/product-pricing";
 
 export default function CustomDesignRequestForm({ product, customerSignedIn }) {
-  const fields = getMeasurementFields(product.productType, product.audience, product.measurementConfig);
   const variants = useMemo(() => (product.variants || []).filter(variant => variant.isActive), [product.variants]);
   const colours = useMemo(() => [...new Set(variants.map(variant => variant.colour))], [variants]);
   const [colour, setColour] = useState(colours[0] || "");
@@ -18,7 +18,8 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
   const selectedVariant = variants.find(variant => variant.colour === colour && variant.size === size);
   const [unit, setUnit] = useState("IN");
   const [measurements, setMeasurements] = useState({});
-  const [customValues, setCustomValues] = useState({});
+  const [customValues, setCustomValues] = useState(product.productType === "SETS" ? { setBottom: "TROUSERS" } : {});
+  const fields = getMeasurementFields(product.productType, product.audience, { ...product.measurementConfig, setBottom: customValues.setBottom });
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const router = useRouter();
@@ -36,9 +37,9 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
     setSize(editingItem.size || "");
     setUnit(editingItem.customization?.measurementUnit || "IN");
     setMeasurements(editingItem.customization?.measurements || {});
-    setCustomValues(editingItem.customization?.selectedOptions || {});
+    setCustomValues(product.productType === "SETS" ? { setBottom: "TROUSERS", ...(editingItem.customization?.selectedOptions || {}) } : (editingItem.customization?.selectedOptions || {}));
     setNote(editingItem.customization?.customerNote || "");
-  }, [ready, editKey, editingItem, colours]);
+  }, [ready, editKey, editingItem, colours, product.productType]);
 
   useEffect(() => {
     if (editKey || (!requestedSize && !requestedColour)) return;
@@ -96,7 +97,7 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
       customerNote: note.trim(),
     };
     if (editKey && editingItem) {
-      updateItem(editKey, product, selectedVariant.size, selectedVariant.colour, customization, selectedVariant.id, selectedVariant.price);
+      updateItem(editKey, product, selectedVariant.size, selectedVariant.colour, customization, selectedVariant.id, getProductPrice(product.productType, selectedVariant.price, customValues));
       router.push("/cart");
       return;
     }
@@ -117,7 +118,7 @@ export default function CustomDesignRequestForm({ product, customerSignedIn }) {
           {colours.length > 1 && <label className="custom-product-option">COLOUR<select value={colour} onChange={event => changeColour(event.target.value)} required>{colours.map(value => <option key={value} value={value}>{value}</option>)}</select></label>}
           <label className="custom-product-option">SIZE<select value={size} onChange={event => { setSize(event.target.value); }} required>{sizesForColour.map(variant => <option key={variant.id} value={variant.size}>{variant.size}</option>)}</select></label>
         </div>
-        {selectedVariant && <p className="product-purchase-availability">Price · <strong><ProductPrice amount={selectedVariant.price}/></strong></p>}
+        {selectedVariant && <p className="product-purchase-availability">Price · <strong><ProductPrice amount={getProductPrice(product.productType, selectedVariant.price, customValues)}/></strong></p>}
         {product.customizationOptions?.length > 0 && <div className="custom-form-fields">
           {product.customizationOptions.map(option => <div key={option.id} className="custom-product-option">
             <span className="custom-product-option-label">{option.label}{option.isRequired && <span> · REQUIRED</span>}</span>
