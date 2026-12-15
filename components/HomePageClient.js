@@ -215,12 +215,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         <div className="editorial-proof-layout">
           <div className="editorial-proof-content">
             <h2>Bespoke, shaped<br /><em>around you.</em></h2>
-            <p className="editorial-proof-intro">A more personal way to choose your style, refine the details and get your fit.</p>
-            <div className="editorial-proof-stats">
-              <div><strong>Your style</strong><span>Begin with a design that feels like you.</span></div>
-              <div><strong>Your details</strong><span>Personalise the finishing touches that matter.</span></div>
-              <div><strong>Your fit</strong><span>Share your measurements for a considered finish.</span></div>
-            </div>
+            <p className="editorial-proof-intro">Your style. Your details. Your fit.</p>
           </div>
           <div className="editorial-proof-media">
             {homepageMedia.editorial_showcase?.videoUrl ? (
