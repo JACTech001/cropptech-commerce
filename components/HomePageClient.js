@@ -12,6 +12,8 @@ import {
   X,
   Music2,
   Copy,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import ProductImageViewer from "../components/ProductImageViewer";
 import { CartLink } from "../components/CartProvider";
@@ -40,6 +42,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
   const [products, setProducts] = useState([]);
   const [getReadyVideos, setGetReadyVideos] = useState([]);
   const [activeVideoIndex, setActiveVideoIndex] = useState(0);
+  const [getReadySoundEnabled, setGetReadySoundEnabled] = useState(false);
   const getReadyCarouselRef = useRef(null);
   const getReadyDragRef = useRef({ active: false, startX: 0, startScrollLeft: 0, moved: false });
   const [videoCopyStatus, setVideoCopyStatus] = useState({});
@@ -97,7 +100,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
   useEffect(() => {
     const videos = Array.from(document.querySelectorAll("[data-get-ready-video]"));
     videos.forEach((video) => {
-      video.muted = true;
+      video.muted = !getReadySoundEnabled;
       const isActive = video.closest(".get-ready-carousel-slide")?.classList.contains("is-active");
       if (isActive) {
         video.play().catch(() => {});
@@ -106,7 +109,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         video.currentTime = 0;
       }
     });
-  }, [activeVideoIndex, getReadyVideos]);
+  }, [activeVideoIndex, getReadyVideos, getReadySoundEnabled]);
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -319,7 +322,8 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
               {carouselVideos.map((video, index) => (
                 <div className={index === activeVideoIndex ? "get-ready-carousel-slide is-active" : "get-ready-carousel-slide"} key={`${video.id}-${index}`}>
                   <div className="get-ready-video-frame">
-                    <video data-get-ready-video src={video.secureUrl} muted loop playsInline controls={index === activeVideoIndex} preload="metadata" aria-label="Get Ready With Me video" />
+                    <video data-get-ready-video src={video.secureUrl} muted={!getReadySoundEnabled} loop playsInline controls={index === activeVideoIndex} preload="metadata" aria-label="Get Ready With Me video" />
+                    {index === activeVideoIndex && <button type="button" className="get-ready-sound-toggle" aria-label={getReadySoundEnabled ? "Mute video sound" : "Unmute video sound"} title={getReadySoundEnabled ? "Mute sound" : "Unmute sound"} onClick={(event) => { event.preventDefault(); event.stopPropagation(); const player = event.currentTarget.closest(".get-ready-video-frame")?.querySelector("video"); if (player) player.muted = getReadySoundEnabled; setGetReadySoundEnabled((enabled) => !enabled); }}>{getReadySoundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}</button>}
                     <button type="button" className="media-copy-icon" onClick={() => void copyVideoLink(video)} aria-label={videoCopyStatus[video.id] === "COPIED" ? "Video link copied" : "Copy video link"} title={videoCopyStatus[video.id] || "Copy video link"}><Copy size={17}/></button>
                   </div>
                 </div>
