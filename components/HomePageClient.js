@@ -162,7 +162,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
 
   async function copyVideoLink(video) {
     try {
-      await navigator.clipboard.writeText(video.secureUrl);
+      await navigator.clipboard.writeText(new URL("/videos/" + encodeURIComponent(video.id), window.location.origin).toString());
       setVideoCopyStatus((current) => ({ ...current, [video.id]: "COPIED" }));
     } catch {
       setVideoCopyStatus((current) => ({ ...current, [video.id]: "FAILED" }));
