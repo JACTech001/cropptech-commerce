@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -39,6 +39,9 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
   const [newsletterMessage, setNewsletterMessage] = useState("");
   const [products, setProducts] = useState([]);
   const [getReadyVideos, setGetReadyVideos] = useState([]);
+  const [activeVideoIndex, setActiveVideoIndex] = useState(0);
+  const getReadyCarouselRef = useRef(null);
+  const getReadyDragRef = useRef({ active: false, startX: 0, startScrollLeft: 0, moved: false });
   const [videoCopyStatus, setVideoCopyStatus] = useState({});
   const [featuredSelectionConfigured, setFeaturedSelectionConfigured] = useState(false);
   const [productsLoading, setProductsLoading] = useState(true);
@@ -47,26 +50,63 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/get-ready-with-me", { cache: "no-store" }).then((response) => response.ok ? response.json() : { videos: [] }).then((data) => { if (active) setGetReadyVideos(data.videos || []); }).catch(() => { if (active) setGetReadyVideos([]); });
+    fetch("/api/get-ready-with-me", { cache: "no-store" }).then((response) => response.ok ? response.json() : { videos: [] }).then((data) => { if (active) { const videos = data.videos || []; setGetReadyVideos(videos); setActiveVideoIndex(videos.length > 1 ? 1 : 0); } }).catch(() => { if (active) setGetReadyVideos([]); });
     return () => { active = false; };
   }, []);
 
   useEffect(() => {
-    const videos = Array.from(document.querySelectorAll("[data-get-ready-video]"));
-    if (!videos.length || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(({ target, isIntersecting }) => {
-        if (isIntersecting) {
-          target.muted = true;
-          target.play().catch(() => {});
-        } else {
-          target.pause();
+    const track = getReadyCarouselRef.current;
+    if (!track || getReadyVideos.length < 1 || typeof IntersectionObserver === "undefined") return;
+    const slides = Array.from(track.querySelectorAll(".get-ready-carousel-slide"));
+    const firstRealSlide = slides.length > 2 ? slides[1] : slides[0];
+    if (firstRealSlide) {
+      const trackBounds = track.getBoundingClientRect();
+      const slideBounds = firstRealSlide.getBoundingClientRect();
+      track.scrollLeft += (slideBounds.left + slideBounds.width / 2) - (trackBounds.left + trackBounds.width / 2);
+    }
+    let redirecting = false;
+    const observer = new IntersectionObserver(() => {
+      if (redirecting) return;
+      const trackBounds = track.getBoundingClientRect();
+      const trackCenter = trackBounds.left + trackBounds.width / 2;
+      let nearestIndex = 0;
+      let nearestDistance = Infinity;
+      slides.forEach((slide, index) => {
+        const bounds = slide.getBoundingClientRect();
+        const distance = Math.abs((bounds.left + bounds.width / 2) - trackCenter);
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearestIndex = index;
         }
       });
-    }, { threshold: 0.35 });
-    videos.forEach((video) => observer.observe(video));
+      let activeIndex = nearestIndex;
+      if (slides.length > 2 && nearestIndex === 0) activeIndex = slides.length - 2;
+      else if (slides.length > 2 && nearestIndex === slides.length - 1) activeIndex = 1;
+      if (activeIndex !== nearestIndex) {
+        const targetBounds = slides[activeIndex].getBoundingClientRect();
+        redirecting = true;
+        track.scrollLeft += (targetBounds.left + targetBounds.width / 2) - trackCenter;
+        requestAnimationFrame(() => { redirecting = false; });
+      }
+      setActiveVideoIndex(activeIndex);
+    }, { root: track, threshold: [0.2, 0.4, 0.6, 0.8] });
+    slides.forEach((slide) => observer.observe(slide));
     return () => observer.disconnect();
-  }, [homepageMedia, getReadyVideos]);
+  }, [getReadyVideos]);
+
+  useEffect(() => {
+    const videos = Array.from(document.querySelectorAll("[data-get-ready-video]"));
+    videos.forEach((video) => {
+      video.muted = true;
+      const isActive = video.closest(".get-ready-carousel-slide")?.classList.contains("is-active");
+      if (isActive) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+        video.currentTime = 0;
+      }
+    });
+  }, [activeVideoIndex, getReadyVideos]);
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -111,6 +151,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
   const eligibleHomepageProducts = products.filter((product) => !product.isVideoOnly && product.getReadyWithMeDisplayMode !== "VIDEO_ONLY" && !/get ready with me/i.test(product.name));
   const homepageProducts = featuredSelectionConfigured ? eligibleHomepageProducts.filter((product) => product.featured).sort((a, b) => a.featuredOrder - b.featuredOrder).slice(0, 6) : eligibleHomepageProducts.slice(0, 6);
   const homepageSlotHref = (_key, fallback) => fallback;
+  const carouselVideos = getReadyVideos.length > 1 ? [getReadyVideos[getReadyVideos.length - 1], ...getReadyVideos, getReadyVideos[0]] : getReadyVideos;
 
   const searchResults = searchQuery.trim()
     ? eligibleHomepageProducts.filter((product) => [product.name, product.category, product.audience, product.tone].some((value) => value.toLowerCase().includes(searchQuery.trim().toLowerCase())))
@@ -247,11 +288,38 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
             <div><p className="eyebrow">GET READY WITH ME</p><h2 id="get-ready-heading">See the style<br /><em>come together.</em></h2></div>
           </div>
           <div className="get-ready-carousel-window">
-            <div className="get-ready-carousel-track" aria-label="Swipe left or right to browse videos">
-              {getReadyVideos.map((video) => (
-                <div className="get-ready-carousel-slide" key={video.id}>
+            <div
+              className="get-ready-carousel-track"
+              ref={getReadyCarouselRef}
+              aria-label="Swipe or drag left and right to browse videos"
+              onPointerDown={(event) => {
+                if (event.pointerType !== "mouse" || event.button !== 0) return;
+                const track = event.currentTarget;
+                getReadyDragRef.current = { active: true, startX: event.clientX, startScrollLeft: track.scrollLeft, moved: false };
+                track.setPointerCapture(event.pointerId);
+              }}
+              onPointerMove={(event) => {
+                const drag = getReadyDragRef.current;
+                if (!drag.active) return;
+                const delta = event.clientX - drag.startX;
+                if (Math.abs(delta) > 4) drag.moved = true;
+                event.currentTarget.scrollLeft = drag.startScrollLeft - delta;
+              }}
+              onPointerUp={() => { getReadyDragRef.current.active = false; }}
+              onPointerCancel={() => { getReadyDragRef.current.active = false; }}
+              onLostPointerCapture={() => { getReadyDragRef.current.active = false; }}
+              onClickCapture={(event) => {
+                if (getReadyDragRef.current.moved) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  getReadyDragRef.current.moved = false;
+                }
+              }}
+            >
+              {carouselVideos.map((video, index) => (
+                <div className={index === activeVideoIndex ? "get-ready-carousel-slide is-active" : "get-ready-carousel-slide"} key={`${video.id}-${index}`}>
                   <div className="get-ready-video-frame">
-                    <video data-get-ready-video src={video.secureUrl} muted autoPlay loop playsInline controls preload="metadata" aria-label="Get Ready With Me video" />
+                    <video data-get-ready-video src={video.secureUrl} muted loop playsInline controls={index === activeVideoIndex} preload="metadata" aria-label="Get Ready With Me video" />
                     <button type="button" className="media-copy-icon" onClick={() => void copyVideoLink(video)} aria-label={videoCopyStatus[video.id] === "COPIED" ? "Video link copied" : "Copy video link"} title={videoCopyStatus[video.id] || "Copy video link"}><Copy size={17}/></button>
                   </div>
                 </div>
