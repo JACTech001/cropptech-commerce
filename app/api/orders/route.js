@@ -148,7 +148,7 @@ export async function POST(request) {
           if (option.type === "NUMBER" && !Number.isFinite(Number(value))) throw new Error("BESPOKE_OPTIONS_INVALID");
           if (option.type === "TEXT" && typeof value !== "string") throw new Error("BESPOKE_OPTIONS_INVALID");
         }
-        if (Object.keys(selectedOptions).some(key => !configuredOptions.has(key))) throw new Error("BESPOKE_OPTIONS_INVALID");
+        if (Object.keys(selectedOptions).some(key => !(product.productType === "SETS" && key === "setBottom") && !configuredOptions.has(key))) throw new Error("BESPOKE_OPTIONS_INVALID");
         return { product, variant, quantity: item.quantity, customization: item.customization };
       });
 
@@ -185,7 +185,7 @@ export async function POST(request) {
                   productType: line.product.productType,
                   audience: line.product.category === "MEN" ? "Men" : line.product.category === "WOMEN" ? "Women" : "Unisex",
                   configuration: line.product.measurementConfig || {},
-                  fields: getMeasurementFields(line.product.productType, line.product.category === "MEN" ? "Men" : line.product.category === "WOMEN" ? "Women" : "Unisex", line.product.measurementConfig || {}).filter(([key]) => Object.prototype.hasOwnProperty.call(line.customization.measurements, key)).map(([key, label]) => ({ key, label })),
+                  fields: getMeasurementFields(line.product.productType, line.product.category === "MEN" ? "Men" : line.product.category === "WOMEN" ? "Women" : "Unisex", { ...(line.product.measurementConfig || {}), setBottom: line.customization.selectedOptions?.setBottom }).filter(([key]) => Object.prototype.hasOwnProperty.call(line.customization.measurements, key)).map(([key, label]) => ({ key, label })),
                 },
               },
               customerRequest: line.customization.customerNote || null,
