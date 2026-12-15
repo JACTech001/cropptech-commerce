@@ -50,7 +50,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/get-ready-with-me", { cache: "no-store" }).then((response) => response.ok ? response.json() : { videos: [] }).then((data) => { if (active) setGetReadyVideos(data.videos || []); }).catch(() => { if (active) setGetReadyVideos([]); });
+    fetch("/api/get-ready-with-me", { cache: "no-store" }).then((response) => response.ok ? response.json() : { videos: [] }).then((data) => { if (active) { const videos = data.videos || []; setGetReadyVideos(videos); setActiveVideoIndex(videos.length > 1 ? 1 : 0); } }).catch(() => { if (active) setGetReadyVideos([]); });
     return () => { active = false; };
   }, []);
 
@@ -58,7 +58,15 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
     const track = getReadyCarouselRef.current;
     if (!track || getReadyVideos.length < 1 || typeof IntersectionObserver === "undefined") return;
     const slides = Array.from(track.querySelectorAll(".get-ready-carousel-slide"));
+    const firstRealSlide = slides.length > 2 ? slides[1] : slides[0];
+    if (firstRealSlide) {
+      const trackBounds = track.getBoundingClientRect();
+      const slideBounds = firstRealSlide.getBoundingClientRect();
+      track.scrollLeft += (slideBounds.left + slideBounds.width / 2) - (trackBounds.left + trackBounds.width / 2);
+    }
+    let redirecting = false;
     const observer = new IntersectionObserver(() => {
+      if (redirecting) return;
       const trackBounds = track.getBoundingClientRect();
       const trackCenter = trackBounds.left + trackBounds.width / 2;
       let nearestIndex = 0;
@@ -71,7 +79,16 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
           nearestIndex = index;
         }
       });
-      setActiveVideoIndex(nearestIndex);
+      let activeIndex = nearestIndex;
+      if (slides.length > 2 && nearestIndex === 0) activeIndex = slides.length - 2;
+      else if (slides.length > 2 && nearestIndex === slides.length - 1) activeIndex = 1;
+      if (activeIndex !== nearestIndex) {
+        const targetBounds = slides[activeIndex].getBoundingClientRect();
+        redirecting = true;
+        track.scrollLeft += (targetBounds.left + targetBounds.width / 2) - trackCenter;
+        requestAnimationFrame(() => { redirecting = false; });
+      }
+      setActiveVideoIndex(activeIndex);
     }, { root: track, threshold: [0.2, 0.4, 0.6, 0.8] });
     slides.forEach((slide) => observer.observe(slide));
     return () => observer.disconnect();
@@ -79,9 +96,10 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
 
   useEffect(() => {
     const videos = Array.from(document.querySelectorAll("[data-get-ready-video]"));
-    videos.forEach((video, index) => {
+    videos.forEach((video) => {
       video.muted = true;
-      if (index === activeVideoIndex) {
+      const isActive = video.closest(".get-ready-carousel-slide")?.classList.contains("is-active");
+      if (isActive) {
         video.play().catch(() => {});
       } else {
         video.pause();
@@ -133,6 +151,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
   const eligibleHomepageProducts = products.filter((product) => !product.isVideoOnly && product.getReadyWithMeDisplayMode !== "VIDEO_ONLY" && !/get ready with me/i.test(product.name));
   const homepageProducts = featuredSelectionConfigured ? eligibleHomepageProducts.filter((product) => product.featured).sort((a, b) => a.featuredOrder - b.featuredOrder).slice(0, 6) : eligibleHomepageProducts.slice(0, 6);
   const homepageSlotHref = (_key, fallback) => fallback;
+  const carouselVideos = getReadyVideos.length > 1 ? [getReadyVideos[getReadyVideos.length - 1], ...getReadyVideos, getReadyVideos[0]] : getReadyVideos;
 
   const searchResults = searchQuery.trim()
     ? eligibleHomepageProducts.filter((product) => [product.name, product.category, product.audience, product.tone].some((value) => value.toLowerCase().includes(searchQuery.trim().toLowerCase())))
@@ -297,7 +316,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
                 }
               }}
             >
-              {getReadyVideos.map((video, index) => (
+              {carouselVideos.map((video, index) => (
                 <div className={index === activeVideoIndex ? "get-ready-carousel-slide is-active" : "get-ready-carousel-slide"} key={video.id}>
                   <div className="get-ready-video-frame">
                     <video data-get-ready-video src={video.secureUrl} muted loop playsInline controls={index === activeVideoIndex} preload="metadata" aria-label="Get Ready With Me video" />
