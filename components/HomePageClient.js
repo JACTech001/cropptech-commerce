@@ -317,7 +317,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
               }}
             >
               {carouselVideos.map((video, index) => (
-                <div className={index === activeVideoIndex ? "get-ready-carousel-slide is-active" : "get-ready-carousel-slide"} key={video.id}>
+                <div className={index === activeVideoIndex ? "get-ready-carousel-slide is-active" : "get-ready-carousel-slide"} key={`${video.id}-${index}`}>
                   <div className="get-ready-video-frame">
                     <video data-get-ready-video src={video.secureUrl} muted loop playsInline controls={index === activeVideoIndex} preload="metadata" aria-label="Get Ready With Me video" />
                     <button type="button" className="media-copy-icon" onClick={() => void copyVideoLink(video)} aria-label={videoCopyStatus[video.id] === "COPIED" ? "Video link copied" : "Copy video link"} title={videoCopyStatus[video.id] || "Copy video link"}><Copy size={17}/></button>
