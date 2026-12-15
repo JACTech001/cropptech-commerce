@@ -12,8 +12,6 @@ import {
   X,
   Music2,
   Copy,
-  ChevronLeft,
-  ChevronRight,
 } from "lucide-react";
 import ProductImageViewer from "../components/ProductImageViewer";
 import { CartLink } from "../components/CartProvider";
@@ -42,7 +40,6 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
   const [products, setProducts] = useState([]);
   const [getReadyVideos, setGetReadyVideos] = useState([]);
   const [videoCopyStatus, setVideoCopyStatus] = useState({});
-  const [activeVideoIndex, setActiveVideoIndex] = useState(0);
   const [featuredSelectionConfigured, setFeaturedSelectionConfigured] = useState(false);
   const [productsLoading, setProductsLoading] = useState(true);
   const [productsError, setProductsError] = useState("");
@@ -118,10 +115,6 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
   const searchResults = searchQuery.trim()
     ? eligibleHomepageProducts.filter((product) => [product.name, product.category, product.audience, product.tone].some((value) => value.toLowerCase().includes(searchQuery.trim().toLowerCase())))
     : eligibleHomepageProducts;
-
-  function moveVideoSlide(direction) {
-    setActiveVideoIndex((current) => (current + direction + getReadyVideos.length) % getReadyVideos.length);
-  }
 
   async function copyVideoLink(video) {
     try {
@@ -257,13 +250,9 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         <section className="get-ready-section" aria-labelledby="get-ready-heading">
           <div className="get-ready-heading-row">
             <div><p className="eyebrow">GET READY WITH ME</p><h2 id="get-ready-heading">See the style<br /><em>come together.</em></h2></div>
-            <div className="get-ready-controls">
-              <button type="button" onClick={() => moveVideoSlide(-1)} aria-label="Previous video"><ChevronLeft size={21}/></button>
-              <button type="button" onClick={() => moveVideoSlide(1)} aria-label="Next video"><ChevronRight size={21}/></button>
-            </div>
           </div>
           <div className="get-ready-carousel-window">
-            <div className="get-ready-carousel-track" style={{ transform: `translateX(-${activeVideoIndex * 100}%)` }}>
+            <div className="get-ready-carousel-track" aria-label="Swipe left or right to browse videos">
               {getReadyVideos.map((video) => (
                 <div className="get-ready-carousel-slide" key={video.id}>
                   <div className="get-ready-video-frame">
@@ -273,10 +262,6 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
                 </div>
               ))}
             </div>
-          </div>
-          <div className="get-ready-carousel-footer">
-            <span>{String(activeVideoIndex + 1).padStart(2, "0")} <i>/</i> {String(getReadyVideos.length).padStart(2, "0")}</span>
-            <div className="get-ready-progress"><span style={{ width: `${((activeVideoIndex + 1) / getReadyVideos.length) * 100}%` }} /></div>
           </div>
         </section>
       )}
