@@ -85,21 +85,38 @@ export default function AdminHomepageMediaManager() {
     }
   }
 
-  function assignStorefrontVideo(asset) {
+  async function assignStorefrontVideo(asset) {
     if (videoPlacement === "library") {
       setNotice("Video is available in your Cloudinary library and has not been assigned to the storefront.");
       setError("");
       return;
     }
     const video = { videoUrl: asset.secureUrl, videoPublicId: asset.cloudinaryPublicId, videoWidth: asset.width || 0, videoHeight: asset.height || 0 };
-    setMedia((current) => {
-      const next = { ...current };
-      if (videoPlacement === "shop" || videoPlacement === "both") next.hero_main = { ...(next.hero_main || {}), ...video };
-      if (videoPlacement === "editorial" || videoPlacement === "both") next.editorial_showcase = { ...(next.editorial_showcase || {}), ...video };
-      return next;
-    });
-    setNotice("Video assigned to the selected storefront position(s). Save changes to publish.");
+    const next = { ...media };
+    if (videoPlacement === "shop" || videoPlacement === "both") next.hero_main = { ...(next.hero_main || {}), ...video };
+    if (videoPlacement === "editorial" || videoPlacement === "both") next.editorial_showcase = { ...(next.editorial_showcase || {}), ...video };
+    setSaving(true);
     setError("");
+    setNotice("Saving video to the selected storefront position(s)…");
+    try {
+      const response = await fetch("/api/admin/homepage-media", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ media: { ...next, hero_slides: (Array.isArray(next.hero_slides) ? next.hero_slides : []).filter((slide) => slide.url) } }),
+      });
+      const responseText = await response.text();
+      let data = {};
+      if (responseText) { try { data = JSON.parse(responseText); } catch { throw new Error("The server returned an invalid response while saving the video."); } }
+      if (!response.ok || !data.media) throw new Error(data.error || "The video uploaded, but its storefront assignment could not be saved.");
+      setMedia(data.media);
+      setSavedMedia(data.media);
+      setNotice("Video uploaded and saved to the selected storefront position(s).");
+    } catch (cause) {
+      setError(cause.message || "The video could not be assigned to the storefront.");
+      setNotice("");
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function uploadStorefrontVideo(file) {
@@ -120,7 +137,7 @@ export default function AdminHomepageMediaManager() {
       const uploadResponse = await fetch("https://api.cloudinary.com/v1_1/" + encodeURIComponent(config.cloudName) + "/video/upload", { method: "POST", body: form });
       const asset = await uploadResponse.json();
       if (!uploadResponse.ok || !asset.secure_url || !asset.public_id) throw new Error(asset.error?.message || "Cloudinary could not upload this video.");
-      assignStorefrontVideo({ secureUrl: asset.secure_url, cloudinaryPublicId: asset.public_id, width: asset.width, height: asset.height });
+      await assignStorefrontVideo({ secureUrl: asset.secure_url, cloudinaryPublicId: asset.public_id, width: asset.width, height: asset.height });
     } catch (cause) { setError(cause.message || "Video upload failed."); }
     finally { setUploadingKey(""); if (videoRef.current) videoRef.current.value = ""; }
   }
@@ -190,7 +207,7 @@ export default function AdminHomepageMediaManager() {
               ["both", "Both"],
               ["library", "Save to Cloudinary only"],
             ].map(([value, label]) => <label key={value}><input type="radio" name="storefront-video-placement" value={value} checked={videoPlacement === value} onChange={() => setVideoPlacement(value)}/> {label}</label>)}
-            <CloudinaryMediaLibraryPicker remaining={1} resourceType="video" browseAll signatureEndpoint="/api/admin/homepage-media/video-upload-signature" onSelect={(assets) => assignStorefrontVideo(assets[0])} onError={setError}/>
+            <CloudinaryMediaLibraryPicker remaining={1} resourceType="video" browseAll signatureEndpoint="/api/admin/homepage-media/video-upload-signature" onSelect={(assets) => void assignStorefrontVideo(assets[0])} onError={setError}/>
             <button type="button" className="admin-outline-button" onClick={() => videoRef.current?.click()} disabled={uploadingKey === "storefront-video"}>{uploadingKey === "storefront-video" ? <LoaderCircle size={14} className="admin-spin"/> : <Upload size={14}/>} UPLOAD VIDEO</button>
             <input ref={videoRef} type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" hidden onChange={(event) => uploadStorefrontVideo(event.target.files?.[0])}/>
           </div>
