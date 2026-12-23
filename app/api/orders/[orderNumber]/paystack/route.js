@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { requireAppRole } from "../../../../../lib/auth/user";
 import { prisma } from "../../../../../lib/db";
-import { initializePaystack } from "../../../../../lib/paystack";
+import { initializePaystack, verifyPaystackTransaction, completePaystackPayment } from "../../../../../lib/paystack";
 
 const fail = (message, status) => Response.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
 
@@ -19,8 +19,18 @@ export async function POST(_request, { params }) {
   if (!process.env.PAYSTACK_SECRET_KEY) return fail("Online payment is temporarily unavailable. Please contact the store.", 503);
 
   const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://cropptech-stores.vercel.app").replace(/\/$/, "");
-  const reference = "CTS-" + order.orderNumber + "-" + randomBytes(8).toString("hex").toUpperCase();
   try {
+    if (order.payment.gatewayReference && order.payment.gatewayAuthorizationUrl) {
+      const previous = await verifyPaystackTransaction(order.payment.gatewayReference);
+      if (previous.status === "success") {
+        await completePaystackPayment(order.payment.gatewayReference);
+        return fail("This order has already been paid. Refresh the order page to see the confirmation.", 409);
+      }
+      if (["pending", "ongoing", "processing"].includes(previous.status)) {
+        return Response.json({ authorizationUrl: order.payment.gatewayAuthorizationUrl }, { headers: { "Cache-Control": "no-store" } });
+      }
+    }
+    const reference = "CTS-" + order.orderNumber + "-" + randomBytes(8).toString("hex").toUpperCase();
     const initialized = await initializePaystack({
       email: order.customer.email,
       amountKobo: Math.round(Number(order.payment.amountDue) * 100),
@@ -31,7 +41,7 @@ export async function POST(_request, { params }) {
     });
     await prisma.payment.update({
       where: { id: order.payment.id },
-      data: { gatewayProvider: "PAYSTACK", gatewayReference: reference },
+      data: { gatewayProvider: "PAYSTACK", gatewayReference: reference, gatewayAuthorizationUrl: initialized.authorization_url },
     });
     return Response.json({ authorizationUrl: initialized.authorization_url }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
