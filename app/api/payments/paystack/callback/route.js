@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { completePaystackPayment } from "../../../../lib/paystack";
+import { completePaystackPayment } from "../../../../../lib/paystack";
 
 export async function GET(request) {
   const reference = request.nextUrl.searchParams.get("reference") || "";
@@ -11,7 +11,7 @@ export async function GET(request) {
     console.error("Paystack callback verification failed:", error);
     const safeReference = /^[A-Za-z0-9.=_-]{8,100}$/.test(reference) ? reference : "";
     if (safeReference) {
-      const { prisma } = await import("../../../../lib/db");
+      const { prisma } = await import("../../../../../lib/db");
       const payment = await prisma.payment.findFirst({ where: { gatewayReference: safeReference }, select: { order: { select: { orderNumber: true } } } });
       if (payment?.order?.orderNumber) destination = "/orders/" + encodeURIComponent(payment.order.orderNumber) + "?payment=verification-pending";
     }
