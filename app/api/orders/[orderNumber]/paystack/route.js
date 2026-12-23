@@ -5,7 +5,7 @@ import { initializePaystack, verifyPaystackTransaction, completePaystackPayment 
 
 const fail = (message, status) => Response.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
 
-export async function POST(_request, { params }) {
+export async function POST(request, { params }) {
   const access = await requireAppRole(["CUSTOMER"]);
   if (access.status !== 200) return fail("Sign in to continue to payment.", access.status);
   const { orderNumber } = await params;
@@ -18,7 +18,7 @@ export async function POST(_request, { params }) {
   if (["CANCELLED", "EXPIRED", "DELIVERED"].includes(order.status)) return fail("This order is no longer available for payment.", 409);
   if (!process.env.PAYSTACK_SECRET_KEY) return fail("Online payment is temporarily unavailable. Please contact the store.", 503);
 
-  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://cropptech-stores.vercel.app").replace(/\/$/, "");
+  const baseUrl = new URL(request.url).origin;
   try {
     if (order.payment.gatewayReference && order.payment.gatewayAuthorizationUrl) {
       const previous = await verifyPaystackTransaction(order.payment.gatewayReference);
