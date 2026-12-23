@@ -519,6 +519,7 @@ model Payment {
   paymentInstructionsSnapshot    String? @db.Text
   gatewayProvider                 String   @default("BANK_TRANSFER")
   gatewayReference                String?  @unique
+  gatewayAuthorizationUrl          String?  @db.Text
   gatewayTransactionId            String?
   gatewayChannel                  String?
 
