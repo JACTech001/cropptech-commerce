@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
-    "build": "export DIRECT_URL=\"${DIRECT_URL:-${POSTGRES_URL_NON_POOLING:-$DATABASE_URL}}\" && prisma generate && prisma migrate deploy && next build --webpack",
+    "build": "export DIRECT_URL=\"${DIRECT_URL:-${POSTGRES_URL_NON_POOLING:-$DATABASE_URL}}\" && prisma generate && if [ \"$VERCEL_ENV\" = \"production\" ]; then prisma migrate deploy; else echo \"Skipping database migrations outside production\"; fi && next build --webpack",
     "start": "next start",
     "lint": "eslint .",
     "test": "node --test"
