@@ -1,4 +1,4 @@
-import { isValidPaystackWebhook, completePaystackPayment } from "../../../../lib/paystack";
+import { isValidPaystackWebhook, completePaystackPayment } from "../../../../../lib/paystack";
 
 export const runtime = "nodejs";
 
