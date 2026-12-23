@@ -24,7 +24,7 @@ function render(receipt) {
   + "<table class='items'><thead><tr><th>ITEM</th><th>QTY</th><th>UNIT PRICE</th><th>AMOUNT</th></tr></thead><tbody>" + rows + "</tbody></table>"
   + "<section class='totals'><p><span>Subtotal</span><b>" + cash(d.totals.subtotal,d.payment.currency) + "</b></p><p><span>Delivery</span><b>" + cash(d.totals.delivery,d.payment.currency) + "</b></p>" + (Number(d.totals.discount)>0 ? "<p><span>Discount</span><b>−" + cash(d.totals.discount,d.payment.currency) + "</b></p>" : "") + "<p class='grand'><span>Total paid</span><strong>" + cash(d.totals.total,d.payment.currency) + "</strong></p></section>"
   + "<section class='payment'><h3>PAYMENT CONFIRMATION</h3><p>Bank: <b>" + esc(d.payment.bankName) + "</b></p><p>Transaction reference: <b>" + esc(d.payment.transactionReference) + "</b></p><p>Amount verified: <b>" + cash(d.payment.amountPaid,d.payment.currency) + "</b></p></section>"
-  + "<footer class='foot'>Issued by CROPPTECH COMMERCE STORE after an administrator verified the bank transfer. Keep this receipt for your records. Support: Cropptechcommercestores@gmail.com.</footer></main><div class='actions'><button onclick='window.print()'>PRINT / SAVE AS PDF</button></div></body></html>";
+  + "<footer class='foot'>Issued by CROPPTECH COMMERCE STORE after successful payment verification. Keep this receipt for your records. Support: Cropptechcommercestores@gmail.com.</footer></main><div class='actions'><button onclick='window.print()'>PRINT / SAVE AS PDF</button></div></body></html>";
 }
 
 export async function GET(_request, { params }) {
