@@ -6,6 +6,7 @@ ALTER TABLE "Payment"
 ALTER TABLE "Payment"
   ADD COLUMN "gatewayProvider" TEXT NOT NULL DEFAULT 'BANK_TRANSFER',
   ADD COLUMN "gatewayReference" TEXT,
+  ADD COLUMN "gatewayAuthorizationUrl" TEXT,
   ADD COLUMN "gatewayTransactionId" TEXT,
   ADD COLUMN "gatewayChannel" TEXT;
 
