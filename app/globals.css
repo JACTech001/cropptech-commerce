@@ -9056,3 +9056,20 @@ button,a { -webkit-tap-highlight-color:transparent; }
     margin:0 !important;
   }
 }
+
+
+/* Keep homepage GRWM media idle until the visitor chooses to play it. */
+.get-ready-load-video {
+  position:absolute; inset:0; z-index:4;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+  width:100%; height:100%; border:0; background:#080808; color:#fff;
+  font:700 10px/1.2 inherit; letter-spacing:.16em; cursor:pointer;
+}
+.get-ready-load-video-icon {
+  display:grid; place-items:center; width:68px; height:68px; padding-left:4px;
+  border:1px solid rgba(255,255,255,.78); border-radius:50%;
+  background:rgba(255,255,255,.12); color:#fff; font-size:22px;
+  transition:background .2s ease, transform .2s ease;
+}
+.get-ready-load-video:hover .get-ready-load-video-icon { background:rgba(164,0,0,.88); transform:scale(1.05); }
+.get-ready-load-video:focus-visible { outline:2px solid #a40000; outline-offset:-5px; }
