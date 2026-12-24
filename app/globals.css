@@ -9451,27 +9451,6 @@ body:not(:has(.admin-shell)) .shop-product-mode-label {
   margin: 25px auto 22px;
   background: #a40000;
 }
-.bespoke-welcome-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-height: 44px;
-  padding: 0 19px;
-  border: 1px solid #a40000;
-  background: #a40000;
-  color: #fff !important;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 1.15px;
-  cursor: pointer;
-  transition: background .2s ease, color .2s ease;
-}
-.bespoke-welcome-action:hover {
-  background: #fff;
-  color: #a40000 !important;
-}
-.bespoke-welcome-action svg { color: inherit !important; }
 @keyframes bespoke-welcome-appear {
   from { opacity: 0; transform: translateY(9px); }
   to { opacity: 1; transform: translateY(0); }
@@ -9485,7 +9464,3 @@ body:not(:has(.admin-shell)) .shop-product-mode-label {
 .announcement { background: #000 !important; }
 .announcement, .announcement * { color: #fff !important; }
 
-body:not(:has(.admin-shell)) .bespoke-welcome-action,
-body:not(:has(.admin-shell)) .bespoke-welcome-action * { color: #fff !important; }
-body:not(:has(.admin-shell)) .bespoke-welcome-action:hover,
-body:not(:has(.admin-shell)) .bespoke-welcome-action:hover * { color: #a40000 !important; }
