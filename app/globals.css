@@ -8574,3 +8574,50 @@ button,a { -webkit-tap-highlight-color:transparent; }
     max-height: 440px;
   }
 }
+
+
+/* Tesla-inspired paired boxed arrows for the welcome hero carousel. */
+.hero-carousel-controls {
+  left: auto;
+  right: 6.2%;
+  bottom: 28px;
+  transform: none;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.82);
+  border-radius: 2px;
+  background: rgba(0,0,0,.18);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.hero-carousel-controls > button {
+  width: 48px;
+  height: 44px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #fff;
+}
+.hero-carousel-controls > button + button {
+  border-left: 1px solid rgba(255,255,255,.48);
+}
+.hero-carousel-controls > button:hover {
+  background: rgba(255,255,255,.18);
+  border-color: transparent;
+}
+.hero-carousel-controls > button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+@media (max-width: 640px) {
+  .hero-carousel-controls {
+    right: 7%;
+    bottom: 20px;
+  }
+  .hero-carousel-controls > button {
+    width: 42px;
+    height: 40px;
+  }
+}
