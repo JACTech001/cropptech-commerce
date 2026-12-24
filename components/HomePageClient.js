@@ -19,6 +19,7 @@ import ProductImageViewer from "../components/ProductImageViewer";
 import { CartLink } from "../components/CartProvider";
 import { CurrencySelector, ProductPrice } from "../components/CurrencyProvider";
 import AuthAccountControl from "../components/AuthAccountControl";
+import HeroCarousel from "../components/HeroCarousel";
 
 const collections = [
   { title: "The Men's Edit", description: "Distinctive styles and considered details.", href: "/shop?collection=men" },
@@ -142,10 +143,9 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
   return (
     <main>
       <div className="announcement">
-        <span>DISCOVER THE LATEST FASHION</span>
+        <span>BESPOKE DESIGN</span>
         <span className="announcement-divider">/</span>
-        <span>EXPLORE THE COLLECTION</span>
-        <ArrowUpRight size={13} strokeWidth={1.8} />
+        <span>MADE PERSONAL</span>
       </div>
 
       <header className="site-header">
@@ -216,6 +216,8 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
           </div>
         </section>
       )}
+
+      <HeroCarousel homepageMedia={homepageMedia} products={products} />
 
             {activeShowcaseVideo && (
         <section className="get-ready-section" aria-labelledby="get-ready-heading">
