@@ -68,13 +68,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
     const videos = Array.from(document.querySelectorAll("[data-get-ready-video]"));
     videos.forEach((video) => {
       video.muted = !getReadySoundEnabled;
-      const isActive = video.closest(".get-ready-carousel-slide")?.classList.contains("is-active");
-      if (isActive) {
-        video.play().catch(() => {});
-      } else {
-        video.pause();
-        video.currentTime = 0;
-      }
+      video.play().catch(() => {});
     });
   }, [activeVideoIndex, getReadyVideos, getReadySoundEnabled]);
 
