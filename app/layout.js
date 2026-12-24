@@ -1,5 +1,6 @@
 import "./globals.css";
 import "./mobile-collection-cards.css";
+import "./unified-navigation.css";
 import { CartProvider } from "../components/CartProvider";
 import { CurrencyProvider } from "../components/CurrencyProvider";
 import CustomerThemeProvider from "../components/CustomerThemeProvider";
