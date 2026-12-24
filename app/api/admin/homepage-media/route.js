@@ -127,6 +127,27 @@ export async function PUT(request) {
   }
   if (slides.length) media.hero_slides = slides;
 
+  if (Array.isArray(body.media.hero_videos)) {
+    const heroVideos = [];
+    for (const video of body.media.hero_videos) {
+      if (!video || !video.videoUrl) continue;
+      if (typeof video.videoUrl !== "string" || !video.videoUrl.startsWith("https://res.cloudinary.com/") ||
+          !video.videoUrl.includes("/video/upload/") ||
+          typeof video.videoPublicId !== "string" || !video.videoPublicId.trim()) {
+        return error("Every hero banner video must be a valid Cloudinary video.");
+      }
+      heroVideos.push({
+        id: typeof video.id === "string" && video.id.trim() ? video.id.trim().slice(0, 80) : `hero-video-${heroVideos.length + 1}`,
+        videoUrl: video.videoUrl,
+        videoPublicId: video.videoPublicId.trim().slice(0, 250),
+        videoWidth: Number.isFinite(Number(video.videoWidth)) ? Math.max(0, Math.min(20000, Math.round(Number(video.videoWidth)))) : 0,
+        videoHeight: Number.isFinite(Number(video.videoHeight)) ? Math.max(0, Math.min(20000, Math.round(Number(video.videoHeight)))) : 0,
+        active: video.active !== false,
+      });
+    }
+    media.hero_videos = heroVideos;
+  }
+
   const clips = Array.isArray(body.media.get_ready_with_me) ? body.media.get_ready_with_me.slice(0, 12) : [];
   if (Array.isArray(body.media.get_ready_with_me) && body.media.get_ready_with_me.length > 12) return error("You can add up to 12 Get Ready With Me videos.");
   const savedClips = [];
