@@ -219,6 +219,15 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
 
       <HeroCarousel homepageMedia={homepageMedia} products={products} />
 
+      <section className="home-price-strip" aria-label="Bespoke collection prices">
+        <div className="home-price-strip-inner">
+          <div className="home-price-item"><strong>₦45,000</strong><span>SHIRTS</span></div>
+          <div className="home-price-item"><strong>₦55,000</strong><span>TROUSERS</span></div>
+          <div className="home-price-item"><strong>₦40,000</strong><span>SHORTS</span></div>
+          <div className="home-price-item"><strong>₦100,000</strong><span>FULL SET</span></div>
+        </div>
+      </section>
+
             {activeShowcaseVideo && (
         <section className="get-ready-section" aria-labelledby="get-ready-heading">
           <div className="get-ready-heading-row">
