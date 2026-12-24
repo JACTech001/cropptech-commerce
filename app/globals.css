@@ -9341,6 +9341,10 @@ body:not(:has(.admin-shell)) :where(
 ) {
   color: #a40000 !important;
 }
+body:not(:has(.admin-shell)) .hero .hero-button-primary,
+body:not(:has(.admin-shell)) .hero .hero-button-primary * {
+  color: #fff !important;
+}
 body:not(:has(.admin-shell)) :where(
   .bag-count,.shop-empty button,.product-size-options button.selected,
   .product-enquire-link,.cart-add-button,.cart-buy-link,.checkout-primary,
