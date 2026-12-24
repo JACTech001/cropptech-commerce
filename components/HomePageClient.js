@@ -180,7 +180,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
             </button>
             <p className="bespoke-welcome-eyebrow">THE CROPPTECH DIFFERENCE</p>
             <h2 id="bespoke-welcome-title">Made for you.<br /><em>Measured to fit.</em></h2>
-            <p id="bespoke-welcome-copy">Every CroppTech piece is exclusively bespoke—not made to a standard size. Once your order is placed, we’ll take your measurements and tailor your chosen design to your fit.</p>
+            <p id="bespoke-welcome-copy">Every CroppTech piece is exclusively bespoke—not made to a standard size. We take your measurements as part of the ordering process, then tailor your chosen design to your fit.</p>
             <div className="bespoke-welcome-rule" />
           </section>
         </div>
