@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useEffect, useMemo, useState } from "react";
+import StoreNavigation from "../../components/StoreNavigation";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, ArrowUpRight, Search, SlidersHorizontal, UserRound, Copy } from "lucide-react";
@@ -99,17 +100,7 @@ export default function ShopPage() {
 
   return (
     <main className="shop-page">
-      <header className="shop-topbar">
-        <Link href="/" className="shop-back"><ArrowLeft size={16} /> HOME</Link>
-        <Link href="/" className="brand-lockup shop-brand-wordmark" aria-label="CROPPTECH COMMERCE home">
-          <Image src="/brand/cropplogotextcommerce-transparent.png" alt="CroppTech Commerce" width={210} height={60} priority className="brand-text-logo" />
-        </Link>
-        <div className="shop-header-actions">
-          <Link href="/account" className="shop-back shop-account-link" aria-label="My account" title="My account"><UserRound size={19} strokeWidth={1.7} /></Link>
-          <CurrencySelector />
-          <CartLink className="shop-cart-link" />
-        </div>
-      </header>
+      <StoreNavigation fallbackHref="/" fallbackLabel="HOME"/>
       <section className="shop-hero">
         <div>
           <p className="eyebrow">CROPPTECH / THE COLLECTION</p>
