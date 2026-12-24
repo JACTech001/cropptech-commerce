@@ -9013,3 +9013,46 @@ button,a { -webkit-tap-highlight-color:transparent; }
     height:44px !important;
   }
 }
+
+
+/* Desktop GRWM: Tesla-style split composition with copy on the left and video on the right. */
+@media (min-width:761px) {
+  .get-ready-section {
+    display:grid;
+    grid-template-columns:minmax(300px, .82fr) minmax(0, 1.18fr);
+    align-items:center;
+    gap:clamp(36px,5vw,80px);
+    width:100%;
+    padding:clamp(56px,6vw,88px) 6.2%;
+    overflow:hidden;
+  }
+  .get-ready-heading-row {
+    grid-column:1;
+    grid-row:1;
+    width:100%;
+    margin:0;
+    align-self:center;
+  }
+  .get-ready-heading-row h2 {
+    max-width:520px;
+    font-size:clamp(36px,4vw,64px);
+    line-height:1.04;
+    white-space:normal;
+  }
+  .get-ready-carousel-window {
+    grid-column:2;
+    grid-row:1;
+    width:100%;
+    min-width:0;
+  }
+  .get-ready-showcase-card {
+    width:100%;
+  }
+  .get-ready-video-frame {
+    width:100% !important;
+    height:min(78svh,760px) !important;
+    min-height:520px !important;
+    max-height:760px !important;
+    margin:0 !important;
+  }
+}
