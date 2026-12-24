@@ -325,15 +325,17 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
           {productsLoading ? <p className="home-products-state">Loading products from the store…</p> : productsError ? <p className="home-products-state" role="status">{productsError}</p> : homepageProducts.length === 0 ? <p className="home-products-state">Our products will appear here as soon as they are published in the store.</p> : homepageProducts.map((product) => {
             const slug = product.slug;
             return <article className="home-featured-card" key={product.id}>
-              <div className="product-card-price-top"><span>PRICE</span>{Number(product.price) > 0 ? <ProductPrice amount={product.price} className="product-card-price-value" /> : <strong>PRICE ON REQUEST</strong>}</div>
-              <ProductImageViewer src={product.image} alt={product.name} className="home-featured-image" sizes="(max-width: 640px) 50vw, 33vw" productHref={"/shop/" + slug} customizeHref={"/shop/" + slug + "/tailor"} />
+              <div className="product-card-media">
+                <ProductImageViewer src={product.image} alt={product.name} className="home-featured-image" sizes="(max-width: 640px) 50vw, 33vw" productHref={"/shop/" + slug} customizeHref={"/shop/" + slug + "/tailor"} />
+                <span className="product-card-badge">BESPOKE</span>
+              </div>
               <div className="home-featured-meta">
                 <p className="home-product-category">{product.audience} / {product.category}</p>
                 <h3><Link href={"/shop/" + slug}>{product.name}</Link></h3>
-                <span className="home-product-tone">{product.tone}</span>
-                
+                <span className="home-product-tone">{product.tone || "Exclusively tailored to your style"}</span>
+                <div className="home-product-price">{Number(product.price) > 0 ? <ProductPrice amount={product.price} className="product-card-price-value" /> : <strong>PRICE ON REQUEST</strong>}</div>
               </div>
-              <Link className="home-card-tailor-link" href={"/shop/" + slug + "/tailor"}>CUSTOMISE & ORDER <ArrowUpRight size={14}/></Link>
+              <Link className="home-card-tailor-link" href={"/shop/" + slug + "/tailor"}>CUSTOMISE THIS DESIGN <ArrowUpRight size={14}/></Link>
             </article>;
           })}
         </div>
