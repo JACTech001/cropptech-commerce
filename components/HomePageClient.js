@@ -45,6 +45,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
   const [getReadyVideos, setGetReadyVideos] = useState([]);
   const [activeVideoIndex, setActiveVideoIndex] = useState(0);
   const [getReadySoundEnabled, setGetReadySoundEnabled] = useState(false);
+  const [videoPausedByUser, setVideoPausedByUser] = useState(false);
   const [videoCopyStatus, setVideoCopyStatus] = useState({});
   const [featuredSelectionConfigured, setFeaturedSelectionConfigured] = useState(false);
   const [productsLoading, setProductsLoading] = useState(true);
@@ -59,20 +60,12 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
 
   useEffect(() => {
     const total = Math.min(getReadyVideos.length, 5);
-    if (total < 2) return;
+    if (total < 2 || videoPausedByUser) return;
     const interval = window.setInterval(() => {
       setActiveVideoIndex((current) => (current + 1) % total);
     }, 5000);
     return () => window.clearInterval(interval);
-  }, [getReadyVideos.length]);
-
-  useEffect(() => {
-    const videos = Array.from(document.querySelectorAll("[data-get-ready-video]"));
-    videos.forEach((video) => {
-      video.muted = !getReadySoundEnabled;
-      video.play().catch(() => {});
-    });
-  }, [activeVideoIndex, getReadyVideos, getReadySoundEnabled]);
+  }, [getReadyVideos.length, videoPausedByUser]);
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -237,7 +230,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
           <div className="get-ready-carousel-window">
             <div className="get-ready-showcase-card">
               <div className="get-ready-video-frame">
-                <video data-get-ready-video key={activeShowcaseVideo.id} src={activeShowcaseVideo.secureUrl} muted={!getReadySoundEnabled} autoPlay loop playsInline controls preload="metadata" aria-label="Get Ready With Me video" />
+                <video data-get-ready-video key={activeShowcaseVideo.id} src={activeShowcaseVideo.secureUrl} muted={!getReadySoundEnabled} autoPlay loop playsInline controls preload="metadata" aria-label="Get Ready With Me video" onPause={() => setVideoPausedByUser(true)} onPlay={() => setVideoPausedByUser(false)} />
                 <button type="button" className="get-ready-sound-toggle" aria-label={getReadySoundEnabled ? "Mute video sound" : "Unmute video sound"} title={getReadySoundEnabled ? "Mute sound" : "Unmute sound"} onClick={() => setGetReadySoundEnabled((enabled) => !enabled)}>{getReadySoundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}</button>
                 <button type="button" className="media-copy-icon" onClick={() => void copyVideoLink(activeShowcaseVideo)} aria-label={videoCopyStatus[activeShowcaseVideo.id] === "COPIED" ? "Video link copied" : "Copy video link"} title={videoCopyStatus[activeShowcaseVideo.id] || "Copy video link"}><Copy size={17}/></button>
                 {showcaseVideos.length > 1 && <div className="get-ready-showcase-controls" aria-label="Get Ready With Me video navigation">
