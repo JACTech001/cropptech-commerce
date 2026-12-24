@@ -171,6 +171,12 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
 
   return (
     <main>
+      <div className="announcement">
+        <span>BESPOKE DESIGN</span>
+        <span className="announcement-divider">/</span>
+        <span>MADE PERSONAL</span>
+      </div>
+
       <header className="site-header">
         {!menuOpen && (
           <button
@@ -189,7 +195,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
           <span className="brand-wordmark-commerce">commerce</span>
         </Link>
 
-        <div className="mobile-menu-backdrop" aria-hidden="true" onClick={closeMenu} style={{display:menuOpen ? "block" : "none"}} />
+        <button type="button" className="mobile-menu-backdrop" aria-label="Close navigation menu" tabIndex={menuOpen ? 0 : -1} onClick={closeMenu} style={{display:menuOpen ? "block" : "none"}} />
         <nav id="mobile-navigation" className={menuOpen ? "main-nav nav-open" : "main-nav"} aria-label="Main navigation">
           <div className="mobile-menu-heading"><span>EXPLORE CROPPTECH</span><button type="button" className="mobile-menu-close" onClick={closeMenu} aria-label="Close menu"><X size={21} /></button></div>
           <Link href="/shop" onClick={closeMenu}>SHOP ALL<span className="mobile-nav-arrow"><ArrowUpRight size={15} strokeWidth={1.8} /></span></Link>
@@ -218,7 +224,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
       </header>
 
       <div className="linen-announcement" role="note" aria-label="Fabric information">
-        <strong>100% LINEN</strong>
+        <strong>100% LINEN CLOTHES</strong>
         <span className="linen-announcement-divider">·</span>
         <span>NATURALLY BREATHABLE. EXCLUSIVELY BESPOKE.</span>
       </div>
