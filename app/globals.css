@@ -9483,15 +9483,17 @@ html[data-customer-theme="dark"] body :where(
   .customer-support-primary,.auth-submit,.cart-add-button,
   .product-tailor-link,.product-purchase-add,.shop-product-card-cta,
   .get-ready-order-link
-),
+) {
+  background-color: #a40000 !important;
+  border-color: #a40000 !important;
+  color: #fff !important;
+}
 html[data-customer-theme="dark"] body :where(
   .cart-buy-link,.checkout-primary,.product-enquire-link,
   .customer-support-primary,.auth-submit,.cart-add-button,
   .product-tailor-link,.product-purchase-add,.shop-product-card-cta,
   .get-ready-order-link
 ) * {
-  background-color: #a40000 !important;
-  border-color: #a40000 !important;
   color: #fff !important;
 }
 html[data-customer-theme="dark"] body :where(
@@ -9511,8 +9513,9 @@ html[data-customer-theme="dark"] body :where(
   color: #a40000 !important;
   border-color: #596270 !important;
 }
-html[data-customer-theme="dark"] .linen-announcement,
+html[data-customer-theme="dark"] .linen-announcement {
+  background: #c9a227 !important;
+}
 html[data-customer-theme="dark"] .linen-announcement * {
-  background-color: #c9a227;
   color: #fff !important;
 }
