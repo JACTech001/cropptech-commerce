@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
+  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   Menu,
@@ -231,7 +232,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
             {activeShowcaseVideo && (
         <section className="get-ready-section" aria-labelledby="get-ready-heading">
           <div className="get-ready-heading-row">
-            <div><p className="eyebrow">GET READY WITH ME</p><h2 id="get-ready-heading">See the style<br /><em>come together.</em></h2></div>
+            <div><p className="eyebrow">GET READY WITH ME</p><h2 id="get-ready-heading">See the style <em>come together.</em></h2></div>
           </div>
           <div className="get-ready-carousel-window">
             <div className="get-ready-showcase-card">
@@ -240,10 +241,9 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
                 <button type="button" className="get-ready-sound-toggle" aria-label={getReadySoundEnabled ? "Mute video sound" : "Unmute video sound"} title={getReadySoundEnabled ? "Mute sound" : "Unmute sound"} onClick={() => setGetReadySoundEnabled((enabled) => !enabled)}>{getReadySoundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}</button>
                 <button type="button" className="media-copy-icon" onClick={() => void copyVideoLink(activeShowcaseVideo)} aria-label={videoCopyStatus[activeShowcaseVideo.id] === "COPIED" ? "Video link copied" : "Copy video link"} title={videoCopyStatus[activeShowcaseVideo.id] || "Copy video link"}><Copy size={17}/></button>
               </div>
-              {showcaseVideos.length > 1 && <div className="get-ready-showcase-controls" aria-label="Choose a video">
-                <span>{String(activeVideoIndex + 1).padStart(2, "0")} / {String(showcaseVideos.length).padStart(2, "0")}</span>
-                <div>{showcaseVideos.map((video, index) => <button key={video.id} type="button" className={index === activeVideoIndex ? "is-active" : ""} onClick={() => setActiveVideoIndex(index)} aria-label={`Play video ${index + 1}`} aria-pressed={index === activeVideoIndex}><span /></button>)}</div>
-                <span>SWITCHES EVERY 5 SECONDS</span>
+              {showcaseVideos.length > 1 && <div className="get-ready-showcase-controls" aria-label="Get Ready With Me video navigation">
+                <button type="button" onClick={() => setActiveVideoIndex((current) => (current - 1 + showcaseVideos.length) % showcaseVideos.length)} aria-label="Previous video"><ArrowLeft size={22} strokeWidth={1.7} /></button>
+                <button type="button" onClick={() => setActiveVideoIndex((current) => (current + 1) % showcaseVideos.length)} aria-label="Next video"><ArrowRight size={22} strokeWidth={1.7} /></button>
               </div>}
             </div>
           </div>
