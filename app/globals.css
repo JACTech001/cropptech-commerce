@@ -8544,6 +8544,23 @@ button,a { -webkit-tap-highlight-color:transparent; }
   font-weight: 600;
   letter-spacing: -1.8px;
 }
+.site-header .brand-lockup.brand-wordmark {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+}
+.site-header .brand-wordmark-commerce {
+  display: block;
+  margin-left: 1px;
+  color: #555;
+  font-family: "DM Sans", sans-serif;
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: 2.1px;
+  line-height: 1;
+  text-transform: lowercase;
+}
 .hero {
   position: relative;
   z-index: 0;
