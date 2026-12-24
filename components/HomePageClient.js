@@ -50,8 +50,6 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
   const [videoPausedByUser, setVideoPausedByUser] = useState(false);
   const [videoStarted, setVideoStarted] = useState(false);
   const [videoCopyStatus, setVideoCopyStatus] = useState({});
-  const [getReadyVideoSources, setGetReadyVideoSources] = useState({});
-  const [getReadyVideosPreloaded, setGetReadyVideosPreloaded] = useState(false);
   const [featuredSelectionConfigured, setFeaturedSelectionConfigured] = useState(false);
   const [productsLoading, setProductsLoading] = useState(true);
   const [productsError, setProductsError] = useState("");
@@ -78,36 +76,6 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
     return () => { active = false; };
   }, []);
 
-
-  useEffect(() => {
-    if (!getReadyVideos.length) return;
-    let active = true;
-    const objectUrls = [];
-    setGetReadyVideosPreloaded(false);
-    setGetReadyVideoSources({});
-
-    // Download every complete video file as soon as the homepage visit loads.
-    // Blob URLs keep the downloaded files available when visitors move between videos.
-    Promise.all(getReadyVideos.map(async (video) => {
-      const response = await fetch(video.secureUrl, { cache: "force-cache" });
-      if (!response.ok) throw new Error("A Get Ready With Me video could not be downloaded.");
-      const blob = await response.blob();
-      const objectUrl = URL.createObjectURL(blob);
-      objectUrls.push(objectUrl);
-      return [video.id, objectUrl];
-    })).then((entries) => {
-      if (active) setGetReadyVideoSources(Object.fromEntries(entries));
-    }).catch((error) => {
-      console.error("Unable to preload all Get Ready With Me videos:", error);
-    }).finally(() => {
-      if (active) setGetReadyVideosPreloaded(true);
-    });
-
-    return () => {
-      active = false;
-      objectUrls.forEach((objectUrl) => URL.revokeObjectURL(objectUrl));
-    };
-  }, [getReadyVideos]);
 
   useEffect(() => {
     const videos = getReadyVideos.slice(0, 5);
@@ -291,7 +259,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         </div>
       </section>
 
-            {activeShowcaseVideo && getReadyVideosPreloaded && (
+            {activeShowcaseVideo && (
         <section className="get-ready-section" aria-labelledby="get-ready-heading">
           <div className="get-ready-heading-row">
             <div><p className="eyebrow">GET READY WITH ME</p><h2 id="get-ready-heading">See the style <em>come together.</em></h2></div>
@@ -300,7 +268,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
             <div className="get-ready-showcase-card">
               <div className="get-ready-video-frame">
                 {videoStarted ? (
-                  <video ref={getReadyVideoRef} data-get-ready-video src={getReadyVideoSources[activeShowcaseVideo.id] || activeShowcaseVideo.secureUrl} muted={!getReadySoundEnabled} autoPlay loop playsInline controls preload="metadata" aria-label="Get Ready With Me video" onTimeUpdate={(event) => { getReadyPositionsRef.current[activeShowcaseVideo.id] = event.currentTarget.currentTime; }} onLoadedMetadata={(event) => { const video = event.currentTarget; const savedTime = getReadyPositionsRef.current[activeShowcaseVideo.id] || 0; if (savedTime > 0 && savedTime < (video.duration || Infinity)) { try { video.currentTime = savedTime; } catch {} } if (shouldAutoplayNextRef.current) { shouldAutoplayNextRef.current = false; video.play().catch(() => {}); } }} onPause={(event) => { getReadyPositionsRef.current[activeShowcaseVideo.id] = event.currentTarget.currentTime; setVideoPausedByUser(true); }} onPlay={() => setVideoPausedByUser(false)} />
+                  <video ref={getReadyVideoRef} data-get-ready-video src={preloadedNextVideoSources[activeShowcaseVideo.id] || activeShowcaseVideo.secureUrl} muted={!getReadySoundEnabled} autoPlay loop playsInline controls preload="metadata" aria-label="Get Ready With Me video" onTimeUpdate={(event) => { getReadyPositionsRef.current[activeShowcaseVideo.id] = event.currentTarget.currentTime; }} onLoadedMetadata={(event) => { const video = event.currentTarget; const savedTime = getReadyPositionsRef.current[activeShowcaseVideo.id] || 0; if (savedTime > 0 && savedTime < (video.duration || Infinity)) { try { video.currentTime = savedTime; } catch {} } if (shouldAutoplayNextRef.current) { shouldAutoplayNextRef.current = false; video.play().catch(() => {}); } }} onPause={(event) => { getReadyPositionsRef.current[activeShowcaseVideo.id] = event.currentTarget.currentTime; setVideoPausedByUser(true); }} onPlay={() => setVideoPausedByUser(false)} />
                 ) : (
                   <button type="button" className="get-ready-load-video" onClick={() => { setVideoPausedByUser(false); setVideoStarted(true); }} aria-label="Load and play Get Ready With Me video">
                     <span className="get-ready-load-video-icon" aria-hidden="true">▶</span>
