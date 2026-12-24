@@ -29,6 +29,7 @@ export default function AdminHomepageMediaManager() {
   const [uploadingKey, setUploadingKey] = useState("");
   const fileRefs = useRef({});
   const videoRef = useRef(null);
+  const heroVideoRef = useRef(null);
   const [videoPlacement, setVideoPlacement] = useState("both");
   const [pendingStorefrontVideo, setPendingStorefrontVideo] = useState(null);
 
@@ -39,8 +40,19 @@ export default function AdminHomepageMediaManager() {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "Store Front Studio content could not be loaded.");
         if (active) {
-          setMedia(data.media || {});
-          setSavedMedia(data.media || {});
+          const loadedMedia = data.media || {};
+          if ((!Array.isArray(loadedMedia.hero_videos) || !loadedMedia.hero_videos.length) && loadedMedia.hero_main?.videoUrl) {
+            loadedMedia.hero_videos = [{
+              id: "legacy-hero-video",
+              videoUrl: loadedMedia.hero_main.videoUrl,
+              videoPublicId: loadedMedia.hero_main.videoPublicId,
+              videoWidth: loadedMedia.hero_main.videoWidth || 0,
+              videoHeight: loadedMedia.hero_main.videoHeight || 0,
+              active: true,
+            }];
+          }
+          setMedia(loadedMedia);
+          setSavedMedia(loadedMedia);
         }
       })
       .catch((cause) => { if (active) setError(cause.message); })
@@ -84,6 +96,71 @@ export default function AdminHomepageMediaManager() {
       setUploadingKey("");
       if (fileRefs.current[key]) fileRefs.current[key].value = "";
     }
+  }
+
+  function addHeroVideoAssets(assets) {
+    const additions = (assets || []).filter((asset) => asset?.secureUrl && asset?.cloudinaryPublicId).map((asset) => ({
+      id: `hero-video-${asset.cloudinaryPublicId}`,
+      videoUrl: asset.secureUrl,
+      videoPublicId: asset.cloudinaryPublicId,
+      videoWidth: asset.width || 0,
+      videoHeight: asset.height || 0,
+      active: true,
+    }));
+    if (!additions.length) return;
+    setMedia((current) => {
+      const existing = Array.isArray(current.hero_videos) ? current.hero_videos : [];
+      const seen = new Set(existing.map((item) => item.videoPublicId));
+      return { ...current, hero_videos: [...existing, ...additions.filter((item) => !seen.has(item.videoPublicId))] };
+    });
+    setNotice(`${additions.length} hero video(s) added. Save changes to publish the playlist.`);
+    setError("");
+  }
+
+  async function uploadHeroVideo(file) {
+    if (!file) return;
+    if (!/^video\/(mp4|quicktime|webm)$/.test(file.type) || file.size > 50 * 1024 * 1024) {
+      setError("Choose an MP4, MOV or WebM video up to 50 MB.");
+      return;
+    }
+    setUploadingKey("hero-video");
+    setError("");
+    setNotice("");
+    try {
+      const signatureResponse = await fetch("/api/admin/homepage-media/video-upload-signature", { method: "POST", cache: "no-store" });
+      const config = await signatureResponse.json();
+      if (!signatureResponse.ok) throw new Error(config.error || "Cloudinary video upload is not available.");
+      const form = new FormData();
+      form.append("file", file);
+      form.append("api_key", config.apiKey);
+      form.append("timestamp", String(config.timestamp));
+      form.append("folder", config.folder);
+      form.append("allowed_formats", config.allowed_formats);
+      form.append("signature", config.signature);
+      const uploadResponse = await fetch("https://api.cloudinary.com/v1_1/" + encodeURIComponent(config.cloudName) + "/video/upload", { method: "POST", body: form });
+      const asset = await uploadResponse.json();
+      if (!uploadResponse.ok || !asset.secure_url || !asset.public_id) throw new Error(asset.error?.message || "Cloudinary could not upload this video.");
+      addHeroVideoAssets([{ secureUrl: asset.secure_url, cloudinaryPublicId: asset.public_id, width: asset.width, height: asset.height }]);
+    } catch (cause) {
+      setError(cause.message || "Hero video upload failed.");
+    } finally {
+      setUploadingKey("");
+      if (heroVideoRef.current) heroVideoRef.current.value = "";
+    }
+  }
+
+  function moveHeroVideo(index, direction) {
+    setMedia((current) => {
+      const videos = [...(current.hero_videos || [])];
+      const target = index + direction;
+      if (target < 0 || target >= videos.length) return current;
+      [videos[index], videos[target]] = [videos[target], videos[index]];
+      return { ...current, hero_videos: videos };
+    });
+  }
+
+  function removeHeroVideo(index) {
+    setMedia((current) => ({ ...current, hero_videos: (current.hero_videos || []).filter((_, itemIndex) => itemIndex !== index) }));
   }
 
   async function assignStorefrontVideo(asset, targetPlacement = videoPlacement) {
@@ -259,6 +336,28 @@ export default function AdminHomepageMediaManager() {
           <span>Shop page: {media.hero_main?.videoUrl ? "Video assigned" : "No video assigned"}</span>
           <span>Homepage: {media.editorial_showcase?.videoUrl ? "Video assigned" : "No video assigned"}</span>
         </div>
+      </article>
+      <article className="admin-home-media-card admin-storefront-video-manager">
+        <div className="admin-home-media-card-heading"><span>Welcome Banner video playlist</span><small>{(media.hero_videos || []).length} videos</small></div>
+        <div className="admin-home-media-location">Add as many videos as you need. The Welcome Banner will play through the active videos automatically, starting at a different video on a fresh visit when possible. Only the current and next video are preloaded.</div>
+        <div className="admin-home-media-card-actions" style={{ flexWrap: "wrap" }}>
+          <CloudinaryMediaLibraryPicker remaining={50} resourceType="video" browseAll disabled={saving || uploadingKey === "hero-video"} signatureEndpoint="/api/admin/homepage-media/video-upload-signature" onSelect={addHeroVideoAssets} onError={setError}/>
+          <button type="button" className="admin-outline-button" onClick={() => heroVideoRef.current?.click()} disabled={saving || uploadingKey === "hero-video"}>{uploadingKey === "hero-video" ? <LoaderCircle size={14} className="admin-spin"/> : <Upload size={14}/>} ADD VIDEO</button>
+          <input ref={heroVideoRef} type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" hidden onChange={(event) => uploadHeroVideo(event.target.files?.[0])}/>
+        </div>
+        {(media.hero_videos || []).length > 0 ? (
+          <div className="admin-home-media-video-status" style={{ display: "grid", gap: 10 }}>
+            {(media.hero_videos || []).map((video, index) => (
+              <div key={video.id || video.videoPublicId} style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                <video src={video.videoUrl} muted playsInline controls preload="metadata" style={{ width: 112, maxHeight: 76, objectFit: "cover" }}/>
+                <span style={{ flex: "1 1 150px" }}>Video {index + 1}</span>
+                <button type="button" className="admin-outline-button" onClick={() => moveHeroVideo(index, -1)} disabled={index === 0 || saving}>UP</button>
+                <button type="button" className="admin-outline-button" onClick={() => moveHeroVideo(index, 1)} disabled={index === media.hero_videos.length - 1 || saving}>DOWN</button>
+                <button type="button" className="admin-icon-button" onClick={() => removeHeroVideo(index)} disabled={saving} aria-label={`Remove hero video ${index + 1}`} title="Remove video"><Trash2 size={15}/></button>
+              </div>
+            ))}
+          </div>
+        ) : <p className="admin-home-media-location">No playlist videos added yet. Your existing Welcome Banner media will continue to work.</p>}
       </article>
       <div className="admin-home-media-grid">
         {SLOTS.map((slot) => {
