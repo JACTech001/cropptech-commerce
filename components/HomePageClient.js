@@ -171,6 +171,12 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
 
   return (
     <main>
+      <div className="announcement">
+        <span>BESPOKE DESIGN</span>
+        <span className="announcement-divider">/</span>
+        <span>MADE PERSONAL</span>
+      </div>
+
       <header className="site-header">
         {!menuOpen && (
           <button
