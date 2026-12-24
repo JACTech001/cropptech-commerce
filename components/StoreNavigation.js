@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Menu, Search, Headset, X } from "lucide-react";
 import { CartLink } from "./CartProvider";
@@ -52,7 +52,7 @@ export default function StoreNavigation({ fallbackHref = "/shop", fallbackLabel 
         <button type="button" className="mobile-menu-backdrop" aria-label="Close navigation menu" tabIndex={menuOpen ? 0 : -1} onClick={closeMenu} style={{display:menuOpen ? "block" : "none"}}/>
         <nav id="mobile-navigation" className={menuOpen ? "main-nav nav-open" : "main-nav"} aria-label="Main navigation">
           <div className="mobile-menu-heading"><span>EXPLORE CROPPTECH</span><button type="button" className="mobile-menu-close" onClick={closeMenu} aria-label="Close menu"><X size={21}/></button></div>
-          {links.map(([href,label], index) => <><Link key={href} href={href} onClick={closeMenu}>{label}<span className="mobile-nav-arrow"><ArrowUpRight size={15} strokeWidth={1.8}/></span></Link>{index === 4 && <div key="menu-divider" className="mobile-menu-divider"/>}</>)}
+          {links.map(([href,label], index) => <Fragment key={href}><Link href={href} onClick={closeMenu}>{label}<span className="mobile-nav-arrow"><ArrowUpRight size={15} strokeWidth={1.8}/></span></Link>{index === 4 && <div key="menu-divider" className="mobile-menu-divider"/>}</>)}
           <Link href="/account" className="mobile-only-account-link" onClick={closeMenu}>MY ACCOUNT<span className="mobile-nav-arrow"><ArrowUpRight size={15} strokeWidth={1.8}/></span></Link>
           <div className="mobile-menu-footer"><span>BUSINESS MOVES WITH COMMERCE.</span><Link href="https://www.tiktok.com/@cropp.tech.commercestore?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer" onClick={closeMenu}>FOLLOW ON TIKTOK</Link></div>
         </nav>
