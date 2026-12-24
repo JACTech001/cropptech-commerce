@@ -20,6 +20,7 @@ import { CartLink } from "../components/CartProvider";
 import { CurrencySelector, ProductPrice } from "../components/CurrencyProvider";
 import AuthAccountControl from "../components/AuthAccountControl";
 import HeroCarousel from "../components/HeroCarousel";
+import StoreNavigation from "./StoreNavigation";
 
 const collections = [
   { title: "The Men's Edit", description: "Distinctive styles and considered details.", href: "/shop?collection=men" },
@@ -35,7 +36,6 @@ const categories = [
 
 
 export default function HomePage({ firstName, initialHomepageMedia = {} }) {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [email, setEmail] = useState("");
@@ -103,8 +103,6 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
     preloadedVideoUrls.current.clear();
   }, []);
 
-  const closeMenu = () => setMenuOpen(false);
-
   useEffect(() => {
     const controller = new AbortController();
     async function loadStoreProducts() {
@@ -129,19 +127,12 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
 
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        closeMenu();
-        setSearchOpen(false);
-      }
+      if (event.key === "Escape") setSearchOpen(false);
     };
-    if (menuOpen) document.body.style.overflow = "hidden";
-    else document.body.style.overflow = "";
     window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [menuOpen]);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
 
   const eligibleHomepageProducts = products.filter((product) => !product.isVideoOnly && product.getReadyWithMeDisplayMode !== "VIDEO_ONLY" && !/get ready with me/i.test(product.name));
   const homepageProducts = featuredSelectionConfigured ? eligibleHomepageProducts.filter((product) => product.featured).sort((a, b) => a.featuredOrder - b.featuredOrder).slice(0, 6) : eligibleHomepageProducts.slice(0, 6);
@@ -178,51 +169,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         <span>MADE PERSONAL</span>
       </div>
 
-      <header className="site-header">
-        {!menuOpen && (
-          <button
-            className="icon-button mobile-menu-button"
-            aria-label="Open menu"
-            aria-expanded={menuOpen}
-            aria-controls="mobile-navigation"
-            onClick={() => setMenuOpen(true)}
-          >
-            <Menu size={22} />
-          </button>
-        )}
-
-        <Link href="/" className="brand-lockup brand-wordmark" aria-label="CROPPTECH home">
-          <span className="brand-wordmark-text"><span className="brand-wordmark-cropp">CROPP</span><span className="brand-wordmark-tech">TECH</span></span>
-          <span className="brand-wordmark-commerce">commerce</span>
-        </Link>
-
-        <button type="button" className="mobile-menu-backdrop" aria-label="Close navigation menu" tabIndex={menuOpen ? 0 : -1} onClick={closeMenu} style={{display:menuOpen ? "block" : "none"}} />
-        <nav id="mobile-navigation" className={menuOpen ? "main-nav nav-open" : "main-nav"} aria-label="Main navigation">
-          <div className="mobile-menu-heading"><span>EXPLORE CROPPTECH</span><button type="button" className="mobile-menu-close" onClick={closeMenu} aria-label="Close menu"><X size={21} /></button></div>
-          <Link href="/shop" onClick={closeMenu}>SHOP ALL<span className="mobile-nav-arrow"><ArrowUpRight size={15} strokeWidth={1.8} /></span></Link>
-          <Link href="/shop?collection=men" onClick={closeMenu}>MEN<span className="mobile-nav-arrow"><ArrowUpRight size={15} strokeWidth={1.8} /></span></Link>
-          <Link href="/shop?collection=women" onClick={closeMenu}>WOMEN<span className="mobile-nav-arrow"><ArrowUpRight size={15} strokeWidth={1.8} /></span></Link>
-          <Link href="/shop?collection=unisex" onClick={closeMenu}>UNISEX<span className="mobile-nav-arrow"><ArrowUpRight size={15} strokeWidth={1.8} /></span></Link>
-          <Link href="/shop?collection=linen" onClick={closeMenu}>LINEN WEAR<span className="mobile-nav-arrow"><ArrowUpRight size={15} strokeWidth={1.8} /></span></Link>
-          <div className="mobile-menu-divider" />
-          <Link href="/about" onClick={closeMenu}>OUR STORY<span className="mobile-nav-arrow"><ArrowUpRight size={15} strokeWidth={1.8} /></span></Link>
-          <Link href="/contact" onClick={closeMenu}>CONTACT<span className="mobile-nav-arrow"><ArrowUpRight size={15} strokeWidth={1.8} /></span></Link>
-          <Link href="/account" className="mobile-only-account-link" onClick={closeMenu}>MY ACCOUNT<span className="mobile-nav-arrow"><ArrowUpRight size={15} strokeWidth={1.8} /></span></Link>
-          <div className="mobile-menu-footer"><span>BUSINESS MOVES WITH COMMERCE.</span><Link href="https://www.tiktok.com/@cropp.tech.commercestore?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer" onClick={closeMenu}>FOLLOW ON TIKTOK</Link></div>
-        </nav>
-
-        <div className="header-actions">
-          <Link href="/support" className="icon-button support-header-link" aria-label="Customer support" title="Customer support">
-            <Headset size={19} strokeWidth={1.7} />
-          </Link>
-          <button type="button" className="icon-button search-trigger" aria-label="Search fashion products" aria-expanded={searchOpen} onClick={() => { setSearchOpen((open) => !open); setMenuOpen(false); }}>
-            <Search size={19} strokeWidth={1.6} />
-          </button>
-          <CurrencySelector />
-          <AuthAccountControl firstName={firstName} />
-          <CartLink className="home-cart-link" />
-        </div>
-      </header>
+      <StoreNavigation showBack={false} firstName={firstName} onSearchClick={() => setSearchOpen((open) => !open)}/>
 
       <div className="linen-announcement" role="note" aria-label="Fabric information">
         <div className="linen-announcement-track">
