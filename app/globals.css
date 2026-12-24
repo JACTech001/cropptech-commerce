@@ -2063,16 +2063,68 @@ h1, h2, h3, p { margin-top: 0; }
   .header-actions > :nth-child(4) { display:none !important; }
   .header-actions .home-cart-link { width:23px; height:28px; color:#222; font-size:0; }
   .header-actions .home-cart-link::before { width:21px; height:21px; }
+  .site-header .brand-lockup.brand-wordmark {
+    width:165px;
+    min-width:0;
+    min-height:0;
+    height:auto;
+    align-items:center;
+    justify-self:center;
+    gap:2px;
+  }
+  .site-header .brand-wordmark-text { justify-content:center; }
+  .site-header .brand-wordmark-commerce {
+    font-size:7px;
+    letter-spacing:2px;
+    text-align:center;
+  }
   .main-nav {
     top:66px;
     max-height:calc(100dvh - 96px);
-    padding-left:20px;
-    padding-right:20px;
+    padding:0 20px calc(24px + env(safe-area-inset-bottom));
     background:#fff;
+    border-top:1px solid #ededed;
+    box-shadow:0 18px 32px rgba(0,0,0,.14);
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
   }
-  .mobile-menu-backdrop { inset:96px 0 0; }
-  .main-nav a { min-height:54px; color:#252525; font-size:11px; }
+  .mobile-menu-backdrop {
+    inset:96px 0 0;
+    background:rgba(15,15,15,.42);
+    backdrop-filter:blur(2px);
+    -webkit-backdrop-filter:blur(2px);
+  }
+  .mobile-menu-heading {
+    min-height:60px;
+    font-size:9px;
+    letter-spacing:1.7px;
+  }
+  .mobile-menu-close {
+    width:40px;
+    height:40px;
+    border-radius:50%;
+  }
+  .mobile-menu-close:focus-visible,
+  .main-nav a:focus-visible,
+  .mobile-menu-footer a:focus-visible {
+    outline:2px solid #a40000;
+    outline-offset:3px;
+  }
+  .main-nav a {
+    min-height:56px;
+    color:#252525;
+    font-size:11px;
+    letter-spacing:1.35px;
+    transition:padding .18s ease,color .18s ease;
+  }
+  .main-nav a:hover { color:#a40000; padding-left:5px; }
   .mobile-nav-arrow,.main-nav a svg { color:#555; }
+  .mobile-menu-divider { margin-top:5px; }
+  .mobile-menu-footer {
+    padding-top:22px;
+    padding-bottom:4px;
+    line-height:1.5;
+  }
   .mobile-menu-footer a { color:#222; }
   .home-search-panel {
     position:fixed;
@@ -8543,6 +8595,25 @@ button,a { -webkit-tap-highlight-color:transparent; }
   font-style: italic;
   font-weight: 600;
   letter-spacing: -1.8px;
+}
+.site-header .brand-lockup.brand-wordmark {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.site-header .brand-wordmark-commerce {
+  display: block;
+  width: 100%;
+  margin: 0;
+  color: #555;
+  font-family: "DM Sans", sans-serif;
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: 2.1px;
+  line-height: 1;
+  text-align: center;
+  text-transform: lowercase;
 }
 .hero {
   position: relative;

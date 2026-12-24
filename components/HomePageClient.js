@@ -195,6 +195,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
 
         <Link href="/" className="brand-lockup brand-wordmark" aria-label="CROPPTECH home">
           <span className="brand-wordmark-text"><span className="brand-wordmark-cropp">CROPP</span><span className="brand-wordmark-tech">TECH</span></span>
+          <span className="brand-wordmark-commerce">commerce</span>
         </Link>
 
         <div className="mobile-menu-backdrop" aria-hidden="true" onClick={closeMenu} style={{display:menuOpen ? "block" : "none"}} />
