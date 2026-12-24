@@ -162,7 +162,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         )}
 
         <Link href="/" className="brand-lockup brand-wordmark" aria-label="CROPPTECH home">
-          <span className="brand-wordmark-text">CROPPTECH</span>
+          <span className="brand-wordmark-text"><span className="brand-wordmark-cropp">CROPP</span><span className="brand-wordmark-tech">TECH</span></span>
         </Link>
 
         <div className="mobile-menu-backdrop" aria-hidden="true" onClick={closeMenu} style={{display:menuOpen ? "block" : "none"}} />
@@ -241,35 +241,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         </section>
       )}
 
-      <section className="editorial-proof-showcase" aria-label="Bespoke design journey">
-        <div className="editorial-proof-layout">
-          <div className="editorial-proof-content">
-            <h2>Bespoke, shaped<br /><em>around you.</em></h2>
-            <p className="editorial-proof-intro">Your style. Your details. Your fit.</p>
-          </div>
-          <div className="editorial-proof-media">
-            {homepageMedia.editorial_showcase?.videoUrl ? (
-              <video
-                src={homepageMedia.editorial_showcase.videoUrl}
-                muted
-                autoPlay
-                loop
-                playsInline
-                preload="metadata"
-                aria-label="CroppTech editorial fashion film"
-              />
-            ) : homepageMedia.editorial_showcase?.url ? (
-              <Image
-                src={homepageMedia.editorial_showcase.url}
-                alt={homepageMedia.editorial_showcase.altText || "CroppTech editorial fashion"}
-                width={homepageMedia.editorial_showcase.width || 1200}
-                height={homepageMedia.editorial_showcase.height || 900}
-                unoptimized
-              />
-            ) : null}
-          </div>
-        </div>
-      </section>
+
 
 
 
