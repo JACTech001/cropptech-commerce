@@ -9177,7 +9177,7 @@ button,a { -webkit-tap-highlight-color:transparent; }
   align-items: center;
   overflow: hidden;
   padding: 0;
-  background: #c9a227;
+  background: #a40000;
   color: #fff;
   font-size: 9px;
   line-height: 1.35;
@@ -9295,7 +9295,7 @@ button,a { -webkit-tap-highlight-color:transparent; }
 }
 
 
-/* Homepage announcement bars: red bespoke message and gold linen message. */
+/* Homepage announcement bars: both messages use the brand red background. */
 .announcement {
   background: #a40000 !important;
 }
@@ -9304,7 +9304,7 @@ button,a { -webkit-tap-highlight-color:transparent; }
   color: #fff !important;
 }
 .linen-announcement {
-  background: #c9a227 !important;
+  background: #a40000 !important;
 }
 .linen-announcement,
 .linen-announcement * {
@@ -9361,4 +9361,21 @@ body:not(:has(.admin-shell)) :where(
 }
 body:not(:has(.admin-shell)) .shop-product-mode-label {
   color: #a40000 !important;
+}
+
+
+/* Give the mobile welcome banner video a taller, more immersive frame. */
+@media (max-width: 760px) {
+  .hero.has-video {
+    height: 600px !important;
+    min-height: 600px !important;
+    max-height: 600px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  .hero.has-video .hero-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 }
