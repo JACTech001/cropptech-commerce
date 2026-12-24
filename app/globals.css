@@ -8954,3 +8954,62 @@ button,a { -webkit-tap-highlight-color:transparent; }
   }
   .get-ready-showcase-controls button svg { width:19px; height:19px; }
 }
+
+
+/* GRWM: true viewport-height video with navigation arrows over the left and right edges. */
+.get-ready-video-frame {
+  width:100vw !important;
+  height:100svh !important;
+  min-height:100vh !important;
+  max-height:none !important;
+  margin-left:calc(50% - 50vw) !important;
+  aspect-ratio:auto !important;
+  position:relative !important;
+  overflow:hidden;
+}
+.get-ready-video-frame video {
+  width:100% !important;
+  height:100% !important;
+  max-height:none !important;
+  object-fit:cover !important;
+  object-position:center;
+}
+.get-ready-showcase-controls {
+  position:absolute !important;
+  inset:0 !important;
+  z-index:5 !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  width:100% !important;
+  margin:0 !important;
+  padding:0 clamp(14px,3vw,42px) !important;
+  pointer-events:none;
+}
+.get-ready-showcase-controls button {
+  display:grid !important;
+  place-items:center;
+  width:52px !important;
+  height:52px !important;
+  border:1px solid rgba(255,255,255,.9) !important;
+  border-radius:50% !important;
+  color:#111 !important;
+  background:rgba(255,255,255,.94) !important;
+  box-shadow:0 2px 16px rgba(0,0,0,.18);
+  pointer-events:auto;
+}
+.get-ready-showcase-controls button:hover {
+  color:#fff !important;
+  background:#a40000 !important;
+}
+@media(max-width:760px) {
+  .get-ready-video-frame {
+    height:100svh !important;
+    min-height:100vh !important;
+  }
+  .get-ready-showcase-controls { padding:0 12px !important; }
+  .get-ready-showcase-controls button {
+    width:44px !important;
+    height:44px !important;
+  }
+}
