@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -43,6 +43,8 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
   const [newsletterMessage, setNewsletterMessage] = useState("");
   const [products, setProducts] = useState([]);
   const [getReadyVideos, setGetReadyVideos] = useState([]);
+  const [preloadedNextVideoSources, setPreloadedNextVideoSources] = useState({});
+  const preloadedVideoUrls = useRef(new Map());
   const [activeVideoIndex, setActiveVideoIndex] = useState(0);
   const [getReadySoundEnabled, setGetReadySoundEnabled] = useState(false);
   const [videoPausedByUser, setVideoPausedByUser] = useState(false);
@@ -52,13 +54,55 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
   const [productsLoading, setProductsLoading] = useState(true);
   const [productsError, setProductsError] = useState("");
   const [homepageMedia] = useState(initialHomepageMedia);
+  const getReadyVideoRef = useRef(null);
+  const getReadyPositionsRef = useRef({});
+  const shouldAutoplayNextRef = useRef(false);
 
   useEffect(() => {
     let active = true;
-    fetch("/api/get-ready-with-me", { cache: "no-store" }).then((response) => response.ok ? response.json() : { videos: [] }).then((data) => { if (active) { const videos = data.videos || []; setGetReadyVideos(videos); setActiveVideoIndex(0); } }).catch(() => { if (active) setGetReadyVideos([]); });
+    fetch("/api/get-ready-with-me", { cache: "no-store" }).then((response) => response.ok ? response.json() : { videos: [] }).then((data) => {
+      if (!active) return;
+      const videos = [...(data.videos || [])];
+      // Shuffle the video list for each fresh page visit before preloading the full files.
+      for (let index = videos.length - 1; index > 0; index -= 1) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [videos[index], videos[randomIndex]] = [videos[randomIndex], videos[index]];
+      }
+      setGetReadyVideos(videos);
+      setActiveVideoIndex(0);
+      getReadyPositionsRef.current = {};
+      shouldAutoplayNextRef.current = false;
+    }).catch(() => { if (active) setGetReadyVideos([]); });
     return () => { active = false; };
   }, []);
 
+
+  useEffect(() => {
+    const videos = getReadyVideos.slice(0, 5);
+    if (!videos.length) return;
+    const currentVideo = videos[activeVideoIndex] || videos[0];
+    const nextVideo = videos[(activeVideoIndex + 1) % videos.length];
+    const preloadVideo = async (video) => {
+      if (!video?.secureUrl || preloadedVideoUrls.current.has(video.id)) return;
+      try {
+        const response = await fetch(video.secureUrl, { cache: "force-cache" });
+        if (!response.ok) throw new Error("Video could not be preloaded.");
+        const blob = await response.blob();
+        if (preloadedVideoUrls.current.has(video.id)) return;
+        const objectUrl = URL.createObjectURL(blob);
+        preloadedVideoUrls.current.set(video.id, objectUrl);
+        setPreloadedNextVideoSources((current) => ({ ...current, [video.id]: objectUrl }));
+      } catch (error) {
+        console.error("GRWM video preload failed:", error);
+      }
+    };
+    preloadVideo(currentVideo).then(() => preloadVideo(nextVideo));
+  }, [getReadyVideos, activeVideoIndex]);
+
+  useEffect(() => () => {
+    preloadedVideoUrls.current.forEach((url) => URL.revokeObjectURL(url));
+    preloadedVideoUrls.current.clear();
+  }, []);
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -224,7 +268,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
             <div className="get-ready-showcase-card">
               <div className="get-ready-video-frame">
                 {videoStarted ? (
-                  <video data-get-ready-video key={activeShowcaseVideo.id} src={activeShowcaseVideo.secureUrl} muted={!getReadySoundEnabled} autoPlay loop playsInline controls preload="auto" aria-label="Get Ready With Me video" onPause={() => setVideoPausedByUser(true)} onPlay={() => setVideoPausedByUser(false)} />
+                  <video ref={getReadyVideoRef} data-get-ready-video src={preloadedNextVideoSources[activeShowcaseVideo.id] || activeShowcaseVideo.secureUrl} muted={!getReadySoundEnabled} autoPlay loop playsInline controls preload="metadata" aria-label="Get Ready With Me video" onTimeUpdate={(event) => { getReadyPositionsRef.current[activeShowcaseVideo.id] = event.currentTarget.currentTime; }} onLoadedMetadata={(event) => { const video = event.currentTarget; const savedTime = getReadyPositionsRef.current[activeShowcaseVideo.id] || 0; if (savedTime > 0 && savedTime < (video.duration || Infinity)) { try { video.currentTime = savedTime; } catch {} } if (shouldAutoplayNextRef.current) { shouldAutoplayNextRef.current = false; video.play().catch(() => {}); } }} onPause={(event) => { getReadyPositionsRef.current[activeShowcaseVideo.id] = event.currentTarget.currentTime; setVideoPausedByUser(true); }} onPlay={() => setVideoPausedByUser(false)} />
                 ) : (
                   <button type="button" className="get-ready-load-video" onClick={() => { setVideoPausedByUser(false); setVideoStarted(true); }} aria-label="Load and play Get Ready With Me video">
                     <span className="get-ready-load-video-icon" aria-hidden="true">▶</span>
@@ -234,8 +278,8 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
                 <button type="button" className="get-ready-sound-toggle" aria-label={getReadySoundEnabled ? "Mute video sound" : "Unmute video sound"} title={getReadySoundEnabled ? "Mute sound" : "Unmute sound"} onClick={() => setGetReadySoundEnabled((enabled) => !enabled)}>{getReadySoundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}</button>
                 <button type="button" className="media-copy-icon" onClick={() => void copyVideoLink(activeShowcaseVideo)} aria-label={videoCopyStatus[activeShowcaseVideo.id] === "COPIED" ? "Video link copied" : "Copy video link"} title={videoCopyStatus[activeShowcaseVideo.id] || "Copy video link"}><Copy size={17}/></button>
                 {showcaseVideos.length > 1 && <div className="get-ready-showcase-controls" aria-label="Get Ready With Me video navigation">
-                  <button type="button" onClick={() => { setVideoStarted(false); setActiveVideoIndex((current) => (current - 1 + showcaseVideos.length) % showcaseVideos.length); }} aria-label="Previous video"><ArrowLeft size={22} strokeWidth={1.7} /></button>
-                  <button type="button" onClick={() => { setVideoStarted(false); setActiveVideoIndex((current) => (current + 1) % showcaseVideos.length); }} aria-label="Next video"><ArrowRight size={22} strokeWidth={1.7} /></button>
+                  <button type="button" onClick={() => { const video = getReadyVideoRef.current; if (video && activeShowcaseVideo) getReadyPositionsRef.current[activeShowcaseVideo.id] = video.currentTime || 0; shouldAutoplayNextRef.current = videoStarted; setActiveVideoIndex((current) => (current - 1 + showcaseVideos.length) % showcaseVideos.length); }} aria-label="Previous video"><ArrowLeft size={22} strokeWidth={1.7} /></button>
+                  <button type="button" onClick={() => { const video = getReadyVideoRef.current; if (video && activeShowcaseVideo) getReadyPositionsRef.current[activeShowcaseVideo.id] = video.currentTime || 0; shouldAutoplayNextRef.current = videoStarted; setActiveVideoIndex((current) => (current + 1) % showcaseVideos.length); }} aria-label="Next video"><ArrowRight size={22} strokeWidth={1.7} /></button>
                 </div>}
               </div>
             </div>
