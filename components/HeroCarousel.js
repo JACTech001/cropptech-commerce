@@ -52,12 +52,15 @@ export default function HeroCarousel({ homepageMedia = {}, products = [] }) {
       {hasVideo && <video key={activeSlide.videoUrl} className="hero-video" src={activeSlide.videoUrl} autoPlay muted loop playsInline preload="metadata" onError={() => setVideoFailed(true)} aria-label="CroppTech Welcome Banner fashion video" style={{ aspectRatio: activeSlide.videoWidth && activeSlide.videoHeight ? `${activeSlide.videoWidth} / ${activeSlide.videoHeight}` : "16 / 9" }} />}
       {hasMedia && <div className="hero-shade" />}
       <div className="hero-content">
-        <p className="eyebrow hero-eyebrow">CROPPTECH FASHION</p>
-        <h1>Fashion, made to<br /><em>reflect you.</em></h1>
-        <p className="hero-copy">Discover distinctive designs. Choose your style, personalise the details and make each look your own.</p>
-        <Link className="light-button" href={linkedProduct ? "/shop/" + linkedProduct.slug : "/shop"}>{linkedProduct ? "VIEW THIS DESIGN" : "EXPLORE COLLECTIONS"} <ArrowUpRight size={16} /></Link>
+        <p className="eyebrow hero-eyebrow">THE BESPOKE COLLECTION</p>
+        <h1>Timeless Design.<br /><em>Personal Expression.</em></h1>
+        <p className="hero-copy">Distinctive designs, shaped around your style.</p>
+        <div className="hero-actions">
+          <Link className="light-button hero-button-primary" href="/shop?collection=women">SHOP WOMEN <ArrowUpRight size={15} /></Link>
+          <Link className="light-button hero-button-secondary" href="/shop?collection=men">SHOP MEN <ArrowUpRight size={15} /></Link>
+        </div>
       </div>
-      <p className="hero-side-note">DESIGNED AROUND YOUR STYLE</p>
+      
       {slides.length > 1 && <>
         <div className="hero-carousel-controls" aria-label="Hero image navigation">
           <button type="button" onClick={() => goTo(activeIndex - 1)} aria-label="Previous hero image"><ChevronLeft size={19} /></button>

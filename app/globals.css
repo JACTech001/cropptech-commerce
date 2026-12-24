@@ -8477,3 +8477,26 @@ button,a { -webkit-tap-highlight-color:transparent; }
   .shop-product-card > .shop-tailor-link,
   .home-featured-card > .home-card-tailor-link { min-height:35px !important; margin-top:10px !important; font-size:7px !important; letter-spacing:.6px !important; }
 }
+
+
+/* CroppTech welcome hero: restrained, editorial and responsive. */
+.announcement { background: #000; color: #fff; letter-spacing: 1.15px; }
+.hero { height: clamp(520px, 42vw, 650px); min-height: 520px; background: #777; }
+.hero-content { left: 10.2%; max-width: 610px; }
+.hero-eyebrow { margin-bottom: 20px; letter-spacing: 1.7px; }
+.hero h1 { max-width: 620px; font-size: clamp(48px, 5.2vw, 76px); line-height: 1.05; letter-spacing: -2.7px; margin-bottom: 22px; }
+.hero-copy { max-width: 330px; font-size: 13px; line-height: 1.7; margin-bottom: 27px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 11px; }
+.hero-actions .light-button { min-width: 142px; min-height: 46px; justify-content: center; gap: 15px; padding: 0 18px; font-size: 9px; letter-spacing: 1px; }
+.hero-actions .hero-button-primary { background: #000; color: #fff; }
+.hero-actions .hero-button-primary:hover { background: var(--red); color: #fff; }
+.hero-actions .hero-button-secondary { background: #fff; color: #000; }
+.hero-actions .hero-button-secondary:hover { background: var(--red); color: #fff; }
+@media (max-width: 640px) {
+  .hero { height: 76vh; min-height: 560px; max-height: 740px; }
+  .hero-content { left: 7%; right: 7%; max-width: 470px; }
+  .hero h1 { font-size: clamp(43px, 11vw, 62px); letter-spacing: -2px; line-height: 1.04; }
+  .hero-copy { max-width: 290px; font-size: 12px; }
+  .hero-actions { gap: 8px; }
+  .hero-actions .light-button { min-width: 0; min-height: 45px; padding: 0 13px; gap: 9px; }
+}
