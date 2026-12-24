@@ -218,7 +218,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
       </header>
 
       <div className="linen-announcement" role="note" aria-label="Fabric information">
-        <strong>100% LINEN</strong>
+        <strong>100% LINEN CLOTHES</strong>
         <span className="linen-announcement-divider">·</span>
         <span>NATURALLY BREATHABLE. EXCLUSIVELY BESPOKE.</span>
       </div>
