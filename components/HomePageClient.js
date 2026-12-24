@@ -36,6 +36,7 @@ const categories = [
 
 
 export default function HomePage({ firstName, initialHomepageMedia = {} }) {
+  const [bespokeWelcomeOpen, setBespokeWelcomeOpen] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [email, setEmail] = useState("");
@@ -168,6 +169,23 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         <span className="announcement-divider">/</span>
         <span>MADE PERSONAL</span>
       </div>
+
+      {bespokeWelcomeOpen && (
+        <div className="bespoke-welcome-backdrop" role="presentation" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setBespokeWelcomeOpen(false);
+        }}>
+          <section className="bespoke-welcome-dialog" role="dialog" aria-modal="true" aria-labelledby="bespoke-welcome-title" aria-describedby="bespoke-welcome-copy">
+            <button type="button" className="bespoke-welcome-close" onClick={() => setBespokeWelcomeOpen(false)} aria-label="Close bespoke information">
+              <X size={18} strokeWidth={1.6} />
+            </button>
+            <p className="bespoke-welcome-eyebrow">THE CROPPTECH DIFFERENCE</p>
+            <h2 id="bespoke-welcome-title">Made for you.<br /><em>Measured to fit.</em></h2>
+            <p id="bespoke-welcome-copy">Every CroppTech piece is exclusively bespoke—not made to a standard size. Complete your order first, then share your measurements with us. We use them to tailor your chosen design to your fit.</p>
+            <div className="bespoke-welcome-rule" />
+            <button type="button" className="bespoke-welcome-action" onClick={() => setBespokeWelcomeOpen(false)}>EXPLORE THE COLLECTION <ArrowRight size={15} /></button>
+          </section>
+        </div>
+      )}
 
       <StoreNavigation showBack={false} firstName={firstName} onSearchClick={() => setSearchOpen((open) => !open)}/>
 
