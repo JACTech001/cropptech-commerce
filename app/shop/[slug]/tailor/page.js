@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import StorePageShell from "../../../../components/StorePageShell";
 import CustomDesignRequestForm from "../../../../components/CustomDesignRequestForm";
+import StoreNavigation from "../../../../components/StoreNavigation";
 import { getCurrentAppUser } from "../../../../lib/auth/user";
 import { prisma } from "../../../../lib/db";
 import { BESPOKE_PRODUCT_TYPES, getProductPrice } from "../../../../lib/product-pricing";
@@ -30,11 +31,7 @@ export default async function TailorProductPage({ params }) {
   const customerSignedIn = Boolean(user && user.isActive && user.role === "CUSTOMER");
   return (
     <main className="custom-design-page">
-      <header className="shop-topbar">
-        <Link href={"/shop/" + product.slug} className="shop-back"><ArrowLeft size={16}/> BACK TO DESIGN</Link>
-        <Link href="/" className="brand-lockup shop-brand-wordmark" aria-label="CROPPTECH COMMERCE home"><Image src="/brand/cropplogotextcommerce-transparent.png" alt="CroppTech Commerce" width={210} height={60} priority className="brand-text-logo"/></Link>
-        <Link href="/cart" className="shop-cart-link">YOUR CART</Link>
-      </header>
+      <StoreNavigation fallbackHref={"/shop/" + product.slug} fallbackLabel="BACK TO DESIGN"/>
       <div className="custom-design-wrap">
         <div className="custom-design-intro">
           <p className="eyebrow">CROPPTECH / BESPOKE DESIGN</p>
