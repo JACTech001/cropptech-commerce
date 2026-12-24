@@ -8637,3 +8637,105 @@ button,a { -webkit-tap-highlight-color:transparent; }
     height: 40px;
   }
 }
+
+
+/* Welcome banner content must remain fully visible on every screen size. */
+.hero {
+  display: flex;
+  align-items: center;
+  height: auto;
+  min-height: 410px;
+  max-height: none;
+  padding: 54px 0 62px;
+}
+.hero.has-video {
+  height: auto;
+  min-height: 410px;
+  max-height: none;
+}
+.hero.has-video .hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hero-content {
+  position: relative;
+  top: auto;
+  bottom: auto;
+  left: auto;
+  right: auto;
+  transform: none;
+  width: min(610px, 79.6%);
+  max-width: 610px;
+  margin-left: 10.2%;
+  padding: 0;
+}
+.hero h1 {
+  overflow: visible;
+  max-width: 100%;
+}
+.hero-actions {
+  align-items: center;
+  flex-wrap: wrap;
+  row-gap: 11px;
+}
+.hero-actions .light-button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .hero,
+  .hero.has-video {
+    min-height: 460px;
+    height: auto;
+    max-height: none;
+    padding: 54px 0 76px;
+  }
+  .hero-content,
+  .hero.has-video .hero-content {
+    position: relative;
+    top: auto;
+    bottom: auto;
+    left: auto;
+    right: auto;
+    transform: none;
+    width: 86%;
+    max-width: 470px;
+    margin: 0 7%;
+  }
+  .hero h1,
+  .hero.has-video h1 {
+    font-size: clamp(36px, 8.5vw, 52px);
+    line-height: 1.08;
+    letter-spacing: -1.8px;
+    margin-bottom: 16px;
+  }
+  .hero-eyebrow { margin-bottom: 15px; }
+  .hero-copy { margin-bottom: 20px; }
+  .hero-actions { gap: 9px; }
+  .hero-actions .light-button {
+    min-height: 45px;
+    padding: 0 13px;
+    gap: 9px;
+  }
+  .hero-carousel-controls {
+    right: 7%;
+    bottom: 14px;
+  }
+}
+@media (max-width: 380px) {
+  .hero,
+  .hero.has-video {
+    min-height: 480px;
+    padding-top: 48px;
+    padding-bottom: 76px;
+  }
+  .hero h1,
+  .hero.has-video h1 {
+    font-size: 35px;
+    letter-spacing: -1.5px;
+  }
+  .hero-actions .light-button { min-height: 43px; padding: 0 10px; font-size: 8px; }
+}
