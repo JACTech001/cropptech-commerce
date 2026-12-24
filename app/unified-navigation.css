@@ -14,3 +14,21 @@
 .unified-notification-position{position:absolute;z-index:44;top:50%;right:150px;transform:translateY(-50%);color:var(--red)}
 @media(max-width:640px){.unified-store-topbar{grid-template-columns:minmax(85px,1fr) auto minmax(100px,1fr);gap:8px;padding-left:4%;padding-right:4%}.unified-back-button{font-size:8px;gap:4px;letter-spacing:.5px}.unified-store-actions{gap:9px}.unified-store-actions .currency-selector{display:none}.unified-store-menu{position:fixed;top:102px;right:0;left:0;width:100%;max-height:calc(100dvh - 102px);padding:12px 7% 24px}.unified-notification-position{right:115px}}
 @media(max-width:380px){.unified-back-button span{max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.unified-store-actions{gap:6px}.unified-store-menu{top:96px}}
+
+/* Inner customer pages reuse the homepage header, wordmark, actions and menu. */
+.unified-inner-page-header .brand-lockup.brand-wordmark{justify-self:center}
+.unified-inner-page-header .main-nav{min-width:0}
+.unified-inner-page-header .main-nav a{white-space:nowrap}
+.unified-inner-page-header .header-actions{min-width:0;gap:clamp(9px,1.4vw,22px)}
+.unified-inner-page-header .header-actions>a,
+.unified-inner-page-header .header-actions button{color:#a40000}
+.store-back-row{display:flex;align-items:center;min-height:38px;padding:0 6.2%;background:#fff;border-bottom:1px solid #ededed}
+.store-back-row button{display:inline-flex;align-items:center;gap:8px;padding:8px 0;border:0;background:transparent;color:#a40000;font:inherit;font-size:9px;font-weight:700;letter-spacing:1px;cursor:pointer}
+.store-back-row button:hover{opacity:.72}
+@media(max-width:760px){
+ .unified-inner-page-header .brand-lockup.brand-wordmark{justify-self:center}
+ .unified-inner-page-header .header-actions{gap:7px}
+ .unified-inner-page-header .header-actions .search-trigger{display:inline-flex}
+ .store-back-row{min-height:34px;padding:0 14px}
+ .store-back-row button{font-size:8px}
+}
