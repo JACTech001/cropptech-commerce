@@ -333,14 +333,6 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         </section>
       )}
 
-      <nav className="mobile-home-shortcuts" aria-label="Shop shortcuts">
-        <Link href="/shop">Shop all</Link>
-        <Link href="/shop?collection=men">Men</Link>
-        <Link href="/shop?collection=women">Women</Link>
-        <Link href="/shop?collection=unisex">Unisex</Link>
-        <Link href="/shop?collection=linen&category=Full%20set">Linen sets</Link>
-      </nav>
-
       <section className="collection-section section-pad">
         <div className="section-heading">
           <div>
