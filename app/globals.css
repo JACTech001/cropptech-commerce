@@ -9464,3 +9464,38 @@ body:not(:has(.admin-shell)) .shop-product-mode-label {
 .announcement { background: #000 !important; }
 .announcement, .announcement * { color: #fff !important; }
 
+
+
+/* Keep both hero supporting messages visually grouped beneath the headline. */
+.hero-supporting-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  max-width: 390px;
+  margin: 0 0 27px;
+}
+.hero-supporting-copy .hero-copy {
+  max-width: 100%;
+  margin: 0;
+  line-height: 1.55;
+}
+.hero-supporting-copy .hero-copy-primary {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .25px;
+  color: rgba(255,255,255,.96);
+}
+.hero-supporting-copy .hero-copy-secondary {
+  font-size: 11px;
+  line-height: 1.6;
+  color: rgba(255,255,255,.82);
+}
+@media (max-width: 760px) {
+  .hero-supporting-copy {
+    gap: 6px;
+    margin-bottom: 21px;
+  }
+  .hero-supporting-copy .hero-copy-primary { font-size: 12px; }
+  .hero-supporting-copy .hero-copy-secondary { font-size: 10px; }
+}
