@@ -1,12 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, Menu, X, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Menu, Search, Headset, X } from "lucide-react";
 import { CartLink } from "./CartProvider";
 import { CurrencySelector } from "./CurrencyProvider";
+import AuthAccountControl from "./AuthAccountControl";
 
 const links = [
   ["/shop", "SHOP ALL"],
@@ -19,33 +18,53 @@ const links = [
   ["/account", "MY ACCOUNT"],
 ];
 
-export default function StoreNavigation({ fallbackHref = "/shop", fallbackLabel = "BACK", showCurrency = true, showAccount = true }) {
-  const router = useRouter();
-  const [open, setOpen] = useState(false);
+export default function StoreNavigation({ fallbackHref = "/shop", fallbackLabel = "BACK TO SHOP", showBack = true }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = () => setMenuOpen(false);
+
+  useEffect(() => {
+    const onKeyDown = (event) => { if (event.key === "Escape") closeMenu(); };
+    if (menuOpen) document.body.style.overflow = "hidden";
+    else document.body.style.overflow = "";
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
+
   function goBack() {
-    if (window.history.length > 1 && document.referrer && new URL(document.referrer).origin === window.location.origin) router.back();
-    else router.push(fallbackHref);
+    if (window.history.length > 1 && document.referrer) {
+      try {
+        if (new URL(document.referrer).origin === window.location.origin) { window.history.back(); return; }
+      } catch {}
+    }
+    window.location.assign(fallbackHref);
   }
+
   return (
     <>
-      <header className="shop-topbar unified-store-topbar">
-        <button type="button" className="shop-back unified-back-button" onClick={goBack}><ArrowLeft size={16}/><span>{fallbackLabel}</span></button>
-        <Link href="/" className="brand-lockup shop-brand-wordmark" aria-label="CROPPTECH COMMERCE home">
-          <Image src="/brand/cropplogotextcommerce-transparent.png" alt="CroppTech Commerce" width={210} height={60} priority className="brand-text-logo"/>
+      <header className="site-header unified-inner-page-header">
+        {!menuOpen && <button className="icon-button mobile-menu-button" aria-label="Open menu" aria-expanded={menuOpen} aria-controls="mobile-navigation" onClick={() => setMenuOpen(true)}><Menu size={22}/></button>}
+        <Link href="/" className="brand-lockup brand-wordmark" aria-label="CROPPTECH home">
+          <span className="brand-wordmark-text"><span className="brand-wordmark-cropp">CROPP</span><span className="brand-wordmark-tech">TECH</span></span>
+          <span className="brand-wordmark-commerce">commerce</span>
         </Link>
-        <div className="unified-store-actions">
-          {showAccount && <Link href="/account" className="shop-account-link" aria-label="My account" title="My account"><UserRound size={19}/></Link>}
-          {showCurrency && <CurrencySelector/>}
-          <CartLink className="shop-cart-link"/>
-          <button type="button" className="unified-menu-trigger" aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} onClick={() => setOpen(value => !value)}>{open ? <X size={21}/> : <Menu size={21}/>}</button>
+        <button type="button" className="mobile-menu-backdrop" aria-label="Close navigation menu" tabIndex={menuOpen ? 0 : -1} onClick={closeMenu} style={{display:menuOpen ? "block" : "none"}}/>
+        <nav id="mobile-navigation" className={menuOpen ? "main-nav nav-open" : "main-nav"} aria-label="Main navigation">
+          <div className="mobile-menu-heading"><span>EXPLORE CROPPTECH</span><button type="button" className="mobile-menu-close" onClick={closeMenu} aria-label="Close menu"><X size={21}/></button></div>
+          {links.map(([href,label]) => <Link key={href} href={href} onClick={closeMenu}>{label}<span className="mobile-nav-arrow"><ArrowUpRight size={15} strokeWidth={1.8}/></span></Link>)}
+          <div className="mobile-menu-footer"><span>BUSINESS MOVES WITH COMMERCE.</span><Link href="https://www.tiktok.com/@cropp.tech.commercestore?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer" onClick={closeMenu}>FOLLOW ON TIKTOK</Link></div>
+        </nav>
+        <div className="header-actions">
+          <Link href="/support" className="icon-button support-header-link" aria-label="Customer support" title="Customer support"><Headset size={19} strokeWidth={1.7}/></Link>
+          <Link href="/shop" className="icon-button search-trigger" aria-label="Search fashion products" title="Search fashion products"><Search size={19} strokeWidth={1.6}/></Link>
+          <CurrencySelector/>
+          <AuthAccountControl/>
+          <CartLink className="home-cart-link"/>
         </div>
       </header>
-      {open && <div className="unified-menu-backdrop" onClick={() => setOpen(false)} />}
-      <nav className={"unified-store-menu" + (open ? " is-open" : "")} aria-label="Main navigation" aria-hidden={!open}>
-        <div className="unified-store-menu-heading"><span>EXPLORE CROPPTECH</span><button type="button" onClick={() => setOpen(false)} aria-label="Close navigation"><X size={20}/></button></div>
-        {links.map(([href, label]) => <Link key={href} href={href} onClick={() => setOpen(false)}>{label}<ArrowUpRight size={15}/></Link>)}
-        <p>BUSINESS MOVES WITH COMMERCE.</p>
-      </nav>
+      {showBack && <div className="store-back-row"><button type="button" onClick={goBack}><ArrowLeft size={15}/><span>{fallbackLabel}</span></button></div>}
     </>
   );
 }
