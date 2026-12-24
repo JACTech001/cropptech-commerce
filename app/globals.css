@@ -9167,3 +9167,37 @@ button,a { -webkit-tap-highlight-color:transparent; }
   .home-featured-grid > .home-featured-card { flex:0 0 100%; width:100%; max-width:100% !important; grid-column:auto !important; scroll-snap-align:start; scroll-snap-stop:always; }
   .home-featured-grid > .home-products-state { flex:0 0 100%; }
 }
+
+
+/* Slim fabric announcement positioned immediately below the main navigation. */
+.linen-announcement {
+  min-height: 32px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  padding: 7px 16px;
+  background: var(--red);
+  color: #fff;
+  text-align: center;
+  font-size: 9px;
+  line-height: 1.35;
+  letter-spacing: 1.25px;
+  font-weight: 600;
+}
+.linen-announcement strong {
+  color: #fff;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.linen-announcement-divider { opacity: .7; }
+@media (max-width: 480px) {
+  .linen-announcement {
+    min-height: 34px;
+    gap: 7px;
+    padding: 8px 10px;
+    font-size: 7px;
+    letter-spacing: .75px;
+  }
+}
