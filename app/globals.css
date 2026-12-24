@@ -9177,7 +9177,7 @@ button,a { -webkit-tap-highlight-color:transparent; }
   align-items: center;
   overflow: hidden;
   padding: 0;
-  background: #c9a227;
+  background: #a40000;
   color: #fff;
   font-size: 9px;
   line-height: 1.35;
@@ -9295,7 +9295,7 @@ button,a { -webkit-tap-highlight-color:transparent; }
 }
 
 
-/* Homepage announcement bars: red bespoke message and gold linen message. */
+/* Homepage announcement bars: both messages use the brand red background. */
 .announcement {
   background: #a40000 !important;
 }
@@ -9304,7 +9304,7 @@ button,a { -webkit-tap-highlight-color:transparent; }
   color: #fff !important;
 }
 .linen-announcement {
-  background: #c9a227 !important;
+  background: #a40000 !important;
 }
 .linen-announcement,
 .linen-announcement * {
