@@ -63,7 +63,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
     fetch("/api/get-ready-with-me", { cache: "no-store" }).then((response) => response.ok ? response.json() : { videos: [] }).then((data) => {
       if (!active) return;
       const videos = [...(data.videos || [])];
-      // Shuffle the small video metadata list for each fresh page visit; video files remain unloaded.
+      // Shuffle the video list for each fresh page visit before preloading the full files.
       for (let index = videos.length - 1; index > 0; index -= 1) {
         const randomIndex = Math.floor(Math.random() * (index + 1));
         [videos[index], videos[randomIndex]] = [videos[randomIndex], videos[index]];
