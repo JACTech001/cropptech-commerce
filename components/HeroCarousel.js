@@ -61,13 +61,12 @@ export default function HeroCarousel({ homepageMedia = {}, products = [] }) {
         </div>
       </div>
       
-      {slides.length > 1 && <>
+      {slides.length > 1 && (
         <div className="hero-carousel-controls" aria-label="Hero image navigation">
-          <button type="button" onClick={() => goTo(activeIndex - 1)} aria-label="Previous hero image"><ChevronLeft size={19} /></button>
-          <div className="hero-carousel-dots">{slides.map((slide, index) => <button key={slide.id || index} type="button" className={index === activeIndex ? "active" : ""} onClick={() => goTo(index)} aria-label={`Show hero image ${index + 1}`} aria-current={index === activeIndex ? "true" : undefined} />)}</div>
-          <button type="button" onClick={() => goTo(activeIndex + 1)} aria-label="Next hero image"><ChevronRight size={19} /></button>
+          <button type="button" onClick={() => goTo(activeIndex - 1)} aria-label="Previous hero image"><ChevronLeft size={19} strokeWidth={1.7} /></button>
+          <button type="button" onClick={() => goTo(activeIndex + 1)} aria-label="Next hero image"><ChevronRight size={19} strokeWidth={1.7} /></button>
         </div>
-      </>}
+      )}
     </section>
   );
 }
