@@ -9083,6 +9083,6 @@ button,a { -webkit-tap-highlight-color:transparent; }
   .home-featured-grid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:28px 18px !important; }
 }
 @media (max-width: 760px) {
-  .home-featured-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:26px 13px !important; }
+  .home-featured-grid { grid-template-columns:minmax(0,1fr) !important; gap:30px 0 !important; }
   .home-featured-card:last-child { grid-column:auto !important; max-width:none !important; }
 }
