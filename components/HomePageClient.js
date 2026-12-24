@@ -46,6 +46,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
   const [activeVideoIndex, setActiveVideoIndex] = useState(0);
   const [getReadySoundEnabled, setGetReadySoundEnabled] = useState(false);
   const [videoPausedByUser, setVideoPausedByUser] = useState(false);
+  const [videoStarted, setVideoStarted] = useState(false);
   const [videoCopyStatus, setVideoCopyStatus] = useState({});
   const [featuredSelectionConfigured, setFeaturedSelectionConfigured] = useState(false);
   const [productsLoading, setProductsLoading] = useState(true);
@@ -58,14 +59,6 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
     return () => { active = false; };
   }, []);
 
-  useEffect(() => {
-    const total = Math.min(getReadyVideos.length, 5);
-    if (total < 2 || videoPausedByUser) return;
-    const interval = window.setInterval(() => {
-      setActiveVideoIndex((current) => (current + 1) % total);
-    }, 5000);
-    return () => window.clearInterval(interval);
-  }, [getReadyVideos.length, videoPausedByUser]);
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -230,12 +223,19 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
           <div className="get-ready-carousel-window">
             <div className="get-ready-showcase-card">
               <div className="get-ready-video-frame">
-                <video data-get-ready-video key={activeShowcaseVideo.id} src={activeShowcaseVideo.secureUrl} muted={!getReadySoundEnabled} autoPlay loop playsInline controls preload="metadata" aria-label="Get Ready With Me video" onPause={() => setVideoPausedByUser(true)} onPlay={() => setVideoPausedByUser(false)} />
+                {videoStarted ? (
+                  <video data-get-ready-video key={activeShowcaseVideo.id} src={activeShowcaseVideo.secureUrl} muted={!getReadySoundEnabled} autoPlay loop playsInline controls preload="auto" aria-label="Get Ready With Me video" onPause={() => setVideoPausedByUser(true)} onPlay={() => setVideoPausedByUser(false)} />
+                ) : (
+                  <button type="button" className="get-ready-load-video" onClick={() => { setVideoPausedByUser(false); setVideoStarted(true); }} aria-label="Load and play Get Ready With Me video">
+                    <span className="get-ready-load-video-icon" aria-hidden="true">▶</span>
+                    <span>PLAY VIDEO</span>
+                  </button>
+                )}
                 <button type="button" className="get-ready-sound-toggle" aria-label={getReadySoundEnabled ? "Mute video sound" : "Unmute video sound"} title={getReadySoundEnabled ? "Mute sound" : "Unmute sound"} onClick={() => setGetReadySoundEnabled((enabled) => !enabled)}>{getReadySoundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}</button>
                 <button type="button" className="media-copy-icon" onClick={() => void copyVideoLink(activeShowcaseVideo)} aria-label={videoCopyStatus[activeShowcaseVideo.id] === "COPIED" ? "Video link copied" : "Copy video link"} title={videoCopyStatus[activeShowcaseVideo.id] || "Copy video link"}><Copy size={17}/></button>
                 {showcaseVideos.length > 1 && <div className="get-ready-showcase-controls" aria-label="Get Ready With Me video navigation">
-                  <button type="button" onClick={() => setActiveVideoIndex((current) => (current - 1 + showcaseVideos.length) % showcaseVideos.length)} aria-label="Previous video"><ArrowLeft size={22} strokeWidth={1.7} /></button>
-                  <button type="button" onClick={() => setActiveVideoIndex((current) => (current + 1) % showcaseVideos.length)} aria-label="Next video"><ArrowRight size={22} strokeWidth={1.7} /></button>
+                  <button type="button" onClick={() => { setVideoStarted(false); setActiveVideoIndex((current) => (current - 1 + showcaseVideos.length) % showcaseVideos.length); }} aria-label="Previous video"><ArrowLeft size={22} strokeWidth={1.7} /></button>
+                  <button type="button" onClick={() => { setVideoStarted(false); setActiveVideoIndex((current) => (current + 1) % showcaseVideos.length); }} aria-label="Next video"><ArrowRight size={22} strokeWidth={1.7} /></button>
                 </div>}
               </div>
             </div>
