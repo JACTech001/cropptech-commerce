@@ -161,8 +161,8 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
           </button>
         )}
 
-        <Link href="/" className="brand-lockup brand-wordmark" aria-label="CROPPTECH COMMERCE home">
-          <Image src="/brand/cropplogotextcommerce-transparent.png" alt="CroppTech Commerce" width={170} height={49} priority className="brand-text-logo" />
+        <Link href="/" className="brand-lockup brand-wordmark" aria-label="CROPPTECH home">
+          <span className="brand-wordmark-text">CROPPTECH</span>
         </Link>
 
         <div className="mobile-menu-backdrop" aria-hidden="true" onClick={closeMenu} style={{display:menuOpen ? "block" : "none"}} />
