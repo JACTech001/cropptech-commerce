@@ -8500,3 +8500,60 @@ button,a { -webkit-tap-highlight-color:transparent; }
   .hero-actions { gap: 8px; }
   .hero-actions .light-button { min-width: 0; min-height: 45px; padding: 0 13px; gap: 9px; }
 }
+
+
+/* Compact welcome banner and CroppTech-only header wordmark. */
+.site-header .brand-lockup.brand-wordmark {
+  height: 34px;
+  max-height: 34px;
+  overflow: hidden;
+  align-items: flex-start;
+}
+.site-header .brand-lockup.brand-wordmark .brand-text-logo {
+  width: 210px;
+  height: auto;
+  max-width: none;
+  object-fit: contain;
+  object-position: center top;
+}
+.hero {
+  height: 410px;
+  min-height: 410px;
+  max-height: 410px;
+}
+.hero.has-video {
+  height: 410px;
+  min-height: 410px;
+  max-height: 410px;
+}
+.hero.has-video .hero-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (max-width: 760px) {
+  .site-header .brand-lockup.brand-wordmark {
+    height: 28px;
+    max-height: 28px;
+  }
+  .site-header .brand-lockup.brand-wordmark .brand-text-logo {
+    width: 165px;
+  }
+  .hero {
+    height: 460px;
+    min-height: 460px;
+    max-height: 460px;
+  }
+  .hero.has-video {
+    height: 460px;
+    min-height: 460px;
+    max-height: 460px;
+  }
+}
+@media (max-width: 420px) {
+  .hero, .hero.has-video {
+    height: 440px;
+    min-height: 440px;
+    max-height: 440px;
+  }
+}
