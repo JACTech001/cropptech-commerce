@@ -1,6 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
 import { Prisma } from "@prisma/client";
-import { decryptBankAccountNumber } from "../../../lib/security/bank-account-encryption";
 import { requireAppRole } from "../../../lib/auth/user";
 import { prisma } from "../../../lib/db";
 import { BESPOKE_PRODUCT_TYPES, getProductPrice } from "../../../lib/product-pricing";
@@ -86,22 +85,11 @@ export async function POST(request) {
     return jsonError("Your order is still being processed. Please wait a moment and check your orders before retrying.", 409);
   }
 
-  if (!process.env.BANK_ACCOUNT_ENCRYPTION_KEY) {
-    return jsonError("Online order placement is temporarily unavailable while payment settings are being configured. Please try again later.", 503);
-  }
-
   try {
     const result = await prisma.$transaction(async (tx) => {
       await tx.idempotencyRecord.create({ data: { customerId: access.user.id, scope, key: idempotencyKey, requestHash } });
       // Nationwide delivery is free. Keep a zero shipping amount on the order snapshot.
       const shippingFee = new Prisma.Decimal(0);
-
-      const bankAccounts = await tx.bankAccount.findMany({ where: { isActive: true }, orderBy: { createdAt: "desc" } });
-      if (bankAccounts.length !== 1) throw new Error(bankAccounts.length === 0 ? "PAYMENT_ACCOUNT_NOT_CONFIGURED" : "PAYMENT_ACCOUNT_AMBIGUOUS");
-      const bankAccount = bankAccounts[0];
-      let accountNumber;
-      try { accountNumber = decryptBankAccountNumber(bankAccount.accountNumberEncrypted); }
-      catch { throw new Error("BANK_ACCOUNT_ENCRYPTION_INVALID"); }
 
       const products = await tx.product.findMany({
         where: { slug: { in: [...new Set(normalizedItems.map((item) => item.slug))] }, status: "ACTIVE", productType: { in: BESPOKE_PRODUCT_TYPES } },
@@ -223,11 +211,7 @@ export async function POST(request) {
               amountDue: total,
               amountPaid: 0,
               currency: "NGN",
-              bankNameSnapshot: bankAccount.bankName,
-              accountNameSnapshot: bankAccount.accountName,
-              accountNumberSnapshotEncrypted: bankAccount.accountNumberEncrypted,
-              paymentInstructionsSnapshot: bankAccount.instructions,
-              bankAccountId: bankAccount.id,
+              gatewayProvider: "PAYSTACK",
             },
           },
 
@@ -240,7 +224,7 @@ export async function POST(request) {
           userId: access.user.id,
           channel: "IN_APP",
           subject: "Order received",
-          message: "Your order " + orderNumber + " has been placed successfully. Complete your bank transfer and submit the payment details for verification.",
+          message: "Your order " + orderNumber + " has been placed successfully. Complete your payment securely through Paystack. Your order will be confirmed after payment verification.",
           status: "QUEUED",
         },
       });
@@ -278,9 +262,6 @@ export async function POST(request) {
       }
     }
     const known = {
-      PAYMENT_ACCOUNT_NOT_CONFIGURED: [503, "The store has not configured a payment account yet. Please try again later."],
-      PAYMENT_ACCOUNT_AMBIGUOUS: [503, "The store payment settings need review. Please try again later."],
-      BANK_ACCOUNT_ENCRYPTION_INVALID: [503, "The store payment account is not configured correctly. Please contact the store."],
       PRODUCT_UNAVAILABLE: [409, "One of the selected products is not currently available. Please return to the shop and refresh your cart."],
       PRODUCT_PRICING_NOT_CONFIGURED: [409, "The price for one of the selected designs is not configured. Please contact the store."],
       PRODUCT_IMAGE_UNAVAILABLE: [409, "A selected product is waiting for an approved product photo. Please contact the store before ordering."],

@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Clock3, Truck } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Truck } from "lucide-react";
 import { getCurrentAppUser } from "../../../lib/auth/user";
 import { prisma } from "../../../lib/db";
 import { decryptBankAccountNumber } from "../../../lib/security/bank-account-encryption";
 import { redirectAdminFromCustomerPages } from "../../../lib/auth/customer-access";
-import PaymentSubmissionForm from "../../../components/PaymentSubmissionForm";
 import CancelUnpaidOrderButton from "../../../components/CancelUnpaidOrderButton";
+import PaymentSubmissionForm from "../../../components/PaymentSubmissionForm";
+import PaystackPaymentButton from "../../../components/PaystackPaymentButton";
 import { canCustomerCancelOrder } from "../../../lib/order-cancellation.js";
 import CustomerPageHeader from "../../../components/CustomerPageHeader";
 
@@ -49,14 +50,14 @@ export default async function OrderDetailsPage({ params }) {
 
   let accountNumber = null;
   let paymentSetupError = false;
-  if (order.payment && order.payment.status !== "PAID") {
+  if (order.payment && order.payment.gatewayProvider !== "PAYSTACK" && order.payment.status !== "PAID") {
     try { accountNumber = decryptBankAccountNumber(order.payment.accountNumberSnapshotEncrypted); }
     catch { paymentSetupError = true; }
   }
-
   const hasPendingSubmission = order.payment?.submissions.some((submission) => submission.status === "PENDING");
-  const canSubmitPayment = order.payment && order.payment.status !== "PAID" &&
-    !hasPendingSubmission && !["CANCELLED", "EXPIRED", "DELIVERED"].includes(order.status);
+  const canSubmitPayment = order.payment && order.payment.gatewayProvider !== "PAYSTACK" &&
+    order.payment.status !== "PAID" && !hasPendingSubmission &&
+    !["CANCELLED", "EXPIRED", "DELIVERED"].includes(order.status);
   const canCancelOrder = canCustomerCancelOrder(order);
   const orderActivity = order.statusHistory.filter((entry, index) => !(index === 0 && entry.toStatus === order.status));
 
@@ -68,7 +69,7 @@ export default async function OrderDetailsPage({ params }) {
         <div className="checkout-heading">
           <p className="eyebrow">CROPPTECH COMMERCE STORE / ORDER CONFIRMATION</p>
           <h1>Order <em>received.</em></h1>
-          <p>Your order has been saved. Payment instructions are shown below when available.</p>
+          <p>Your order has been saved. Secure Paystack payment is available below. Your order is confirmed after successful server-side verification.</p>
         </div>
 
         <section className="order-confirmation-card">
@@ -112,19 +113,19 @@ export default async function OrderDetailsPage({ params }) {
           </div>
 
           <aside className="order-payment-panel">
-            <p className="eyebrow">BANK TRANSFER PAYMENT</p>
+            <p className="eyebrow">PAYMENT</p>
             {canCancelOrder && <CancelUnpaidOrderButton orderNumber={order.orderNumber}/>}
             {order.status === "CANCELLED" && <div className="order-payment-state"><h3>Order cancelled</h3><p>This order is no longer awaiting payment.</p></div>}
             {order.payment?.status === "PAID" ? (
-              <><div className="order-payment-state"><CheckCircle2 size={28}/><h3>Payment confirmed</h3><p>Your transfer has been verified by the store. We will update your order as it moves through processing and delivery.</p></div>
+              <><div className="order-payment-state"><CheckCircle2 size={28}/><h3>Payment confirmed</h3><p>Your Paystack payment has been verified. We will update your order as it moves through production and delivery.</p></div>
               <a href={"/api/orders/" + encodeURIComponent(order.orderNumber) + "/receipt"} target="_blank" rel="noreferrer" className="checkout-edit-link">VIEW OFFICIAL PAYMENT RECEIPT <ArrowLeft size={14}/></a></>
-            ) : order.payment?.status === "SUBMITTED" || hasPendingSubmission ? (
-              <div className="order-payment-state"><Clock3 size={28}/><h3>Payment under review</h3><p>Your transfer details have been received. Please do not submit the same payment again while the store verifies it.</p></div>
-            ) : paymentSetupError ? (
-              <div className="checkout-error">The payment account details are temporarily unavailable. Please contact the store and quote your order reference.</div>
-            ) : order.payment && accountNumber ? (
+            ) : order.payment?.gatewayProvider === "PAYSTACK" && !["CANCELLED", "EXPIRED", "DELIVERED"].includes(order.status) ? (
+              <PaystackPaymentButton orderNumber={order.orderNumber}/>
+            ) : order.payment?.gatewayProvider !== "PAYSTACK" && order.payment && order.payment.status === "SUBMITTED" ? (
+              <div className="order-payment-state"><h3>Payment under review</h3><p>Your previously submitted transfer is awaiting store verification.</p></div>
+            ) : order.payment?.gatewayProvider !== "PAYSTACK" && order.payment && accountNumber ? (
               <>
-                <p className="order-payment-intro">Transfer the exact amount below. Use your order number as the transfer narration where supported.</p>
+                <p className="order-payment-intro">This order was created before Paystack checkout was enabled. You can complete its original bank-transfer payment below.</p>
                 <div className="order-bank-details">
                   <div><span>BANK</span><strong>{order.payment.bankNameSnapshot}</strong></div>
                   <div><span>ACCOUNT NAME</span><strong>{order.payment.accountNameSnapshot}</strong></div>
@@ -132,12 +133,14 @@ export default async function OrderDetailsPage({ params }) {
                   <div><span>AMOUNT TO TRANSFER</span><strong className="order-amount">{money(order.payment.amountDue)}</strong></div>
                 </div>
                 {order.payment.paymentInstructionsSnapshot && <p className="order-payment-intro">{order.payment.paymentInstructionsSnapshot}</p>}
-                {order.payment.submissions.flatMap((submission) => submission.verifications).slice(0, 1).map((review) => review.note ? <p className="order-payment-warning" key={review.verifiedAt.toISOString()}>Store update ({review.decision.replaceAll("_", " ").toLowerCase()}): {review.note}</p> : null)}
-                <p className="order-payment-warning">Do not send cash to a personal account or a different account supplied outside this website. A receipt alone does not confirm payment.</p>
                 {canSubmitPayment && <PaymentSubmissionForm orderNumber={order.orderNumber} amountDue={order.payment.amountDue.toString()}/>}
               </>
+            ) : paymentSetupError ? (
+              <div className="checkout-error">The original payment account details are temporarily unavailable. Please contact the store and quote your order reference.</div>
+        ) : order.status === "CANCELLED" || order.status === "EXPIRED" ? (
+              <div className="order-payment-state"><h3>Payment unavailable</h3><p>This order is no longer awaiting payment.</p></div>
             ) : (
-              <p className="checkout-error">Payment instructions are not available for this order. Contact the store with your order reference.</p>
+              <p className="checkout-error">Secure payment is not available for this order. Please contact the store and quote your order reference.</p>
             )}
             <Link href="/shop" className="checkout-edit-link"><ArrowLeft size={14}/> RETURN TO SHOP</Link>
           </aside>

@@ -513,10 +513,15 @@ model Payment {
 
   // Snapshot of the destination account shown when the order was placed. Encrypt the account number before persistence.
   // Decrypt the account number only in authorized server-side workflows.
-  bankNameSnapshot               String
-  accountNameSnapshot            String
-  accountNumberSnapshotEncrypted String
+  bankNameSnapshot               String?
+  accountNameSnapshot             String?
+  accountNumberSnapshotEncrypted String?
   paymentInstructionsSnapshot    String? @db.Text
+  gatewayProvider                 String   @default("BANK_TRANSFER")
+  gatewayReference                String?  @unique
+  gatewayAuthorizationUrl          String?  @db.Text
+  gatewayTransactionId            String?
+  gatewayChannel                  String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
