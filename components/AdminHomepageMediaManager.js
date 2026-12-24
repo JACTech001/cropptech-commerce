@@ -153,6 +153,29 @@ export default function AdminHomepageMediaManager() {
     setMedia((current) => ({ ...current, hero_videos: (current.hero_videos || []).filter((_, itemIndex) => itemIndex !== index) }));
   }
 
+  function removeStorefrontVideo(videoPublicId) {
+    if (!videoPublicId) return;
+    setMedia((current) => {
+      const next = { ...current };
+      for (const key of ["hero_main", "editorial_showcase"]) {
+        const item = next[key];
+        if (item?.videoPublicId === videoPublicId) {
+          const cleaned = { ...item };
+          delete cleaned.videoUrl;
+          delete cleaned.videoPublicId;
+          delete cleaned.videoWidth;
+          delete cleaned.videoHeight;
+          if (!cleaned.url) delete next[key];
+          else next[key] = cleaned;
+        }
+      }
+      next.hero_videos = (Array.isArray(current.hero_videos) ? current.hero_videos : []).filter((item) => item.videoPublicId !== videoPublicId);
+      return next;
+    });
+    setNotice("Video removed from every matching storefront placement. Save changes to publish the removal.");
+    setError("");
+  }
+
   async function assignStorefrontVideo(asset, targetPlacement = videoPlacement) {
     if (targetPlacement === "library") {
       setNotice("Video is available in your Cloudinary library and has not been assigned to the storefront.");
@@ -324,7 +347,9 @@ export default function AdminHomepageMediaManager() {
         </div>
         <div className="admin-home-media-video-status">
           <span>Shop page: {media.hero_main?.videoUrl ? "Video assigned" : "No video assigned"}</span>
+          {media.hero_main?.videoPublicId && <button type="button" className="admin-outline-button" onClick={() => removeStorefrontVideo(media.hero_main.videoPublicId)} disabled={saving}>REMOVE VIDEO EVERYWHERE</button>}
           <span>Homepage: {media.editorial_showcase?.videoUrl ? "Video assigned" : "No video assigned"}</span>
+          {media.editorial_showcase?.videoPublicId && media.editorial_showcase.videoPublicId !== media.hero_main?.videoPublicId && <button type="button" className="admin-outline-button" onClick={() => removeStorefrontVideo(media.editorial_showcase.videoPublicId)} disabled={saving}>REMOVE VIDEO EVERYWHERE</button>}
         </div>
       </article>
       <article className="admin-home-media-card admin-storefront-video-manager">
