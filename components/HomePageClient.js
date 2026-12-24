@@ -247,6 +247,32 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
 
 
 
+      {(!featuredSelectionConfigured || homepageProducts.length > 0 || productsLoading || productsError) && <section className="home-featured-section section-pad" id="featured">
+        <div className="section-heading">
+          <div><p className="eyebrow">FEATURED PRODUCTS</p><h2>Explore the <em>featured edit.</em></h2></div>
+          <p className="section-aside">A considered selection of bespoke designs, ready to make your own.</p>
+        </div>
+        <div className="home-featured-grid">
+          {productsLoading ? <p className="home-products-state">Loading products from the store…</p> : productsError ? <p className="home-products-state" role="status">{productsError}</p> : homepageProducts.length === 0 ? <p className="home-products-state">Our products will appear here as soon as they are published in the store.</p> : homepageProducts.map((product) => {
+            const slug = product.slug;
+            return <article className="home-featured-card" key={product.id}>
+              <div className="product-card-media">
+                <ProductImageViewer src={product.image} alt={product.name} className="home-featured-image" sizes="(max-width: 640px) 50vw, 33vw" productHref={"/shop/" + slug} customizeHref={"/shop/" + slug + "/tailor"} />
+                <span className="product-card-badge">BESPOKE</span>
+              </div>
+              <div className="home-featured-meta">
+                <p className="home-product-category">{product.audience} / {product.category}</p>
+                <h3><Link href={"/shop/" + slug}>{product.name}</Link></h3>
+                <span className="home-product-tone">{product.tone || "Exclusively tailored to your style"}</span>
+                <div className="home-product-price">{Number(product.price) > 0 ? <ProductPrice amount={product.price} className="product-card-price-value" /> : <strong>PRICE ON REQUEST</strong>}</div>
+              </div>
+              <Link className="home-card-tailor-link" href={"/shop/" + slug + "/tailor"}>CUSTOMISE THIS DESIGN <ArrowUpRight size={14}/></Link>
+            </article>;
+          })}
+        </div>
+        <div className="home-featured-footer"><Link href="/shop" className="text-link">VIEW ALL COLLECTIONS <ArrowUpRight size={16} /></Link></div>
+      </section>}
+
       <section className="collection-section section-pad">
         <div className="section-heading">
           <div>
@@ -292,31 +318,7 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
         </div>
       </section>
 
-      {(!featuredSelectionConfigured || homepageProducts.length > 0 || productsLoading || productsError) && <section className="home-featured-section section-pad" id="featured">
-        <div className="section-heading">
-          <div><p className="eyebrow">SHOP THE EDIT</p><h2>Designed for you.<br /><em>Styled by you.</em></h2></div>
-          <p className="section-aside">Discover the design. Choose how you want it made.</p>
-        </div>
-        <div className="home-featured-grid">
-          {productsLoading ? <p className="home-products-state">Loading products from the store…</p> : productsError ? <p className="home-products-state" role="status">{productsError}</p> : homepageProducts.length === 0 ? <p className="home-products-state">Our products will appear here as soon as they are published in the store.</p> : homepageProducts.map((product) => {
-            const slug = product.slug;
-            return <article className="home-featured-card" key={product.id}>
-              <div className="product-card-media">
-                <ProductImageViewer src={product.image} alt={product.name} className="home-featured-image" sizes="(max-width: 640px) 50vw, 33vw" productHref={"/shop/" + slug} customizeHref={"/shop/" + slug + "/tailor"} />
-                <span className="product-card-badge">BESPOKE</span>
-              </div>
-              <div className="home-featured-meta">
-                <p className="home-product-category">{product.audience} / {product.category}</p>
-                <h3><Link href={"/shop/" + slug}>{product.name}</Link></h3>
-                <span className="home-product-tone">{product.tone || "Exclusively tailored to your style"}</span>
-                <div className="home-product-price">{Number(product.price) > 0 ? <ProductPrice amount={product.price} className="product-card-price-value" /> : <strong>PRICE ON REQUEST</strong>}</div>
-              </div>
-              <Link className="home-card-tailor-link" href={"/shop/" + slug + "/tailor"}>CUSTOMISE THIS DESIGN <ArrowUpRight size={14}/></Link>
-            </article>;
-          })}
-        </div>
-        <div className="home-featured-footer"><Link href="/shop" className="text-link">VIEW ALL COLLECTIONS <ArrowUpRight size={16} /></Link></div>
-      </section>}
+
 
       <section className="linen-moodboard section-pad">
         <div className="moodboard-heading">
