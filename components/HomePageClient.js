@@ -42,13 +42,14 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
   const [email, setEmail] = useState("");
   const [newsletterMessage, setNewsletterMessage] = useState("");
   const [products, setProducts] = useState([]);
+  const featuredProductsTrackRef = useRef(null);
   const [getReadyVideos, setGetReadyVideos] = useState([]);
   const [preloadedNextVideoSources, setPreloadedNextVideoSources] = useState({});
   const preloadedVideoUrls = useRef(new Map());
   const [activeVideoIndex, setActiveVideoIndex] = useState(0);
   const [getReadySoundEnabled, setGetReadySoundEnabled] = useState(false);
   const [videoPausedByUser, setVideoPausedByUser] = useState(false);
-  const [videoStarted, setVideoStarted] = useState(false);
+  const [videoStarted, setVideoStarted] = useState(true);
   const [videoCopyStatus, setVideoCopyStatus] = useState({});
   const [featuredSelectionConfigured, setFeaturedSelectionConfigured] = useState(false);
   const [productsLoading, setProductsLoading] = useState(true);
@@ -294,9 +295,9 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
       {(!featuredSelectionConfigured || homepageProducts.length > 0 || productsLoading || productsError) && <section className="home-featured-section section-pad" id="featured">
         <div className="section-heading">
           <div><p className="eyebrow">FEATURED PRODUCTS</p><h2>Explore the <em>featured edit.</em></h2></div>
-          <p className="section-aside">A considered selection of bespoke designs, ready to make your own.</p>
+          <div className="home-featured-heading-actions"><p className="section-aside">A considered selection of bespoke designs, ready to make your own.</p><div className="home-featured-carousel-controls" aria-label="Featured product navigation"><button type="button" onClick={() => featuredProductsTrackRef.current?.scrollBy({ left: -featuredProductsTrackRef.current.clientWidth, behavior: "smooth" })} aria-label="Previous featured products"><ArrowLeft size={19} strokeWidth={1.7} /></button><button type="button" onClick={() => featuredProductsTrackRef.current?.scrollBy({ left: featuredProductsTrackRef.current.clientWidth, behavior: "smooth" })} aria-label="Next featured products"><ArrowRight size={19} strokeWidth={1.7} /></button></div></div>
         </div>
-        <div className="home-featured-grid">
+        <div className="home-featured-grid" ref={featuredProductsTrackRef}>
           {productsLoading ? <p className="home-products-state">Loading products from the store…</p> : productsError ? <p className="home-products-state" role="status">{productsError}</p> : homepageProducts.length === 0 ? <p className="home-products-state">Our products will appear here as soon as they are published in the store.</p> : homepageProducts.map((product) => {
             const slug = product.slug;
             return <article className="home-featured-card" key={product.id}>
