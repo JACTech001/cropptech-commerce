@@ -8,6 +8,7 @@ import { ArrowLeft, ArrowUpRight, ShoppingBag } from "lucide-react";
 import { useCart } from "../../components/CartProvider";
 import PageSkeleton from "../../components/PageSkeleton";
 import LoadingButton from "../../components/LoadingButton";
+import StoreNavigation from "../../components/StoreNavigation";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -78,11 +79,7 @@ export default function CheckoutPage() {
 
   return (
     <main className="checkout-page">
-      <header className="shop-topbar">
-        <Link href="/cart" className="shop-back"><ArrowLeft size={16}/> BACK TO CART</Link>
-        <Link href="/" className="brand-lockup shop-brand-wordmark" aria-label="CROPPTECH COMMERCE home"><Image src="/brand/cropplogotextcommerce-transparent.png" alt="CroppTech Commerce" width={210} height={60} priority className="brand-text-logo" /></Link>
-        <Link href="/cart" className="shop-cart-link" aria-label="Return to cart"><ShoppingBag size={18}/></Link>
-      </header>
+      <StoreNavigation fallbackHref="/cart" fallbackLabel="BACK TO CART" showCurrency={false} showAccount={false}/>
 
       <div className="checkout-wrap">
         <div className="checkout-heading">
