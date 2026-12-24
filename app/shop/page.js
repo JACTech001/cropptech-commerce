@@ -153,14 +153,17 @@ export default function ShopPage() {
         <div className="shop-product-grid">
           {catalogueLoading ? <ProductGridSkeleton count={8} /> : visibleProducts.map((product) => (
             <article className="shop-product-card" key={product.id}>
-              <div className="product-card-price-top"><span>PRICE</span>{Number(product.price) > 0 ? <ProductPrice amount={product.price} className="product-card-price-value" /> : <strong>PRICE ON REQUEST</strong>}</div>
-              <ProductImageViewer src={product.image} alt={product.name} className="shop-product-image" sizes="(max-width: 640px) 50vw, (max-width: 900px) 33vw, 25vw" tag={product.hasVideo ? "VIDEO AVAILABLE" : product.tag} productHref={`/shop/${product.slug || productSlug(product.name)}`} customizeHref={`/shop/${product.slug || productSlug(product.name)}/tailor`} />
+              <div className="product-card-media">
+                <ProductImageViewer src={product.image} alt={product.name} className="shop-product-image" sizes="(max-width: 640px) 50vw, (max-width: 900px) 33vw, 25vw" productHref={`/shop/${product.slug || productSlug(product.name)}`} customizeHref={`/shop/${product.slug || productSlug(product.name)}/tailor`} />
+                <span className="product-card-badge">BESPOKE</span>
+              </div>
               <div className="shop-product-info">
                 <p className="shop-product-category">{product.audience} / {product.category}</p>
                 <h3><Link href={`/shop/${product.slug || productSlug(product.name)}`}>{product.name}</Link></h3>
-                <span className="shop-product-tone">{product.tone} · Bespoke design</span>
+                <span className="shop-product-tone">{product.tone || "Exclusively tailored to your style"}</span>
+                <div className="shop-product-price">{Number(product.price) > 0 ? <ProductPrice amount={product.price} className="product-card-price-value" /> : <strong>PRICE ON REQUEST</strong>}</div>
               </div>
-              <Link className="shop-tailor-link" href={`/shop/${product.slug || productSlug(product.name)}/tailor`}>CUSTOMISE & ORDER <ArrowUpRight size={14}/></Link>
+              <Link className="shop-tailor-link" href={`/shop/${product.slug || productSlug(product.name)}/tailor`}>CUSTOMISE THIS DESIGN <ArrowUpRight size={14}/></Link>
             </article>
           ))}
           {!catalogueLoading && visibleProducts.length === 0 && <div className="shop-empty"><h3>No bespoke designs found.</h3><p>Try another search or clear your filters.</p><button onClick={() => { setAudience("All"); setCollectionMode("all"); setCategory("All categories"); setSearch(""); window.history.replaceState({}, "", "/shop"); }}>EXPLORE THIS COLLECTION</button></div>}
