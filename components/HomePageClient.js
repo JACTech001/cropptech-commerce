@@ -254,7 +254,6 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
           <div className="home-price-item"><strong>₦45,000</strong><span>SHIRTS</span></div>
           <div className="home-price-item"><strong>₦55,000</strong><span>TROUSERS</span></div>
           <div className="home-price-item"><strong>₦40,000</strong><span>SHORTS</span></div>
-          <div className="home-price-item"><strong>₦100,000</strong><span>FULL SET</span></div>
         </div>
       </section>
 
