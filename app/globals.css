@@ -9050,9 +9050,9 @@ button,a { -webkit-tap-highlight-color:transparent; }
   }
   .get-ready-video-frame {
     width:100% !important;
-    height:min(78svh,760px) !important;
-    min-height:520px !important;
-    max-height:760px !important;
+    height:min(90svh,900px) !important;
+    min-height:600px !important;
+    max-height:900px !important;
     margin:0 !important;
   }
 }
