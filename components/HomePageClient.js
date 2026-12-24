@@ -13,6 +13,7 @@ import {
   X,
   Music2,
   Copy,
+  Megaphone,
 } from "lucide-react";
 import ProductImageViewer from "../components/ProductImageViewer";
 import { CartLink } from "../components/CartProvider";
@@ -224,9 +225,14 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
       </header>
 
       <div className="linen-announcement" role="note" aria-label="Fabric information">
-        <strong>100% LINEN CLOTHES</strong>
-        <span className="linen-announcement-divider">·</span>
-        <span>NATURALLY BREATHABLE. EXCLUSIVELY BESPOKE.</span>
+        <div className="linen-announcement-track">
+          {[0, 1].map((copy) => (
+            <div className="linen-announcement-copy" key={copy} aria-hidden={copy === 1}>
+              <Megaphone size={14} strokeWidth={2} aria-hidden="true" />
+              <span>100% LINEN CLOTHES · NATURALLY BREATHABLE. EXCLUSIVELY BESPOKE.</span>
+            </div>
+          ))}
+        </div>
       </div>
 
       {searchOpen && (
