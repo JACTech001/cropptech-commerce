@@ -9283,3 +9283,21 @@ button,a { -webkit-tap-highlight-color:transparent; }
   }
   .mobile-menu-footer a { color: #a40000; }
 }
+
+
+/* Homepage announcement bars: gold fabric message and red bespoke message. */
+.announcement {
+  background: #c9a227 !important;
+  color: #fff !important;
+}
+.announcement span {
+  color: #fff !important;
+}
+.linen-announcement {
+  background: #c9a227 !important;
+  color: #fff !important;
+}
+.linen-announcement strong,
+.linen-announcement > span {
+  color: #fff !important;
+}
