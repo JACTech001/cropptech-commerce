@@ -9285,19 +9285,18 @@ button,a { -webkit-tap-highlight-color:transparent; }
 }
 
 
-/* Homepage announcement bars: red bespoke message and gold fabric message. */
+/* Homepage announcement bars: red bespoke message and gold linen message. */
 .announcement {
   background: #a40000 !important;
-  color: #fff !important;
 }
-.announcement span {
+.announcement,
+.announcement * {
   color: #fff !important;
 }
 .linen-announcement {
   background: #c9a227 !important;
-  color: #fff !important;
 }
-.linen-announcement strong,
-.linen-announcement > span {
+.linen-announcement,
+.linen-announcement * {
   color: #fff !important;
 }
