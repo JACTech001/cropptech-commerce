@@ -9285,9 +9285,9 @@ button,a { -webkit-tap-highlight-color:transparent; }
 }
 
 
-/* Homepage announcement bars: gold fabric message and red bespoke message. */
+/* Homepage announcement bars: red bespoke message and gold fabric message. */
 .announcement {
-  background: #c9a227 !important;
+  background: #a40000 !important;
   color: #fff !important;
 }
 .announcement span {
