@@ -9379,3 +9379,113 @@ body:not(:has(.admin-shell)) .shop-product-mode-label {
     object-fit: cover;
   }
 }
+
+
+/* First-visit bespoke introduction: restrained, editorial and unmistakably premium. */
+.bespoke-welcome-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgba(18, 14, 14, .42);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+.bespoke-welcome-dialog {
+  position: relative;
+  width: min(100%, 410px);
+  padding: 42px 38px 34px;
+  background: #fff;
+  border: 1px solid rgba(164, 0, 0, .16);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .2);
+  text-align: center;
+  animation: bespoke-welcome-appear .32s ease both;
+}
+.bespoke-welcome-close {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid #eee;
+  border-radius: 50%;
+  background: #fff;
+  color: #a40000;
+  cursor: pointer;
+}
+.bespoke-welcome-eyebrow {
+  margin: 0 0 18px;
+  color: #a40000;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+.bespoke-welcome-dialog h2 {
+  margin: 0;
+  color: #a40000;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(34px, 7vw, 43px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -1.2px;
+}
+.bespoke-welcome-dialog h2 em {
+  font-weight: 400;
+}
+.bespoke-welcome-dialog > p:not(.bespoke-welcome-eyebrow) {
+  max-width: 310px;
+  margin: 20px auto 0;
+  color: #a40000;
+  font-size: 13px;
+  line-height: 1.8;
+  font-weight: 400;
+}
+.bespoke-welcome-rule {
+  width: 34px;
+  height: 1px;
+  margin: 25px auto 22px;
+  background: #a40000;
+}
+.bespoke-welcome-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 19px;
+  border: 1px solid #a40000;
+  background: #a40000;
+  color: #fff !important;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.15px;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease;
+}
+.bespoke-welcome-action:hover {
+  background: #fff;
+  color: #a40000 !important;
+}
+.bespoke-welcome-action svg { color: inherit !important; }
+@keyframes bespoke-welcome-appear {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 480px) {
+  .bespoke-welcome-dialog { width: min(100%, 360px); padding: 39px 25px 29px; }
+  .bespoke-welcome-dialog > p:not(.bespoke-welcome-eyebrow) { font-size: 12px; line-height: 1.75; }
+}
+
+/* Keep the bespoke identity announcement black with white lettering. */
+.announcement { background: #000 !important; }
+.announcement, .announcement * { color: #fff !important; }
+
+body:not(:has(.admin-shell)) .bespoke-welcome-action,
+body:not(:has(.admin-shell)) .bespoke-welcome-action * { color: #fff !important; }
+body:not(:has(.admin-shell)) .bespoke-welcome-action:hover,
+body:not(:has(.admin-shell)) .bespoke-welcome-action:hover * { color: #a40000 !important; }
