@@ -40,8 +40,19 @@ export default function AdminHomepageMediaManager() {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "Store Front Studio content could not be loaded.");
         if (active) {
-          setMedia(data.media || {});
-          setSavedMedia(data.media || {});
+          const loadedMedia = data.media || {};
+          if ((!Array.isArray(loadedMedia.hero_videos) || !loadedMedia.hero_videos.length) && loadedMedia.hero_main?.videoUrl) {
+            loadedMedia.hero_videos = [{
+              id: "legacy-hero-video",
+              videoUrl: loadedMedia.hero_main.videoUrl,
+              videoPublicId: loadedMedia.hero_main.videoPublicId,
+              videoWidth: loadedMedia.hero_main.videoWidth || 0,
+              videoHeight: loadedMedia.hero_main.videoHeight || 0,
+              active: true,
+            }];
+          }
+          setMedia(loadedMedia);
+          setSavedMedia(loadedMedia);
         }
       })
       .catch((cause) => { if (active) setError(cause.message); })
