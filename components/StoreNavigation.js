@@ -17,7 +17,7 @@ const links = [
   ["/contact", "CONTACT"],
 ];
 
-export default function StoreNavigation({ fallbackHref = "/shop", fallbackLabel = "BACK TO SHOP", showBack = true }) {
+export default function StoreNavigation({ fallbackHref = "/shop", fallbackLabel = "BACK TO SHOP", showBack = true, firstName, onSearchClick }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
 
@@ -58,9 +58,9 @@ export default function StoreNavigation({ fallbackHref = "/shop", fallbackLabel 
         </nav>
         <div className="header-actions">
           <Link href="/support" className="icon-button support-header-link" aria-label="Customer support" title="Customer support"><Headset size={19} strokeWidth={1.7}/></Link>
-          <Link href="/shop" className="icon-button search-trigger" aria-label="Search fashion products" title="Search fashion products"><Search size={19} strokeWidth={1.6}/></Link>
+          {onSearchClick ? <button type="button" className="icon-button search-trigger" aria-label="Search fashion products" title="Search fashion products" onClick={onSearchClick}><Search size={19} strokeWidth={1.6}/></button> : <Link href="/shop" className="icon-button search-trigger" aria-label="Search fashion products" title="Search fashion products"><Search size={19} strokeWidth={1.6}/></Link>}
           <CurrencySelector/>
-          <AuthAccountControl/>
+          <AuthAccountControl firstName={firstName}/>
           <CartLink className="home-cart-link"/>
         </div>
       </header>
