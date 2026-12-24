@@ -9169,37 +9169,47 @@ button,a { -webkit-tap-highlight-color:transparent; }
 }
 
 
-/* Slim fabric announcement positioned immediately below the main navigation. */
+/* Continuous linen advert marquee immediately below the main navigation. */
 .linen-announcement {
-  min-height: 32px;
+  min-height: 34px;
   width: 100%;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 11px;
-  padding: 7px 16px;
-  background: var(--red);
+  overflow: hidden;
+  padding: 0;
+  background: #c9a227;
   color: #fff;
-  text-align: center;
   font-size: 9px;
   line-height: 1.35;
   letter-spacing: 1.25px;
-  font-weight: 600;
-}
-.linen-announcement strong {
-  color: #fff;
   font-weight: 700;
-  white-space: nowrap;
 }
-.linen-announcement-divider { opacity: .7; }
+.linen-announcement-track {
+  display: flex;
+  flex: 0 0 auto;
+  width: max-content;
+  animation: linen-announcement-marquee 24s linear infinite;
+  will-change: transform;
+}
+.linen-announcement-copy {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 12px;
+  padding-right: 72px;
+  white-space: nowrap;
+  color: #fff;
+}
+.linen-announcement-copy svg,
+.linen-announcement-copy span { color: #fff !important; }
+@keyframes linen-announcement-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
 @media (max-width: 480px) {
-  .linen-announcement {
-    min-height: 34px;
-    gap: 7px;
-    padding: 8px 10px;
-    font-size: 7px;
-    letter-spacing: .75px;
-  }
+  .linen-announcement { min-height: 34px; font-size: 8px; letter-spacing: .8px; }
+  .linen-announcement-copy { gap: 9px; padding-right: 48px; }
+  .linen-announcement-track { animation-duration: 20s; }
 }
 
 
