@@ -8522,14 +8522,27 @@ button,a { -webkit-tap-highlight-color:transparent; }
   text-decoration: none;
 }
 .site-header .brand-wordmark-text {
-  display: block;
+  display: inline-flex;
+  align-items: baseline;
   color: #111;
   font-family: "DM Sans", sans-serif;
   font-size: 25px;
-  font-weight: 650;
-  letter-spacing: -1.65px;
+  font-weight: 700;
+  letter-spacing: -1.55px;
   line-height: 1;
   white-space: nowrap;
+}
+.site-header .brand-wordmark-cropp {
+  font-weight: 750;
+}
+.site-header .brand-wordmark-tech {
+  margin-left: 1px;
+  color: #a40000;
+  font-family: "Playfair Display", serif;
+  font-size: .96em;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -1.8px;
 }
 .hero {
   position: relative;
@@ -8553,8 +8566,11 @@ button,a { -webkit-tap-highlight-color:transparent; }
     min-height: 36px;
   }
   .site-header .brand-wordmark-text {
-    font-size: 20px;
-    letter-spacing: -1.25px;
+    font-size: 21px;
+    letter-spacing: -1.3px;
+  }
+  .site-header .brand-wordmark-tech {
+    letter-spacing: -1.45px;
   }
   .hero {
     height: 460px;
