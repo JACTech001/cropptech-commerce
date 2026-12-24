@@ -47,7 +47,7 @@ export default function StoreNavigation({ fallbackHref = "/shop", fallbackLabel 
         {!menuOpen && <button className="icon-button mobile-menu-button" aria-label="Open menu" aria-expanded={menuOpen} aria-controls="mobile-navigation" onClick={() => setMenuOpen(true)}><Menu size={22}/></button>}
         <Link href="/" className="brand-lockup brand-wordmark" aria-label="CROPPTECH home">
           <span className="brand-wordmark-text"><span className="brand-wordmark-cropp">CROPP</span><span className="brand-wordmark-tech">TECH</span></span>
-          <span className="brand-wordmark-commerce">commerce</span>
+          <span className="brand-wordmark-commerce">commerce store</span>
         </Link>
         <button type="button" className="mobile-menu-backdrop" aria-label="Close navigation menu" tabIndex={menuOpen ? 0 : -1} onClick={closeMenu} style={{display:menuOpen ? "block" : "none"}}/>
         <nav id="mobile-navigation" className={menuOpen ? "main-nav nav-open" : "main-nav"} aria-label="Main navigation">
