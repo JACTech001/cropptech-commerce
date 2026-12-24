@@ -8577,7 +8577,7 @@ button,a { -webkit-tap-highlight-color:transparent; }
 .site-header .brand-wordmark-text {
   display: inline-flex;
   align-items: baseline;
-  color: #111;
+  color: var(--red);
   font-family: "DM Sans", sans-serif;
   font-size: 25px;
   font-weight: 700;
@@ -8607,7 +8607,7 @@ button,a { -webkit-tap-highlight-color:transparent; }
   display: block;
   width: 100%;
   margin: 0;
-  color: #555;
+  color: var(--red);
   font-family: "DM Sans", sans-serif;
   font-size: 8px;
   font-weight: 500;
