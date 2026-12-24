@@ -1,7 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { CartLink } from "./CartProvider";
+import StoreNavigation from "./StoreNavigation";
 
 const footerLinks = [
   ["/about", "ABOUT"],
@@ -14,20 +12,7 @@ const footerLinks = [
 export default function StorePageShell({ eyebrow, title, intro, children }) {
   return (
     <main className="info-page">
-      <header className="shop-topbar info-topbar">
-        <Link href="/" className="shop-back info-home-link"><ArrowLeft size={16} /> HOME</Link>
-        <Link href="/" className="brand-lockup shop-brand-wordmark" aria-label="CROPPTECH COMMERCE home">
-          <Image src="/brand/cropplogotextcommerce-transparent.png" alt="CroppTech Commerce" width={210} height={60} priority className="brand-text-logo" />
-        </Link>
-        <div className="info-header-actions">
-          <nav className="info-header-links" aria-label="Store pages">
-            <Link href="/shop">SHOP</Link>
-            <Link href="/about">OUR STORY</Link>
-            <Link href="/contact">CONTACT</Link>
-          </nav>
-          <CartLink className="info-cart-link" />
-        </div>
-      </header>
+      <StoreNavigation fallbackHref="/shop" fallbackLabel="BACK TO SHOP"/>
       <section className="info-hero">
         <p className="eyebrow">{eyebrow}</p>
         <h1>{title}</h1>
