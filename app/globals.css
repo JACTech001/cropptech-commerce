@@ -835,7 +835,7 @@ h1, h2, h3, p { margin-top: 0; }
 /* Consistent product-card alignment across the catalogue and homepage */
 .shop-product-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: stretch;
   column-gap: 22px;
   row-gap: 42px;
