@@ -8823,3 +8823,31 @@ button,a { -webkit-tap-highlight-color:transparent; }
   }
 }
 
+
+
+/* Compact the homepage price strip and keep the main navigation visible on scroll. */
+.home-price-strip-inner {
+  min-height: 62px;
+}
+.home-price-item {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  gap: 8px;
+}
+@media (max-width: 760px) {
+  .home-price-strip-inner {
+    min-height: 54px;
+  }
+  .home-price-item {
+    padding: 7px 2px;
+    gap: 3px;
+  }
+}
+
+/* The storefront navigation remains pinned while the page scrolls. */
+.site-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 50 !important;
+  background: #fff;
+}
