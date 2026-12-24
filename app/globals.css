@@ -9484,3 +9484,8 @@ body:not(:has(.admin-shell)) .shop-product-mode-label {
 /* Keep the bespoke identity announcement black with white lettering. */
 .announcement { background: #000 !important; }
 .announcement, .announcement * { color: #fff !important; }
+
+body:not(:has(.admin-shell)) .bespoke-welcome-action,
+body:not(:has(.admin-shell)) .bespoke-welcome-action * { color: #fff !important; }
+body:not(:has(.admin-shell)) .bespoke-welcome-action:hover,
+body:not(:has(.admin-shell)) .bespoke-welcome-action:hover * { color: #a40000 !important; }
