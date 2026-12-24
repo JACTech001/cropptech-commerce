@@ -219,6 +219,23 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
 
       <HeroCarousel homepageMedia={homepageMedia} products={products} />
 
+      {homepageMedia.editorial_showcase?.videoUrl && (
+        <section className="editorial-proof-video-only" aria-label="CroppTech editorial fashion film" style={{ padding: "clamp(28px, 5vw, 64px) 7%", background: "#fff" }}>
+          <div className="editorial-proof-media" style={{ width: "100%", maxWidth: "1200px", aspectRatio: "16 / 9", margin: "0 auto", overflow: "hidden", background: "#080808" }}>
+            <video
+              src={homepageMedia.editorial_showcase.videoUrl}
+              muted
+              autoPlay
+              loop
+              playsInline
+              preload="metadata"
+              aria-label="CroppTech editorial fashion film"
+              style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }}
+            />
+          </div>
+        </section>
+      )}
+
             {activeShowcaseVideo && (
         <section className="get-ready-section" aria-labelledby="get-ready-heading">
           <div className="get-ready-heading-row">
