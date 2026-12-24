@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import StoreNavigation from "../../components/StoreNavigation";
 import Image from "next/image";
 import { ArrowLeft, ArrowUpRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { CartLink, useCart } from "../../components/CartProvider";
@@ -14,7 +15,7 @@ export default function CartPage() {
   const incompleteItems = selectedItems.filter(item => !item.customization?.measurements || !Object.keys(item.customization.measurements).length);
   if (!ready) return <PageSkeleton variant="cart" />;
   return <main className="cart-page">
-    <header className="shop-topbar"><Link href="/shop" className="shop-back"><ArrowLeft size={16}/> CONTINUE SHOPPING</Link><Link href="/" className="brand-lockup shop-brand-wordmark" aria-label="CROPPTECH COMMERCE home"><Image src="/brand/cropplogotextcommerce-transparent.png" alt="CroppTech Commerce" width={210} height={60} priority className="brand-text-logo" /></Link><CartLink className="shop-cart-link" /></header>
+    <StoreNavigation fallbackHref="/shop" fallbackLabel="CONTINUE SHOPPING"/>
     <section className="cart-content">
       <p className="eyebrow">CROPPTECH COMMERCE STORE / YOUR SELECTION</p><h1 className="cart-page-title"><ShoppingBag size={35} strokeWidth={1.7}/> Your <em>cart.</em></h1>
       <p className="cart-intro">Review your bespoke designs, measurements and prices before placing your order.</p>
