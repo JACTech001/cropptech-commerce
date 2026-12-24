@@ -9362,3 +9362,160 @@ body:not(:has(.admin-shell)) :where(
 body:not(:has(.admin-shell)) .shop-product-mode-label {
   color: #a40000 !important;
 }
+
+
+/* Accessible storefront contrast and refined customer dark theme.
+   Keep these rules after legacy storefront colour overrides. */
+
+/* Dark media/editorial surfaces must always use readable white copy. */
+body:not(:has(.admin-shell)) :is(
+  .editorial-proof-showcase,
+  .shop-cinematic-showcase,
+  .get-ready-load-video,
+  .get-ready-video-frame,
+  .hero.has-video
+) :where(h1,h2,h3,h4,h5,h6,p,span,small,strong,b,em,i,label,a,button,svg) {
+  color: #fff !important;
+}
+body:not(:has(.admin-shell)) :is(
+  .editorial-proof-showcase,
+  .shop-cinematic-showcase,
+  .get-ready-load-video
+) {
+  color: #fff !important;
+}
+body:not(:has(.admin-shell)) .get-ready-load-video,
+body:not(:has(.admin-shell)) .get-ready-load-video * {
+  color: #fff !important;
+}
+body:not(:has(.admin-shell)) :is(.announcement,.shop-bottom-cta,.site-footer,.shop-footer,.info-footer),
+body:not(:has(.admin-shell)) :is(.announcement,.shop-bottom-cta,.site-footer,.shop-footer,.info-footer) * {
+  color: #fff !important;
+}
+
+/* Customer dark theme: consistent charcoal surfaces, white primary copy,
+   muted secondary copy and CroppTech red for restrained emphasis. */
+html[data-customer-theme="dark"] body,
+html[data-customer-theme="dark"] #__next,
+html[data-customer-theme="dark"] .info-page,
+html[data-customer-theme="dark"] .shop-page,
+html[data-customer-theme="dark"] .cart-page,
+html[data-customer-theme="dark"] .account-page,
+html[data-customer-theme="dark"] .checkout-page,
+html[data-customer-theme="dark"] .support-page,
+html[data-customer-theme="dark"] .custom-design-page,
+html[data-customer-theme="dark"] .product-detail-page {
+  background: #101216 !important;
+  color: #f2f4f7 !important;
+}
+html[data-customer-theme="dark"] body :where(
+  h1,h2,h3,h4,h5,h6,p,span,small,strong,b,em,i,label,legend,li,a,button,
+  summary,dt,dd,th,td,figcaption,blockquote,caption,output
+) {
+  color: #e8eaed !important;
+}
+html[data-customer-theme="dark"] body :where(
+  .eyebrow,.muted,.account-muted,.account-email,.account-accordion-hint,
+  .shop-product-category,.shop-product-tone,.customer-custom-request-main span,
+  .customer-custom-quote small,.customer-support-form small
+) {
+  color: #aeb7c3 !important;
+}
+html[data-customer-theme="dark"] body :where(
+  .site-header,.shop-topbar,.info-topbar,.main-nav,.mobile-bottom-nav,
+  .home-price-strip,.shop-controls,.shop-search,.catalogue-heading,
+  .info-hero,.info-content,.checkout-form-section,.checkout-summary,
+  .cart-summary,.cart-content,.account-wrap,.support-workspace-panel
+) {
+  background: #171c24 !important;
+  border-color: #343e4b !important;
+}
+html[data-customer-theme="dark"] body :where(
+  .collection-card,.collection-card-copy,.category-card,.category-meta,
+  .home-featured-card,.home-featured-meta,.shop-product-card,.shop-product-info,
+  .cart-item,.cart-empty,.account-accordion,.account-accordion-content,
+  .account-profile-details,.account-order-card,.account-empty-orders,
+  .account-support-entry,.customer-support-form,.customer-support-ticket-card,
+  .customer-support-empty,.checkout-empty,.order-confirmation-card,
+  .order-payment-panel,.order-line,.order-bank-details,.contact-channel-card,
+  .info-callout,.info-columns article,.faq-list article,.support-message,
+  .support-compose,.custom-design-form,.custom-method-options button,
+  .custom-request-success,.customer-custom-request-card
+) {
+  background: #191e26 !important;
+  border-color: #343e4b !important;
+  color: #e8eaed !important;
+}
+html[data-customer-theme="dark"] body :where(
+  input,textarea,select,option,
+  .shop-search input,.catalogue-selects select,
+  .email-field input,.customer-support-form input,
+  .customer-support-form select,.customer-support-form textarea,
+  .account-page input,.account-page select,.account-page textarea,
+  .checkout-page input,.checkout-page select,.checkout-page textarea,
+  .custom-form-fields input,.custom-form-fields textarea,
+  .custom-product-option input,.custom-product-option select
+) {
+  background: #11161d !important;
+  color: #f2f4f7 !important;
+  border-color: #414b59 !important;
+  color-scheme: dark;
+}
+html[data-customer-theme="dark"] body :where(
+  .announcement,.shop-bottom-cta,.site-footer,.shop-footer,.info-footer,
+  .linen-announcement,.editorial-proof-showcase,.shop-cinematic-showcase,
+  .get-ready-load-video
+),
+html[data-customer-theme="dark"] body :where(
+  .announcement,.shop-bottom-cta,.site-footer,.shop-footer,.info-footer,
+  .linen-announcement,.editorial-proof-showcase,.shop-cinematic-showcase,
+  .get-ready-load-video
+) * {
+  color: #fff !important;
+}
+html[data-customer-theme="dark"] body :where(
+  .hero,.brand-note,.shop-product-view
+) :where(h1,h2,h3,h4,h5,h6,p,span,small,strong,b,a,button,svg) {
+  color: #fff !important;
+}
+html[data-customer-theme="dark"] body :where(
+  .cart-buy-link,.checkout-primary,.product-enquire-link,
+  .customer-support-primary,.auth-submit,.cart-add-button,
+  .product-tailor-link,.product-purchase-add,.shop-product-card-cta,
+  .get-ready-order-link
+) {
+  background-color: #a40000 !important;
+  border-color: #a40000 !important;
+  color: #fff !important;
+}
+html[data-customer-theme="dark"] body :where(
+  .cart-buy-link,.checkout-primary,.product-enquire-link,
+  .customer-support-primary,.auth-submit,.cart-add-button,
+  .product-tailor-link,.product-purchase-add,.shop-product-card-cta,
+  .get-ready-order-link
+) * {
+  color: #fff !important;
+}
+html[data-customer-theme="dark"] body :where(
+  .site-header,.shop-topbar,.info-topbar,.main-nav,.mobile-bottom-nav
+) a,
+html[data-customer-theme="dark"] body :where(
+  .site-header,.shop-topbar,.info-topbar,.main-nav,.mobile-bottom-nav
+) button {
+  color: #f2f4f7 !important;
+}
+html[data-customer-theme="dark"] body :where(
+  .get-ready-showcase-controls button,
+  .home-featured-carousel-controls button,
+  .mobile-menu-close
+) {
+  background: #f2f4f7 !important;
+  color: #a40000 !important;
+  border-color: #596270 !important;
+}
+html[data-customer-theme="dark"] .linen-announcement {
+  background: #c9a227 !important;
+}
+html[data-customer-theme="dark"] .linen-announcement * {
+  color: #fff !important;
+}
