@@ -8739,3 +8739,87 @@ button,a { -webkit-tap-highlight-color:transparent; }
   }
   .hero-actions .light-button { min-height: 43px; padding: 0 10px; font-size: 8px; }
 }
+
+/* Compact price information strip directly below the welcome banner. */
+.home-price-strip {
+  width: 100%;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+.home-price-strip-inner {
+  width: min(1240px, 87.6%);
+  min-height: 88px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+}
+.home-price-item {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 12px;
+  padding: 18px 12px;
+}
+.home-price-item + .home-price-item {
+  border-left: 1px solid var(--line);
+}
+.home-price-item strong {
+  color: #111;
+  font-size: clamp(16px, 1.65vw, 21px);
+  font-weight: 600;
+  letter-spacing: -.5px;
+  white-space: nowrap;
+}
+.home-price-item span {
+  color: #666;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 1.15px;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .home-price-strip-inner {
+    width: 100%;
+    min-height: 76px;
+  }
+  .home-price-item {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 14px 3px;
+  }
+  .home-price-item strong {
+    font-size: clamp(14px, 4vw, 17px);
+    letter-spacing: -.45px;
+  }
+  .home-price-item span {
+    font-size: 7px;
+    letter-spacing: .8px;
+  }
+}
+
+/* Keep the storefront header in normal document flow and tighten its spacing. */
+.site-header {
+  position: relative !important;
+  top: auto !important;
+  padding-left: 4.5%;
+  padding-right: 4.5%;
+}
+@media (max-width: 900px) and (min-width: 761px) {
+  .site-header {
+    padding-left: 2.5%;
+    padding-right: 2.5%;
+  }
+}
+@media (max-width: 760px) {
+  .site-header {
+    position: relative !important;
+    top: auto !important;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
+
