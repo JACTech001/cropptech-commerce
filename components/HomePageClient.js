@@ -174,12 +174,6 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
 
   return (
     <main>
-      <div className="announcement">
-        <span>BESPOKE DESIGN</span>
-        <span className="announcement-divider">/</span>
-        <span>MADE PERSONAL</span>
-      </div>
-
       <header className="site-header">
         {!menuOpen && (
           <button
@@ -225,6 +219,12 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
           <CartLink className="home-cart-link" />
         </div>
       </header>
+
+      <div className="linen-announcement" role="note" aria-label="Fabric information">
+        <strong>100% LINEN</strong>
+        <span className="linen-announcement-divider">·</span>
+        <span>NATURALLY BREATHABLE. EXCLUSIVELY BESPOKE.</span>
+      </div>
 
       {searchOpen && (
         <section className="home-search-panel" aria-label="Product search">
