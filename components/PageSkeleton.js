@@ -18,8 +18,8 @@ function Heading({ wide = false }) {
 
 function HomeSkeleton() {
   return <main className={styles.home} aria-busy="true" aria-label="Loading homepage">
-    <Block className={styles.announcement}/>
     <Header/>
+    <Block className={styles.announcement}/>
     <section className={styles.hero}><div className={styles.heroCopy}><Block className={styles.heroEyebrow}/><Block className={styles.heroTitle}/><Block className={styles.heroTitleShort}/><Block className={styles.heroText}/><Block className={styles.heroButton}/></div></section>
     <div className={styles.intro}><Block className={styles.introLabel}/><Block className={styles.introText}/></div>
     <section className={styles.section}><Heading/><div className={styles.collectionGrid}><Block className={styles.collectionImage}/><Block className={styles.collectionImage}/></div></section>
