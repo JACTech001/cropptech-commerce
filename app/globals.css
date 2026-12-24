@@ -9283,3 +9283,72 @@ button,a { -webkit-tap-highlight-color:transparent; }
   }
   .mobile-menu-footer a { color: #a40000; }
 }
+
+
+/* Homepage announcement bars: red bespoke message and gold linen message. */
+.announcement {
+  background: #a40000 !important;
+}
+.announcement,
+.announcement * {
+  color: #fff !important;
+}
+.linen-announcement {
+  background: #c9a227 !important;
+}
+.linen-announcement,
+.linen-announcement * {
+  color: #fff !important;
+}
+
+
+/* CroppTech storefront typography: red on light surfaces, white on red/image surfaces.
+   The admin workspace intentionally retains its independent dashboard palette. */
+body:not(:has(.admin-shell)) {
+  --ink: #a40000;
+  --muted: #a40000;
+}
+body:not(:has(.admin-shell)) :where(
+  h1,h2,h3,h4,h5,h6,p,span,small,strong,b,em,i,label,legend,li,a,button,
+  summary,dt,dd,th,td,figcaption,blockquote,caption,output,
+  input,textarea,select,option,svg
+) {
+  color: #a40000 !important;
+}
+body:not(:has(.admin-shell)) :where(
+  .hero,.brand-note,.site-footer,.shop-footer,.info-footer,
+  .announcement,.linen-announcement,.shop-product-view,
+  .shop-bottom-cta
+) :where(
+  h1,h2,h3,h4,h5,h6,p,span,small,strong,b,em,i,label,legend,li,a,button,
+  summary,dt,dd,th,td,figcaption,blockquote,caption,output,svg
+) {
+  color: #fff !important;
+}
+body:not(:has(.admin-shell)) :where(
+  .hero .light-button,.brand-note .light-button,
+  .hero .light-button *, .brand-note .light-button *
+) {
+  color: #a40000 !important;
+}
+body:not(:has(.admin-shell)) :where(
+  .bag-count,.shop-empty button,.product-size-options button.selected,
+  .product-enquire-link,.cart-add-button,.cart-buy-link,.checkout-primary,
+  .auth-submit,.customer-support-primary,.product-tailor-link,
+  .product-purchase-actions .product-add-to-cart,
+  .customer-review-form > button,.shop-product-card-cta,
+  .get-ready-order-link
+),
+body:not(:has(.admin-shell)) :where(
+  .bag-count,.shop-empty button,.product-size-options button.selected,
+  .product-enquire-link,.cart-add-button,.cart-buy-link,.checkout-primary,
+  .auth-submit,.customer-support-primary,.product-tailor-link,
+  .product-purchase-actions .product-add-to-cart,
+  .customer-review-form > button,.shop-product-card-cta,
+  .get-ready-order-link
+) * {
+  color: #fff !important;
+}
+body:not(:has(.admin-shell)) .shop-product-mode-label {
+  color: #a40000 !important;
+}
