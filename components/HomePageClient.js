@@ -43,6 +43,8 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
   const [newsletterMessage, setNewsletterMessage] = useState("");
   const [products, setProducts] = useState([]);
   const [getReadyVideos, setGetReadyVideos] = useState([]);
+  const [preloadedNextVideoSources, setPreloadedNextVideoSources] = useState({});
+  const preloadedVideoUrls = useRef(new Map());
   const [activeVideoIndex, setActiveVideoIndex] = useState(0);
   const [getReadySoundEnabled, setGetReadySoundEnabled] = useState(false);
   const [videoPausedByUser, setVideoPausedByUser] = useState(false);
@@ -106,6 +108,33 @@ export default function HomePage({ firstName, initialHomepageMedia = {} }) {
       objectUrls.forEach((objectUrl) => URL.revokeObjectURL(objectUrl));
     };
   }, [getReadyVideos]);
+
+  useEffect(() => {
+    if (getReadyVideos.length < 2) return;
+    const nextVideo = getReadyVideos.slice(0, 5)[(activeVideoIndex + 1) % Math.min(getReadyVideos.length, 5)];
+    if (!nextVideo?.secureUrl || preloadedVideoUrls.current.has(nextVideo.id)) return;
+    const controller = new AbortController();
+    fetch(nextVideo.secureUrl, { signal: controller.signal, cache: "force-cache" })
+      .then((response) => {
+        if (!response.ok) throw new Error("Next video could not be preloaded.");
+        return response.blob();
+      })
+      .then((blob) => {
+        if (controller.signal.aborted || preloadedVideoUrls.current.has(nextVideo.id)) return;
+        const objectUrl = URL.createObjectURL(blob);
+        preloadedVideoUrls.current.set(nextVideo.id, objectUrl);
+        setPreloadedNextVideoSources((current) => ({ ...current, [nextVideo.id]: objectUrl }));
+      })
+      .catch((error) => {
+        if (error.name !== "AbortError") console.error("Next GRWM video preload failed:", error);
+      });
+    return () => controller.abort();
+  }, [getReadyVideos, activeVideoIndex]);
+
+  useEffect(() => () => {
+    preloadedVideoUrls.current.forEach((url) => URL.revokeObjectURL(url));
+    preloadedVideoUrls.current.clear();
+  }, []);
 
   const closeMenu = () => setMenuOpen(false);
 
