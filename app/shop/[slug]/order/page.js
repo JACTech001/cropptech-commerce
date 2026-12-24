@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ArrowLeft, UserRound } from "lucide-react";
 import StorePageShell from "../../../../components/StorePageShell";
 import ProductPurchaseActions from "../../../../components/ProductPurchaseActions";
+import StoreNavigation from "../../../../components/StoreNavigation";
 import { CartLink } from "../../../../components/CartProvider";
 import { CurrencySelector } from "../../../../components/CurrencyProvider";
 import { prisma } from "../../../../lib/db";
@@ -59,17 +60,7 @@ export default async function ReadyToWearOrderPage({ params }) {
 
   return (
     <main className="product-detail-page ready-order-page">
-      <header className="shop-topbar">
-        <Link href="/shop?mode=ready-to-wear" className="shop-back"><ArrowLeft size={16} /> BACK TO READY TO WEAR</Link>
-        <Link href="/" className="brand-lockup shop-brand-wordmark" aria-label="CROPPTECH COMMERCE home">
-          <Image src="/brand/cropplogotextcommerce-transparent.png" alt="CroppTech Commerce" width={210} height={60} priority className="brand-text-logo" />
-        </Link>
-        <div className="shop-header-actions">
-          <Link href="/account" className="shop-back shop-account-link" aria-label="My account" title="My account"><UserRound size={19} strokeWidth={1.7} /></Link>
-          <CurrencySelector />
-          <CartLink className="shop-cart-link" />
-        </div>
-      </header>
+      <StoreNavigation fallbackHref={"/shop"} fallbackLabel="BACK TO SHOP"/>
       <div className="product-detail-wrap ready-order-wrap">
         <div className="ready-order-image">
           <Image src={record.images[0].secureUrl} alt={record.images[0].altText || record.name} fill priority sizes="(max-width: 760px) 100vw, 50vw" style={{ objectFit: "cover" }} unoptimized />
