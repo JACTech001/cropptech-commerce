@@ -82,6 +82,7 @@ export default function HeroCarousel({ homepageMedia = {}, products = [] }) {
         <p className="eyebrow hero-eyebrow">THE BESPOKE COLLECTION</p>
         <h1><strong>Bespoke Linen,<br />Tailored for you.</strong></h1>
         <p className="hero-copy">Timeless Linen Design.<br />Personal Expression.</p>
+        <p className="hero-copy">Distinctive designs, shaped around your style.</p>
         <div className="hero-actions">
           <Link className="light-button hero-button-primary" href="/shop?collection=women">SHOP WOMEN <ArrowUpRight size={15} /></Link>
           <Link className="light-button hero-button-secondary" href="/shop?collection=men">SHOP MEN <ArrowUpRight size={15} /></Link>
