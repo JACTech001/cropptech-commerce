@@ -125,7 +125,7 @@ export async function PUT(request) {
       active: item.active !== false,
     });
   }
-  if (slides.length) media.hero_slides = slides;
+  media.hero_slides = slides;
 
   if (Array.isArray(body.media.hero_videos)) {
     const heroVideos = [];
@@ -168,7 +168,7 @@ export async function PUT(request) {
       active: clip.active !== false,
     });
   }
-  if (savedClips.length) media.get_ready_with_me = savedClips;
+  media.get_ready_with_me = savedClips;
 
   try {
     await prisma.$transaction(async (tx) => {
