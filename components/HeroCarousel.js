@@ -8,15 +8,22 @@ const LAST_HERO_VIDEO_KEY = "cropptech-last-hero-video";
 
 export default function HeroCarousel({ homepageMedia = {}, products = [] }) {
   const slides = useMemo(() => {
-    const primary = homepageMedia.hero_main?.url ? [homepageMedia.hero_main] : [];
     const videos = Array.isArray(homepageMedia.hero_videos)
       ? homepageMedia.hero_videos.filter((video) => video?.videoUrl && video.active !== false)
       : [];
-    const extras = Array.isArray(homepageMedia.hero_slides)
-      ? homepageMedia.hero_slides.filter((slide) => slide?.url && slide.active !== false)
+
+    // When Welcome Banner videos exist, rotate through that playlist only.
+    // Keep configured banner images as the image-only fallback when no videos exist.
+    if (videos.length) return videos;
+
+    const primary = homepageMedia.hero_main?.url && !homepageMedia.hero_main?.videoUrl
+      ? [homepageMedia.hero_main]
       : [];
-    const playlist = videos;
-    return [...primary, ...playlist, ...extras];
+    const extras = Array.isArray(homepageMedia.hero_slides)
+      ? homepageMedia.hero_slides.filter((slide) => slide?.url && !slide?.videoUrl && slide.active !== false)
+      : [];
+
+    return [...primary, ...extras];
   }, [homepageMedia]);
 
   const [activeIndex, setActiveIndex] = useState(0);
