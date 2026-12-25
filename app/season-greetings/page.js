@@ -30,7 +30,7 @@ export default function SeasonGreetingsPage() {
 
   return (
     <main className={styles.page}>
-      <div className={styles.topline}>CROPPTECH COMMERCE STORE</div>
+      <div className={styles.brand} aria-label="CroppTech Commerce Store"><span className={styles.brandName}>CroppTech</span><span className={styles.brandDescriptor}>Commerce Store</span></div>
       <section className={styles.card}>
         <div className={styles.christmasIcons} aria-label="Christmas tree and gift">
           <span aria-hidden="true">🎄</span>
