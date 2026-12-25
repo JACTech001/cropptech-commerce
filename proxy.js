@@ -20,6 +20,7 @@ export default auth.middleware({
     "/api/products",
     "/api/get-ready-with-me",
     "/videos",
+    "/season-greetings",
   ],
 });
 
