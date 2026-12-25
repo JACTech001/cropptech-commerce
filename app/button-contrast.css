@@ -1,0 +1,63 @@
+/* Consistent contrast for customer-facing actions across the storefront.
+   Keep the admin dashboard's independent theme untouched. */
+body:not(:has(.admin-shell)) :is(
+  .share,
+  [class*="share-button"],
+  [class*="share-"],
+  [class*="primary-button"],
+  [class*="primary-btn"],
+  [class*="checkout-primary"],
+  [class*="auth-submit"],
+  [class*="cart-add-button"],
+  [class*="cart-buy-link"],
+  [class*="product-add-to-cart"],
+  [class*="product-enquire-link"],
+  [class*="customer-support-primary"],
+  [class*="product-tailor-link"],
+  [class*="shop-product-card-cta"],
+  [class*="get-ready-order-link"],
+  [class*="login-button"]
+) {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+body:not(:has(.admin-shell)) :is(
+  .share,
+  [class*="share-button"],
+  [class*="share-"],
+  [class*="primary-button"],
+  [class*="primary-btn"],
+  [class*="checkout-primary"],
+  [class*="auth-submit"],
+  [class*="cart-add-button"],
+  [class*="cart-buy-link"],
+  [class*="product-add-to-cart"],
+  [class*="product-enquire-link"],
+  [class*="customer-support-primary"],
+  [class*="product-tailor-link"],
+  [class*="shop-product-card-cta"],
+  [class*="get-ready-order-link"],
+  [class*="login-button"]
+) :where(*) {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+/* Outline/secondary actions remain legible on white surfaces. */
+body:not(:has(.admin-shell)) :is(
+  .visit,
+  [class*="secondary-button"],
+  [class*="secondary-btn"],
+  [class*="outline-button"],
+  [class*="outline-btn"]
+) {
+  color: #a40000 !important;
+  -webkit-text-fill-color: #a40000 !important;
+}
+
+/* Preserve keyboard visibility on every interactive control. */
+body:not(:has(.admin-shell)) :is(button, a, input[type="button"], input[type="submit"]):focus-visible {
+  outline: 2px solid #a40000;
+  outline-offset: 3px;
+}
