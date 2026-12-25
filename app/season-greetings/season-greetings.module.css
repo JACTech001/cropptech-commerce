@@ -41,7 +41,7 @@
 .signature strong { display: block; letter-spacing: 1px; }
 .actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
 .share,.visit { min-height: 46px; padding: 0 22px; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; letter-spacing: 1.2px; font-weight: 700; }
-.share { background: #a40000; color: #fff; }
+.share { background: #a40000; color: #fff !important; -webkit-text-fill-color: #fff !important; }\n.share :global(*) { color: #fff !important; -webkit-text-fill-color: #fff !important; }
 .visit { border: 1px solid #a40000; color: #a40000; }
 .footer { font-size: 8px; line-height: 1.8; }
 @media(max-width:480px) {
