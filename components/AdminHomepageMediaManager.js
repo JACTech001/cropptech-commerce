@@ -150,30 +150,34 @@ export default function AdminHomepageMediaManager() {
   }
 
   function removeHeroVideo(index) {
-    setMedia((current) => ({ ...current, hero_videos: (current.hero_videos || []).filter((_, itemIndex) => itemIndex !== index) }));
+    const video = media.hero_videos?.[index];
+    if (video?.videoPublicId) void removeStorefrontVideo(video.videoPublicId);
   }
 
-  function removeStorefrontVideo(videoPublicId) {
-    if (!videoPublicId) return;
-    setMedia((current) => {
-      const next = { ...current };
-      for (const key of ["hero_main", "editorial_showcase"]) {
-        const item = next[key];
-        if (item?.videoPublicId === videoPublicId) {
-          const cleaned = { ...item };
-          delete cleaned.videoUrl;
-          delete cleaned.videoPublicId;
-          delete cleaned.videoWidth;
-          delete cleaned.videoHeight;
-          if (!cleaned.url) delete next[key];
-          else next[key] = cleaned;
-        }
-      }
-      next.hero_videos = (Array.isArray(current.hero_videos) ? current.hero_videos : []).filter((item) => item.videoPublicId !== videoPublicId);
-      return next;
-    });
-    setNotice("Video removed from every matching storefront placement. Save changes to publish the removal.");
+  async function removeStorefrontVideo(videoPublicId) {
+    if (!videoPublicId || saving) return;
+    if (!window.confirm("Permanently delete this video's database record and remove it from every storefront position? The Cloudinary file will be kept.")) return;
+    setSaving(true);
     setError("");
+    setNotice("");
+    try {
+      const response = await fetch("/api/admin/get-ready-with-me", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        cache: "no-store",
+        body: JSON.stringify({ cloudinaryPublicId: videoPublicId }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "The video could not be deleted.");
+      const next = data.media || {};
+      setMedia(next);
+      setSavedMedia(next);
+      setNotice("Video database record deleted and all storefront references cleared. The Cloudinary file was kept.");
+    } catch (cause) {
+      setError(cause.message || "The video could not be deleted.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function assignStorefrontVideo(asset, targetPlacement = videoPlacement) {
