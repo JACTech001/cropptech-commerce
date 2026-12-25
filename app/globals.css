@@ -9526,3 +9526,56 @@ body:not(:has(.admin-shell)) .shop-product-mode-label {
     font-size: 7px;
   }
 }
+
+
+/* Header currency control: one compact native dropdown, not separate currency chips. */
+.header-actions .currency-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 6px 9px;
+  border: 1px solid #e7e7e7;
+  background: #fff;
+  white-space: nowrap;
+}
+.header-actions .currency-selector-label {
+  color: #a40000 !important;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.header-actions .currency-selector-value {
+  width: auto;
+  min-width: 48px;
+  max-width: 70px;
+  padding: 2px 16px 2px 2px;
+  border: 0;
+  outline: 0;
+  appearance: auto;
+  -webkit-appearance: menulist;
+  background: #fff;
+  color: #a40000 !important;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.header-actions .currency-selector-value option {
+  color: #a40000 !important;
+  background: #fff;
+}
+@media (max-width: 760px) {
+  .unified-inner-page-header .header-actions .currency-selector {
+    gap: 4px;
+    padding: 5px 5px;
+  }
+  .unified-inner-page-header .header-actions .currency-selector-label {
+    display: none;
+  }
+  .unified-inner-page-header .header-actions .currency-selector-value {
+    min-width: 45px;
+    max-width: 55px;
+    font-size: 9px;
+  }
+}
