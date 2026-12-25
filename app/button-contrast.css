@@ -2,12 +2,12 @@
    Keep the admin dashboard's independent theme untouched. */
 body:not(:has(.admin-shell)) :is(
   .share,
-  [class*="share-button"],
-  [class*="share-"],
-  [class*="primary-button"],
+  [class*="share"],
+  [class*="primary"],
   [class*="primary-btn"],
   [class*="checkout-primary"],
   [class*="auth-submit"],
+  [class*="submit-button"],
   [class*="cart-add-button"],
   [class*="cart-buy-link"],
   [class*="product-add-to-cart"],
@@ -24,12 +24,12 @@ body:not(:has(.admin-shell)) :is(
 
 body:not(:has(.admin-shell)) :is(
   .share,
-  [class*="share-button"],
-  [class*="share-"],
-  [class*="primary-button"],
+  [class*="share"],
+  [class*="primary"],
   [class*="primary-btn"],
   [class*="checkout-primary"],
   [class*="auth-submit"],
+  [class*="submit-button"],
   [class*="cart-add-button"],
   [class*="cart-buy-link"],
   [class*="product-add-to-cart"],
