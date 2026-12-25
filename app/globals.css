@@ -9503,3 +9503,26 @@ body:not(:has(.admin-shell)) .shop-product-mode-label {
   .hero-supporting-copy .hero-copy-primary { font-size: 12px; }
   .hero-supporting-copy .hero-copy-secondary { font-size: 10px; }
 }
+
+
+/* Keep the customer login action visibly button-like across desktop and mobile. */
+.header-actions .auth-account-link.auth-login-button {
+  border: 1px solid var(--red);
+  background: var(--red);
+  color: #fff;
+}
+.header-actions .auth-account-link.auth-login-button:hover {
+  background: transparent;
+  color: var(--red);
+}
+@media (max-width: 640px) {
+  .header-actions .auth-account-link.auth-login-button {
+    display: inline-flex;
+    gap: 4px;
+    padding: 7px 6px;
+  }
+  .header-actions .auth-account-link.auth-login-button .auth-account-label {
+    display: inline;
+    font-size: 7px;
+  }
+}
