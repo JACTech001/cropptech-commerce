@@ -1,7 +1,7 @@
 import styles from "./season-greetings.module.css";
 
 const pageUrl = "https://www.cropptechcommercestore.com/season-greetings";
-const shareMessage = `Season’s Greetings from CroppTech Commerce Store! ❤️✨
+const shareMessage = `🎄 Season’s Greetings from CroppTech Commerce Store! 🎁✨
 
 May your Christmas be filled with joy, love and beautiful moments. Thank you for being part of our journey. We wish you a wonderful festive season and a New Year filled with happiness, growth and success.
 
@@ -30,9 +30,13 @@ export default function SeasonGreetingsPage() {
 
   return (
     <main className={styles.page}>
-      <div className={styles.topline}>CROPPTECH COMMERCE STORE</div>
+      <div className={styles.brand} aria-label="CroppTech Commerce Store"><span className={styles.brandName}>CroppTech</span><span className={styles.brandDescriptor}>Commerce Store</span></div>
       <section className={styles.card}>
-        <div className={styles.ornament} aria-hidden="true">✦</div>
+        <div className={styles.christmasIcons} aria-label="Christmas tree and gift">
+          <span aria-hidden="true">🎄</span>
+          <span className={styles.iconSparkle} aria-hidden="true">✦</span>
+          <span aria-hidden="true">🎁</span>
+        </div>
         <p className={styles.eyebrow}>WITH WARMEST WISHES</p>
         <h1>Season’s<br /><em>Greetings.</em></h1>
         <div className={styles.rule} />
