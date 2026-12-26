@@ -25,6 +25,7 @@ export default function SeasonGreetingsEffects() {
       window.removeEventListener("touchstart", onFirstInteraction);
       window.removeEventListener("keydown", onFirstInteraction);
       window.removeEventListener("click", onFirstInteraction);
+      window.removeEventListener("season-greetings-start-music", onFirstInteraction);
     };
 
     const startMusic = async () => {
@@ -83,6 +84,7 @@ export default function SeasonGreetingsEffects() {
     window.addEventListener("touchstart", onFirstInteraction, { passive: true });
     window.addEventListener("keydown", onFirstInteraction);
     window.addEventListener("click", onFirstInteraction);
+    window.addEventListener("season-greetings-start-music", onFirstInteraction);
 
     // Attempt immediate playback; if the browser blocks it, the first touch/click/key
     // starts the music. The listeners remain active until playback really succeeds.
@@ -113,9 +115,18 @@ export default function SeasonGreetingsEffects() {
   return (
     <>
       {needsTap && (
-        <div className="season-music-hint" role="status">
-          Tap anywhere to start the instrumental music
-        </div>
+        <button
+          type="button"
+          className="season-music-hint"
+          aria-label="Start instrumental music"
+          title="Start instrumental music"
+          onClick={() => window.dispatchEvent(new Event("season-greetings-start-music"))}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9v6h4l5 4V5L8 9H4Z" />
+            <path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" />
+          </svg>
+        </button>
       )}
       <div className="season-leaf-fall" aria-hidden="true">
         {Array.from({ length: 18 }, (_, index) => (
@@ -140,16 +151,31 @@ export default function SeasonGreetingsEffects() {
           bottom: 18px;
           transform: translateX(-50%);
           z-index: 20;
-          max-width: calc(100vw - 32px);
-          padding: 10px 16px;
-          border-radius: 999px;
+          width: 48px;
+          height: 48px;
+          display: grid;
+          place-items: center;
+          padding: 0;
+          border: 0;
+          border-radius: 50%;
           background: #a40000;
           color: #fff;
-          font-size: 13px;
-          font-weight: 600;
-          text-align: center;
-          box-shadow: 0 4px 18px rgba(0,0,0,.16);
-          pointer-events: none;
+          box-shadow: 0 4px 18px rgba(0,0,0,.2);
+          cursor: pointer;
+          pointer-events: auto;
+        }
+        .season-music-hint svg {
+          width: 25px;
+          height: 25px;
+          fill: none;
+          stroke: currentColor;
+          stroke-width: 1.8;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
+        .season-music-hint:focus-visible {
+          outline: 3px solid #fff;
+          outline-offset: 3px;
         }
         .season-leaf-fall {
           position: fixed;
