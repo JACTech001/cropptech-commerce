@@ -54,3 +54,16 @@
  .card h1 { letter-spacing: -2px; }
  .message { font-size: 12px; }
 }
+
+.musicCredit {
+  display: block;
+  margin-top: 7px;
+  font-size: 8px;
+  font-weight: 400;
+  letter-spacing: .3px;
+  text-transform: none;
+  opacity: .75;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page { scroll-behavior: auto; }
+}
