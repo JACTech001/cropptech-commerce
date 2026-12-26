@@ -1,3 +1,4 @@
+import { preload } from "react-dom";
 import styles from "./season-greetings.module.css";
 import SeasonGreetingsEffects from "./season-greetings-effects";
 
@@ -27,6 +28,8 @@ export const metadata = {
 };
 
 export default function SeasonGreetingsPage() {
+  // Start fetching the first instrumental while the greeting page is rendering.
+  preload("https://commons.wikimedia.org/wiki/Special:Redirect/file/We_Wish_you_a_Merry_Christmas_(ISRC_USUAN1100369).mp3", { as: "audio", crossOrigin: "anonymous" });
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareMessage)}`;
 
   return (
