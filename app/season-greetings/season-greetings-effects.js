@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Volume2 } from "lucide-react";
 
 const tracks = [
   "https://commons.wikimedia.org/wiki/Special:Redirect/file/We_Wish_you_a_Merry_Christmas_(ISRC_USUAN1100369).mp3",
@@ -122,10 +123,7 @@ export default function SeasonGreetingsEffects() {
           title="Start instrumental music"
           onClick={() => window.dispatchEvent(new Event("season-greetings-start-music"))}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 9v6h4l5 4V5L8 9H4Z" />
-            <path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" />
-          </svg>
+          <Volume2 size={25} strokeWidth={1.8} aria-hidden="true" />
         </button>
       )}
       <div className="season-leaf-fall" aria-hidden="true">
@@ -151,27 +149,17 @@ export default function SeasonGreetingsEffects() {
           bottom: 18px;
           transform: translateX(-50%);
           z-index: 20;
-          width: 48px;
-          height: 48px;
-          display: grid;
-          place-items: center;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
           padding: 0;
           border: 0;
-          border-radius: 50%;
-          background: #a40000;
-          color: #fff;
-          box-shadow: 0 4px 18px rgba(0,0,0,.2);
+          background: transparent;
+          color: #a40000;
+          box-shadow: none;
           cursor: pointer;
           pointer-events: auto;
-        }
-        .season-music-hint svg {
-          width: 25px;
-          height: 25px;
-          fill: none;
-          stroke: currentColor;
-          stroke-width: 1.8;
-          stroke-linecap: round;
-          stroke-linejoin: round;
+          line-height: 0;
         }
         .season-music-hint:focus-visible {
           outline: 3px solid #fff;
