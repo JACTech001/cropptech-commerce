@@ -1,4 +1,5 @@
 import styles from "./season-greetings.module.css";
+import SeasonGreetingsEffects from "./season-greetings-effects";
 
 const pageUrl = "https://www.cropptechcommercestore.com/season-greetings";
 const shareMessage = `🎄 Season’s Greetings from CroppTech Commerce Store! 🎁✨
@@ -30,6 +31,7 @@ export default function SeasonGreetingsPage() {
 
   return (
     <main className={styles.page}>
+      <SeasonGreetingsEffects />
       <div className={styles.brand} aria-label="CroppTech Commerce Store"><span className={styles.brandName}>CroppTech</span><span className={styles.brandDescriptor}>Commerce Store</span></div>
       <section className={styles.card}>
         <div className={styles.christmasIcons} aria-label="Christmas tree and gift">
@@ -56,7 +58,10 @@ export default function SeasonGreetingsPage() {
           <a className={styles.visit} href="/">VISIT OUR STORE</a>
         </div>
       </section>
-      <footer className={styles.footer}>BESPOKE LINEN, TAILORED FOR YOU · CROPPTECH COMMERCE STORE</footer>
+      <footer className={styles.footer}>
+        BESPOKE LINEN, TAILORED FOR YOU · CROPPTECH COMMERCE STORE
+        <span className={styles.musicCredit}>Christmas instrumental: Kevin MacLeod · New Year instrumental: John Bartmann</span>
+      </footer>
     </main>
   );
 }
