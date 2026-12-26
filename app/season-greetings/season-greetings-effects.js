@@ -16,6 +16,8 @@ export default function SeasonGreetingsEffects() {
     audio.preload = "auto";
     audio.volume = 0.32;
     audio.setAttribute("playsinline", "");
+    // Explicitly begin downloading immediately, before the playback attempt.
+    audio.load();
     let trackIndex = 0;
     let started = false;
     let disposed = false;
